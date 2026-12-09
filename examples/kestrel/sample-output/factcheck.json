@@ -1,0 +1,23 @@
+{
+  "decision_id": "example-build-vs-buy",
+  "as_of": "2026-12-05",
+  "sources_checked_on": "2026-12-09",
+  "verdicts": [
+    {
+      "claim_id": "C1",
+      "verdict": "Unverifiable",
+      "rationale": "The claim text is the template's placeholder (it begins \"EXAMPLE claim: replace with\") and states nothing about an authorization path: no path, rule, party or obligation to compare with a source. No registry entry can be routed to it and no page was fetched for it. Nothing was assumed in its place. It needs the owner to write the real claim.",
+      "check_status": "needs user confirmation"
+    },
+    {
+      "claim_id": "C2",
+      "verdict": "Unverifiable",
+      "rationale": "The claim text is the template's placeholder (it begins \"EXAMPLE claim: replace with\") and states no date and no number, so there is nothing to compare with a source. No registry entry can be routed to it and no page was fetched for it. It is marked high-stakes; with no fetched page there is nothing for the independent re-check to read, so none was dispatched. It needs the owner to write the real claim.",
+      "check_status": "needs user confirmation"
+    }
+  ],
+  "claim_text_sha256": {
+    "C1": "sha256:938c4430ea4c1841f55768f4ef33102f74d2535847e0da3f8fcfd8dcb904e0cc",
+    "C2": "sha256:bf0b550d1cf5e259406d949d40629038caad6ff1e2395a5ec6b189d59a5f122f"
+  }
+}

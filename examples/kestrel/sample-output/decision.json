@@ -1,0 +1,838 @@
+{
+  "decision_id": "example-build-vs-buy",
+  "as_of": "2026-12-05",
+  "question": "EXAMPLE: Should we stand up an authorized federal environment on customer intent alone, and if so how?",
+  "owner": "EXAMPLE Owner",
+  "recommended": {
+    "p50": "D",
+    "p80": "D",
+    "stable": true,
+    "ev_p50": 0.0,
+    "ev_p80": 0.0
+  },
+  "ties": {
+    "p50": [],
+    "p80": [],
+    "any": false
+  },
+  "all_options_negative": {
+    "p50": false,
+    "p80": false
+  },
+  "zero_crossings": {
+    "p50": [
+      {
+        "option": "A",
+        "name": "EXAMPLE: self-hosted environment, in-house hardened images",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": -914004.3527805719,
+        "crossings": [
+          {
+            "p": 0.550371169928752,
+            "direction": "up"
+          }
+        ]
+      },
+      {
+        "option": "B",
+        "name": "EXAMPLE: self-hosted environment, vendor hardened images",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": -833606.6197513365,
+        "crossings": [
+          {
+            "p": 0.5297875406720279,
+            "direction": "up"
+          }
+        ]
+      },
+      {
+        "option": "C",
+        "name": "EXAMPLE: third-party authorization platform, vendor hardened images",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": -885942.2317116879,
+        "crossings": [
+          {
+            "p": 0.509613971901856,
+            "direction": "up"
+          }
+        ]
+      },
+      {
+        "option": "D",
+        "name": "EXAMPLE: do not pursue now; revisit at the next gate",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": 0.0,
+        "crossings": []
+      }
+    ],
+    "p80": [
+      {
+        "option": "A",
+        "name": "EXAMPLE: self-hosted environment, in-house hardened images",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": -1032200.6924500036,
+        "crossings": [
+          {
+            "p": 0.5805759768929131,
+            "direction": "up"
+          }
+        ]
+      },
+      {
+        "option": "B",
+        "name": "EXAMPLE: self-hosted environment, vendor hardened images",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": -952359.579374233,
+        "crossings": [
+          {
+            "p": 0.5593239784769928,
+            "direction": "up"
+          }
+        ]
+      },
+      {
+        "option": "C",
+        "name": "EXAMPLE: third-party authorization platform, vendor hardened images",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": -1037395.7602271868,
+        "crossings": [
+          {
+            "p": 0.5430987641666568,
+            "direction": "up"
+          }
+        ]
+      },
+      {
+        "option": "D",
+        "name": "EXAMPLE: do not pursue now; revisit at the next gate",
+        "uncertainty": "U1",
+        "current_p": 0.35,
+        "ev_now": 0.0,
+        "crossings": []
+      }
+    ]
+  },
+  "ev_table": [
+    {
+      "option": "A",
+      "name": "EXAMPLE: self-hosted environment, in-house hardened images",
+      "ev_p50": -914004.3527805719,
+      "ev_p80": -1032200.6924500036,
+      "best_at_p50": false,
+      "best_at_p80": false
+    },
+    {
+      "option": "B",
+      "name": "EXAMPLE: self-hosted environment, vendor hardened images",
+      "ev_p50": -833606.6197513365,
+      "ev_p80": -952359.579374233,
+      "best_at_p50": false,
+      "best_at_p80": false
+    },
+    {
+      "option": "C",
+      "name": "EXAMPLE: third-party authorization platform, vendor hardened images",
+      "ev_p50": -885942.2317116879,
+      "ev_p80": -1037395.7602271868,
+      "best_at_p50": false,
+      "best_at_p80": false
+    },
+    {
+      "option": "D",
+      "name": "EXAMPLE: do not pursue now; revisit at the next gate",
+      "ev_p50": 0.0,
+      "ev_p80": 0.0,
+      "best_at_p50": true,
+      "best_at_p80": true
+    }
+  ],
+  "options_matrix": [
+    {
+      "option": "A",
+      "name": "EXAMPLE: self-hosted environment, in-house hardened images",
+      "ev_p50": -914004.3527805719,
+      "ev_p80": -1032200.6924500036,
+      "expected_cost_p50": 4964149.999999999,
+      "expected_cost_p80": 5095251.694328797,
+      "full_program": "A_yes",
+      "full_program_p80": "A_yes",
+      "full_cost_p50": 9449583.333333332,
+      "full_cost_p80": 9657350.700559607,
+      "full_npv_p50": 2051007.1781628402,
+      "authorization_month": 16,
+      "payback_month_p50": 42,
+      "payback_note_p50": "pays back and stays positive",
+      "peak_fte": 9.5,
+      "steady_state_fte": 5.5,
+      "vendor_p50": 0.0,
+      "labor_p50": 5383583.333333333,
+      "expected_risk_cost": 148833.33333333334,
+      "cost_of_delay_per_month": 281355.4288913713,
+      "downside": "A_no",
+      "downside_probability": 0.65,
+      "downside_npv_p50": -2510549.023288563,
+      "downside_npv_p80": -2599017.1805583322,
+      "outcomes": [
+        {
+          "terminal": "A_yes",
+          "scenario": "self_inhouse_sponsor",
+          "description": "EXAMPLE: self-hosted, in-house images, sponsor confirmed",
+          "probability": 0.35,
+          "choices": {
+            "images": "inhouse",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 9449583.333333332,
+          "cost_p80": 9657350.700559607,
+          "one_time_p50": 2695666.6666666665,
+          "recurring_p50": 6753916.666666666,
+          "vendor_p50": 0.0,
+          "labor_p50": 5383583.333333333,
+          "revenue_risk_adjusted": 13650000.0,
+          "npv_p50": 2051007.1781628402,
+          "npv_p80": 1877601.3568940358,
+          "payback_month_p50": 42,
+          "payback_note_p50": "pays back and stays positive",
+          "peak_fte": 9.5,
+          "steady_state_fte": 5.5,
+          "fte_months": 354.5,
+          "expected_risk_cost": 148833.33333333334,
+          "expected_delay_months": 2.0,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 281355.4288913713
+        },
+        {
+          "terminal": "A_no",
+          "scenario": "self_inhouse_no_sponsor",
+          "description": "EXAMPLE: self-hosted, in-house images, no sponsor; stopped at the month 6 gate",
+          "probability": 0.65,
+          "choices": {
+            "images": "inhouse",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 2548916.6666666665,
+          "cost_p80": 2638736.844819899,
+          "one_time_p50": 2242000.0,
+          "recurring_p50": 306916.6666666666,
+          "vendor_p50": 0.0,
+          "labor_p50": 633750.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2510549.023288563,
+          "npv_p80": -2599017.1805583322,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 9.5,
+          "steady_state_fte": 0.0,
+          "fte_months": 41.5,
+          "expected_risk_cost": 148833.33333333334,
+          "expected_delay_months": 2.0,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "outcomes_p80": [
+        {
+          "terminal": "A_yes",
+          "scenario": "self_inhouse_sponsor",
+          "description": "EXAMPLE: self-hosted, in-house images, sponsor confirmed",
+          "probability": 0.35,
+          "choices": {
+            "images": "inhouse",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 9449583.333333332,
+          "cost_p80": 9657350.700559607,
+          "one_time_p50": 2695666.6666666665,
+          "recurring_p50": 6753916.666666666,
+          "vendor_p50": 0.0,
+          "labor_p50": 5383583.333333333,
+          "revenue_risk_adjusted": 13650000.0,
+          "npv_p50": 2051007.1781628402,
+          "npv_p80": 1877601.3568940358,
+          "payback_month_p50": 42,
+          "payback_note_p50": "pays back and stays positive",
+          "peak_fte": 9.5,
+          "steady_state_fte": 5.5,
+          "fte_months": 354.5,
+          "expected_risk_cost": 148833.33333333334,
+          "expected_delay_months": 2.0,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 281355.4288913713
+        },
+        {
+          "terminal": "A_no",
+          "scenario": "self_inhouse_no_sponsor",
+          "description": "EXAMPLE: self-hosted, in-house images, no sponsor; stopped at the month 6 gate",
+          "probability": 0.65,
+          "choices": {
+            "images": "inhouse",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 2548916.6666666665,
+          "cost_p80": 2638736.844819899,
+          "one_time_p50": 2242000.0,
+          "recurring_p50": 306916.6666666666,
+          "vendor_p50": 0.0,
+          "labor_p50": 633750.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2510549.023288563,
+          "npv_p80": -2599017.1805583322,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 9.5,
+          "steady_state_fte": 0.0,
+          "fte_months": 41.5,
+          "expected_risk_cost": 148833.33333333334,
+          "expected_delay_months": 2.0,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "p80_choices_differ": false
+    },
+    {
+      "option": "B",
+      "name": "EXAMPLE: self-hosted environment, vendor hardened images",
+      "ev_p50": -833606.6197513365,
+      "ev_p80": -952359.579374233,
+      "expected_cost_p50": 4874630.0,
+      "expected_cost_p80": 5006419.011126522,
+      "full_program": "B_yes",
+      "full_program_p80": "B_yes",
+      "full_cost_p50": 9296883.333333334,
+      "full_cost_p80": 9506915.57798833,
+      "full_npv_p50": 2180196.78849936,
+      "authorization_month": 16,
+      "payback_month_p50": 42,
+      "payback_note_p50": "pays back and stays positive",
+      "peak_fte": 8.7,
+      "steady_state_fte": 4.7,
+      "vendor_p50": 609666.6666666667,
+      "labor_p50": 4621216.666666667,
+      "expected_risk_cost": 128333.33333333336,
+      "cost_of_delay_per_month": 281355.4288913713,
+      "downside": "B_no",
+      "downside_probability": 0.65,
+      "downside_npv_p50": -2456423.8395786346,
+      "downside_npv_p80": -2544751.6942490134,
+      "outcomes": [
+        {
+          "terminal": "B_yes",
+          "scenario": "self_vendor_sponsor",
+          "description": "EXAMPLE: self-hosted, vendor images, sponsor confirmed",
+          "probability": 0.35,
+          "choices": {
+            "images": "vendor",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 9296883.333333334,
+          "cost_p80": 9506915.57798833,
+          "one_time_p50": 2603666.6666666665,
+          "recurring_p50": 6693216.666666667,
+          "vendor_p50": 609666.6666666667,
+          "labor_p50": 4621216.666666667,
+          "revenue_risk_adjusted": 13650000.0,
+          "npv_p50": 2180196.78849936,
+          "npv_p80": 2004940.0625360738,
+          "payback_month_p50": 42,
+          "payback_note_p50": "pays back and stays positive",
+          "peak_fte": 8.7,
+          "steady_state_fte": 4.7,
+          "fte_months": 304.3,
+          "expected_risk_cost": 128333.33333333336,
+          "expected_delay_months": 1.7000000000000002,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 281355.4288913713
+        },
+        {
+          "terminal": "B_no",
+          "scenario": "self_vendor_no_sponsor",
+          "description": "EXAMPLE: self-hosted, vendor images, no sponsor; stopped at the month 6 gate",
+          "probability": 0.65,
+          "choices": {
+            "images": "vendor",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 2493416.6666666665,
+          "cost_p80": 2583074.705893241,
+          "one_time_p50": 2150000.0,
+          "recurring_p50": 343416.6666666666,
+          "vendor_p50": 51666.66666666667,
+          "labor_p50": 526583.3333333334,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2456423.8395786346,
+          "npv_p80": -2544751.6942490134,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 8.7,
+          "steady_state_fte": 0.0,
+          "fte_months": 34.5,
+          "expected_risk_cost": 128333.33333333336,
+          "expected_delay_months": 1.7000000000000002,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "outcomes_p80": [
+        {
+          "terminal": "B_yes",
+          "scenario": "self_vendor_sponsor",
+          "description": "EXAMPLE: self-hosted, vendor images, sponsor confirmed",
+          "probability": 0.35,
+          "choices": {
+            "images": "vendor",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 9296883.333333334,
+          "cost_p80": 9506915.57798833,
+          "one_time_p50": 2603666.6666666665,
+          "recurring_p50": 6693216.666666667,
+          "vendor_p50": 609666.6666666667,
+          "labor_p50": 4621216.666666667,
+          "revenue_risk_adjusted": 13650000.0,
+          "npv_p50": 2180196.78849936,
+          "npv_p80": 2004940.0625360738,
+          "payback_month_p50": 42,
+          "payback_note_p50": "pays back and stays positive",
+          "peak_fte": 8.7,
+          "steady_state_fte": 4.7,
+          "fte_months": 304.3,
+          "expected_risk_cost": 128333.33333333336,
+          "expected_delay_months": 1.7000000000000002,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 281355.4288913713
+        },
+        {
+          "terminal": "B_no",
+          "scenario": "self_vendor_no_sponsor",
+          "description": "EXAMPLE: self-hosted, vendor images, no sponsor; stopped at the month 6 gate",
+          "probability": 0.65,
+          "choices": {
+            "images": "vendor",
+            "platform": "selfhost"
+          },
+          "authorization_month": 16,
+          "cost_p50": 2493416.6666666665,
+          "cost_p80": 2583074.705893241,
+          "one_time_p50": 2150000.0,
+          "recurring_p50": 343416.6666666666,
+          "vendor_p50": 51666.66666666667,
+          "labor_p50": 526583.3333333334,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2456423.8395786346,
+          "npv_p80": -2544751.6942490134,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 8.7,
+          "steady_state_fte": 0.0,
+          "fte_months": 34.5,
+          "expected_risk_cost": 128333.33333333336,
+          "expected_delay_months": 1.7000000000000002,
+          "contingency_p50": 1700000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "p80_choices_differ": false
+    },
+    {
+      "option": "C",
+      "name": "EXAMPLE: third-party authorization platform, vendor hardened images",
+      "ev_p50": -885942.2317116879,
+      "ev_p80": -1037395.7602271868,
+      "expected_cost_p50": 5677396.666666666,
+      "expected_cost_p80": 5848961.366161408,
+      "full_program": "C_yes",
+      "full_program_p80": "C_yes",
+      "full_cost_p50": 10893300.0,
+      "full_cost_p80": 11215674.167092785,
+      "full_npv_p50": 2721902.64396552,
+      "authorization_month": 10,
+      "payback_month_p50": 37,
+      "payback_note_p50": "pays back and stays positive",
+      "peak_fte": 4.7,
+      "steady_state_fte": 2.7,
+      "vendor_p50": 5083833.333333333,
+      "labor_p50": 2500800.0,
+      "expected_risk_cost": 69166.66666666667,
+      "cost_of_delay_per_month": 284047.95322129875,
+      "downside": "C_no",
+      "downside_probability": 0.65,
+      "downside_npv_p50": -2828627.933999415,
+      "downside_npv_p80": -2917721.186681736,
+      "outcomes": [
+        {
+          "terminal": "C_yes",
+          "scenario": "platform_vendor_sponsor",
+          "description": "EXAMPLE: third-party platform, vendor images, sponsor confirmed",
+          "probability": 0.35,
+          "choices": {
+            "images": "vendor",
+            "platform": "managed"
+          },
+          "authorization_month": 10,
+          "cost_p50": 10893300.0,
+          "cost_p80": 11215674.167092785,
+          "one_time_p50": 2412666.6666666665,
+          "recurring_p50": 8480633.333333334,
+          "vendor_p50": 5083833.333333333,
+          "labor_p50": 2500800.0,
+          "revenue_risk_adjusted": 15750000.0,
+          "npv_p50": 2721902.64396552,
+          "npv_p80": 2454637.1746169757,
+          "payback_month_p50": 37,
+          "payback_note_p50": "pays back and stays positive",
+          "peak_fte": 4.7,
+          "steady_state_fte": 2.7,
+          "fte_months": 164.8,
+          "expected_risk_cost": 69166.66666666667,
+          "expected_delay_months": 0.5,
+          "contingency_p50": 2000000.0,
+          "cost_of_delay_per_month": 284047.95322129875
+        },
+        {
+          "terminal": "C_no",
+          "scenario": "platform_vendor_no_sponsor",
+          "description": "EXAMPLE: third-party platform, vendor images, no sponsor; stopped at the month 6 gate",
+          "probability": 0.65,
+          "choices": {
+            "images": "vendor",
+            "platform": "managed"
+          },
+          "authorization_month": 10,
+          "cost_p50": 2868833.333333333,
+          "cost_p80": 2959192.934890667,
+          "one_time_p50": 2266000.0,
+          "recurring_p50": 602833.3333333333,
+          "vendor_p50": 430833.3333333333,
+          "labor_p50": 289500.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2828627.933999415,
+          "npv_p80": -2917721.186681736,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 4.7,
+          "steady_state_fte": 0.0,
+          "fte_months": 19.0,
+          "expected_risk_cost": 69166.66666666667,
+          "expected_delay_months": 0.5,
+          "contingency_p50": 2000000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "outcomes_p80": [
+        {
+          "terminal": "C_yes",
+          "scenario": "platform_vendor_sponsor",
+          "description": "EXAMPLE: third-party platform, vendor images, sponsor confirmed",
+          "probability": 0.35,
+          "choices": {
+            "images": "vendor",
+            "platform": "managed"
+          },
+          "authorization_month": 10,
+          "cost_p50": 10893300.0,
+          "cost_p80": 11215674.167092785,
+          "one_time_p50": 2412666.6666666665,
+          "recurring_p50": 8480633.333333334,
+          "vendor_p50": 5083833.333333333,
+          "labor_p50": 2500800.0,
+          "revenue_risk_adjusted": 15750000.0,
+          "npv_p50": 2721902.64396552,
+          "npv_p80": 2454637.1746169757,
+          "payback_month_p50": 37,
+          "payback_note_p50": "pays back and stays positive",
+          "peak_fte": 4.7,
+          "steady_state_fte": 2.7,
+          "fte_months": 164.8,
+          "expected_risk_cost": 69166.66666666667,
+          "expected_delay_months": 0.5,
+          "contingency_p50": 2000000.0,
+          "cost_of_delay_per_month": 284047.95322129875
+        },
+        {
+          "terminal": "C_no",
+          "scenario": "platform_vendor_no_sponsor",
+          "description": "EXAMPLE: third-party platform, vendor images, no sponsor; stopped at the month 6 gate",
+          "probability": 0.65,
+          "choices": {
+            "images": "vendor",
+            "platform": "managed"
+          },
+          "authorization_month": 10,
+          "cost_p50": 2868833.333333333,
+          "cost_p80": 2959192.934890667,
+          "one_time_p50": 2266000.0,
+          "recurring_p50": 602833.3333333333,
+          "vendor_p50": 430833.3333333333,
+          "labor_p50": 289500.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2828627.933999415,
+          "npv_p80": -2917721.186681736,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 4.7,
+          "steady_state_fte": 0.0,
+          "fte_months": 19.0,
+          "expected_risk_cost": 69166.66666666667,
+          "expected_delay_months": 0.5,
+          "contingency_p50": 2000000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "p80_choices_differ": false
+    },
+    {
+      "option": "D",
+      "name": "EXAMPLE: do not pursue now; revisit at the next gate",
+      "ev_p50": 0.0,
+      "ev_p80": 0.0,
+      "expected_cost_p50": 0.0,
+      "expected_cost_p80": 0.0,
+      "full_program": "D",
+      "full_program_p80": "D",
+      "full_cost_p50": 0.0,
+      "full_cost_p80": 0.0,
+      "full_npv_p50": 0.0,
+      "authorization_month": null,
+      "payback_month_p50": null,
+      "payback_note_p50": "never cash-negative",
+      "peak_fte": 0.0,
+      "steady_state_fte": 0.0,
+      "vendor_p50": 0.0,
+      "labor_p50": 0.0,
+      "expected_risk_cost": 0,
+      "cost_of_delay_per_month": null,
+      "downside": "D",
+      "downside_probability": 1.0,
+      "downside_npv_p50": 0.0,
+      "downside_npv_p80": 0.0,
+      "outcomes": [
+        {
+          "terminal": "D",
+          "scenario": "wait",
+          "description": "EXAMPLE: no program spend; revisit at the next gate",
+          "probability": 1.0,
+          "choices": {},
+          "authorization_month": null,
+          "cost_p50": 0.0,
+          "cost_p80": 0.0,
+          "one_time_p50": 0.0,
+          "recurring_p50": 0.0,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": 0.0,
+          "npv_p80": 0.0,
+          "payback_month_p50": null,
+          "payback_note_p50": "never cash-negative",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 0.0,
+          "cost_of_delay_per_month": null
+        }
+      ],
+      "outcomes_p80": [
+        {
+          "terminal": "D",
+          "scenario": "wait",
+          "description": "EXAMPLE: no program spend; revisit at the next gate",
+          "probability": 1.0,
+          "choices": {},
+          "authorization_month": null,
+          "cost_p50": 0.0,
+          "cost_p80": 0.0,
+          "one_time_p50": 0.0,
+          "recurring_p50": 0.0,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": 0.0,
+          "npv_p80": 0.0,
+          "payback_month_p50": null,
+          "payback_note_p50": "never cash-negative",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 0.0,
+          "cost_of_delay_per_month": null
+        }
+      ],
+      "p80_choices_differ": false
+    }
+  ],
+  "uncertainties": [
+    {
+      "id": "U1",
+      "name": "EXAMPLE: a federal sponsor confirms in writing (today there is intent only)",
+      "p": 0.35,
+      "basis": "assumption",
+      "owner": "EXAMPLE Owner",
+      "basis_checked": null
+    }
+  ],
+  "payoffs": {
+    "p50": {
+      "A_yes": 2051007.1781628402,
+      "A_no": -2510549.023288563,
+      "B_yes": 2180196.78849936,
+      "B_no": -2456423.8395786346,
+      "C_yes": 2721902.64396552,
+      "C_no": -2828627.933999415,
+      "D": 0.0
+    },
+    "p80": {
+      "A_yes": 1877601.3568940358,
+      "A_no": -2599017.1805583322,
+      "B_yes": 2004940.0625360738,
+      "B_no": -2544751.6942490134,
+      "C_yes": 2454637.1746169757,
+      "C_no": -2917721.186681736,
+      "D": 0.0
+    }
+  },
+  "evpi": {
+    "p50": [
+      {
+        "uncertainty": "U1",
+        "name": "EXAMPLE: a federal sponsor confirms in writing (today there is intent only)",
+        "p": 0.35,
+        "basis": "assumption",
+        "evpi": 952665.9253879319,
+        "who_can_confirm": "EXAMPLE agency contracting officer",
+        "evidence_needed": "EXAMPLE signed sponsorship letter or funded requirement",
+        "rank": 1,
+        "basis_checked": null
+      }
+    ],
+    "p80": [
+      {
+        "uncertainty": "U1",
+        "name": "EXAMPLE: a federal sponsor confirms in writing (today there is intent only)",
+        "p": 0.35,
+        "basis": "assumption",
+        "evpi": 859123.0111159415,
+        "who_can_confirm": "EXAMPLE agency contracting officer",
+        "evidence_needed": "EXAMPLE signed sponsorship letter or funded requirement",
+        "rank": 1,
+        "basis_checked": null
+      }
+    ]
+  },
+  "switch_points": {
+    "p50": [
+      {
+        "uncertainty": "U1",
+        "p_switch": 0.509613971901856,
+        "below": "D",
+        "above": "C",
+        "name": "EXAMPLE: a federal sponsor confirms in writing (today there is intent only)",
+        "current_p": 0.35,
+        "who_can_confirm": "EXAMPLE agency contracting officer",
+        "evidence_needed": "EXAMPLE signed sponsorship letter or funded requirement"
+      }
+    ],
+    "p80": [
+      {
+        "uncertainty": "U1",
+        "p_switch": 0.5430987641666568,
+        "below": "D",
+        "above": "C",
+        "name": "EXAMPLE: a federal sponsor confirms in writing (today there is intent only)",
+        "current_p": 0.35,
+        "who_can_confirm": "EXAMPLE agency contracting officer",
+        "evidence_needed": "EXAMPLE signed sponsorship letter or funded requirement"
+      }
+    ]
+  },
+  "gates": [
+    {
+      "gate": "G1",
+      "when": "EXAMPLE month 6 leadership review",
+      "owner": "EXAMPLE Owner",
+      "kind": "proceed_if",
+      "criterion": "EXAMPLE: signed sponsorship letter received by 2027-06-05",
+      "measure": "date",
+      "measurable": true,
+      "owned": true,
+      "issues": []
+    },
+    {
+      "gate": "G1",
+      "when": "EXAMPLE month 6 leadership review",
+      "owner": "EXAMPLE Owner",
+      "kind": "proceed_if",
+      "criterion": "EXAMPLE: 2 written assessment quotes and 1 written platform quote on file",
+      "measure": "document",
+      "measurable": true,
+      "owned": true,
+      "issues": []
+    },
+    {
+      "gate": "G1",
+      "when": "EXAMPLE month 6 leadership review",
+      "owner": "EXAMPLE Owner",
+      "kind": "pause_if",
+      "criterion": "EXAMPLE: no signed sponsorship letter by 2027-06-05",
+      "measure": "date",
+      "measurable": true,
+      "owned": true,
+      "issues": []
+    }
+  ],
+  "generated_gates": [],
+  "qualitative": null,
+  "leveraged_services": [],
+  "mermaid": "flowchart LR\n    subgraph tree_values[\"Expected values and best path at P50 cost\"]\n    direction LR\n    D1[\"D1<br/>EV 0\"]\n    A((\"A<br/>EXAMPLE: a federal sponsor confirms in writing (today there is intent only)<br/>if true: A_yes; if not: A_no<br/>EV -914,004\"))\n    A_yes([\"A_yes<br/>2,051,007\"])\n    A_no([\"A_no<br/>-2,510,549\"])\n    B((\"B<br/>EXAMPLE: a federal sponsor confirms in writing (today there is intent only)<br/>if true: B_yes; if not: B_no<br/>EV -833,607\"))\n    B_yes([\"B_yes<br/>2,180,197\"])\n    B_no([\"B_no<br/>-2,456,424\"])\n    C((\"C<br/>EXAMPLE: a federal sponsor confirms in writing (today there is intent only)<br/>if true: C_yes; if not: C_no<br/>EV -885,942\"))\n    C_yes([\"C_yes<br/>2,721,903\"])\n    C_no([\"C_no<br/>-2,828,628\"])\n    D([\"D<br/>0\"])\n    D1 -->|\"EXAMPLE: self-hosted environment, in-house hardened images\"| A\n    D1 -->|\"EXAMPLE: self-hosted environment, vendor hardened images\"| B\n    D1 -->|\"EXAMPLE: third-party authorization platform, vendor hardened images\"| C\n    D1 ==>|\"EXAMPLE: do not pursue now; revisit at the next gate\"| D\n    A -->|\"p = 0.35\"| A_yes\n    A -->|\"p = 0.65\"| A_no\n    B -->|\"p = 0.35\"| B_yes\n    B -->|\"p = 0.65\"| B_no\n    C -->|\"p = 0.35\"| C_yes\n    C -->|\"p = 0.65\"| C_no\n    end",
+  "warnings": [],
+  "inputs": {
+    "record": {
+      "file": "decision.yaml",
+      "sha256": "f8299ab5c24cce4ef96b19c6afb3443e2588caca96be77e0d75c9859fe297c9c"
+    },
+    "cost_models": [
+      {
+        "path": "costs/program.yaml",
+        "used_by": [
+          "option A",
+          "option B",
+          "option C",
+          "terminal A_yes",
+          "terminal A_no",
+          "terminal B_yes",
+          "terminal B_no",
+          "terminal C_yes",
+          "terminal C_no"
+        ],
+        "sha256": "0071d44ee39d7bd255f54047b713649419d706a6e71d02028f6f666d81afeb26"
+      },
+      {
+        "path": "costs/defer.yaml",
+        "used_by": [
+          "option D",
+          "terminal D"
+        ],
+        "sha256": "3f496ef3e56042ced0e2fc095908d6735a49f745b47865b80122be2056a5c54e"
+      }
+    ]
+  },
+  "registry_loaded": true
+}

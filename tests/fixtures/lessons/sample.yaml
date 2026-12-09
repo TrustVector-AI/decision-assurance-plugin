@@ -1,0 +1,36 @@
+# EXAMPLE lessons for the tests. The plugin ships with none (references/lessons.yaml).
+# General terms only: nothing from a decision record goes in this file.
+lessons:
+- id: L-001
+  recorded_on: '2026-12-05'
+  skills:
+  - fact-check
+  observed: EXAMPLE. A quote in a verdict was not one unbroken passage of the saved page.
+  evidence: EXAMPLE run notes
+  cause: EXAMPLE. The quote was not checked against the saved text.
+  rule: Copy the quote from the saved text file, as one unbroken passage.
+  effect: tighten
+  status: proposed
+  guard:
+    kind: selfcheck
+    ref: quote-not-in-saved-page
+  checks:
+  - quote-not-in-saved-page
+  in_skill_text: true
+- id: L-002
+  recorded_on: '2026-12-05'
+  skills:
+  - decision-tree
+  observed: EXAMPLE. A report named an option the engine did not recommend.
+  evidence: EXAMPLE run notes
+  cause: EXAMPLE. The option was named from the record, not from decision.json.
+  rule: Name the recommended option exactly as decision.json gives it.
+  effect: tighten
+  status: approved
+  approved_by: EXAMPLE Reviewer
+  approved_on: '2026-12-06'
+  guard:
+    kind: selfcheck
+    ref: recommended-option-differs
+  checks: []
+  in_skill_text: false

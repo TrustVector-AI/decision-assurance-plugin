@@ -1,0 +1,26 @@
+# Decision reports stay local and out of git
+reports/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Regulatory Watch: local state and downloads stay out of git
+watch/state.json
+watch/inbox/
+watch/logs/*
+!watch/logs/.gitkeep
+watch/fedramp-rules/
+watch/ism/
+watch/fedramp-rules-diff/
+watch/ism-diff/
+watch/digests/
+
+# A personal copy keeps its pins, lessons and history here (scripts/state.py)
+.state/

@@ -1,0 +1,23 @@
+{
+  "decision_id": "example-sprint",
+  "as_of": "2026-12-05",
+  "sources_checked_on": "2026-12-09",
+  "verdicts": [
+    {
+      "claim_id": "C1",
+      "verdict": "Unverifiable",
+      "rationale": "The claim text is the template's placeholder (\"EXAMPLE claim: replace with one atomic process claim to be checked.\"). It states no process, names no framework, document or party, so there is no statement to route to a registry source and no page was fetched for it. Nothing was checked from memory. The record's owner replaces the text with a real claim; it is then checked against an official source.",
+      "check_status": "needs user confirmation"
+    },
+    {
+      "claim_id": "C2",
+      "verdict": "Unverifiable",
+      "rationale": "The claim text is the template's placeholder (\"EXAMPLE claim: replace with one atomic numeric claim to be checked.\"). It states no number, unit, framework or document, so there is no statement to route to a registry source and no page was fetched for it. Nothing was checked from memory. It is marked high_stakes in the record; with no page behind the verdict there is nothing to re-check, and the run was --fast. The record's owner replaces the text with a real claim; it is then checked against an official source.",
+      "check_status": "needs user confirmation"
+    }
+  ],
+  "claim_text_sha256": {
+    "C1": "sha256:24ee66c93cd64c317b674928e38019da59fdee0fa1a67635496dcd03d42810b8",
+    "C2": "sha256:31b47edb06fdee940d0f0329e3bf06e5689a54b62e009f645483a4aac46cd1f3"
+  }
+}

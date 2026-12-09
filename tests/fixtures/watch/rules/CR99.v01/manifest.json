@@ -1,0 +1,28 @@
+{
+  "tag": "CR99.v01",
+  "label_in_file": "CR99.v01",
+  "last_updated": "2099-01-05",
+  "files": {
+    "fedramp-consolidated-rules.json": {
+      "url": "https://raw.githubusercontent.com/FedRAMP/rules/CR99.v01/fedramp-consolidated-rules.json",
+      "sha256": "sha256:6e7ecd2fdb3b8a6a0cd91e0ca628a6b41a0fcc4749d18e3d47cc7822338f76bb",
+      "bytes": 3605,
+      "retrieved_at": "2099-01-06T00:00:00Z"
+    },
+    "fedramp-consolidated-rules.schema.json": {
+      "url": "https://raw.githubusercontent.com/FedRAMP/rules/CR99.v01/schemas/fedramp-consolidated-rules.schema.json",
+      "sha256": "sha256:9588f20a5325ad4b04a0eecd6855b8ba7984d22cf66acf5cf8fd052e985f42d2",
+      "bytes": 1068,
+      "retrieved_at": "2099-01-06T00:00:00Z"
+    }
+  },
+  "schema_check": {
+    "checked": true,
+    "problems": [],
+    "unchecked": [
+      "format"
+    ]
+  },
+  "bytes_changed_at_tag": [],
+  "checked_at": "2099-01-06T00:00:00Z"
+}

@@ -1,0 +1,252 @@
+{
+  "$defs": {
+    "Deadline": {
+      "additionalProperties": false,
+      "description": "A dated cut-off read from a fetched source. Never hard-coded in Python.",
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "source": {
+          "description": "Registry id of the entry the date was read from.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "description",
+        "source"
+      ],
+      "title": "Deadline",
+      "type": "object"
+    },
+    "RegistryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "access": {
+          "default": "ok",
+          "enum": [
+            "ok",
+            "restricted",
+            "unreachable"
+          ],
+          "title": "Access",
+          "type": "string"
+        },
+        "content_hash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sha256 of the normalised fetched text. Null if not readable.",
+          "title": "Content Hash"
+        },
+        "doc_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Version or date label exactly as the source shows it.",
+          "title": "Doc Version"
+        },
+        "fallback_for": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Registry id of the authoritative source this one stands in for when that source cannot be reached (ASD's GitHub mirror for cyber.gov.au). Cited only then, and every verdict resting on it waits on the user's confirmation.",
+          "title": "Fallback For"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "last_verified": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Verified"
+        },
+        "library": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The add-on library the entry comes from (libraries/<id>.yaml). Set when the library is loaded; null in the core registry.",
+          "title": "Library"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "other_urls": {
+          "items": {
+            "pattern": "^https?://\\S+$",
+            "type": "string"
+          },
+          "title": "Other Urls",
+          "type": "array"
+        },
+        "pinned_quotes": {
+          "description": "Verbatim excerpts (25 words or fewer) that must still appear on re-fetch.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Pinned Quotes",
+          "type": "array"
+        },
+        "supersedes": {
+          "items": {
+            "pattern": "^https?://\\S+$",
+            "type": "string"
+          },
+          "title": "Supersedes",
+          "type": "array"
+        },
+        "tier": {
+          "enum": [
+            "T1",
+            "T2",
+            "T3",
+            "T4",
+            "T5",
+            "rate-anchor",
+            "method",
+            "T2-derived",
+            "detection-only"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "topics": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Topics",
+          "type": "array"
+        },
+        "url": {
+          "pattern": "^https?://\\S+$",
+          "title": "Url",
+          "type": "string"
+        },
+        "user_copy": {
+          "default": false,
+          "description": "The full text is not public (sold, licensed, or not readable by a fetch). The user may supply a copy they are entitled to; a verdict that rests on it names the copy's edition and waits on the user's confirmation.",
+          "title": "User Copy",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "tier",
+        "url",
+        "topics"
+      ],
+      "title": "RegistryEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "deadlines": {
+      "items": {
+        "$ref": "#/$defs/Deadline"
+      },
+      "title": "Deadlines",
+      "type": "array"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/RegistryEntry"
+      },
+      "minItems": 1,
+      "title": "Entries",
+      "type": "array"
+    },
+    "generated": {
+      "format": "date",
+      "title": "Generated",
+      "type": "string"
+    },
+    "registry_version": {
+      "default": 1,
+      "title": "Registry Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "generated",
+    "entries"
+  ],
+  "title": "SourceRegistry",
+  "type": "object"
+}

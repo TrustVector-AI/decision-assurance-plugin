@@ -1,0 +1,824 @@
+{
+  "$defs": {
+    "Ask": {
+      "additionalProperties": false,
+      "description": "One thing a buyer or prospect has asked for, kept apart from every other ask.\n\n`status` says how firm it is, from weakest to firmest:\nheard (reported verbally, nothing in writing), asked (a question, not a requirement),\nwritten_request (a requirement stated in writing), draft_term (in a draft contract or\ntender that neither side has signed), committed (signed or otherwise agreed). Only\n`committed` is a commitment.",
+      "properties": {
+        "assumptions": {
+          "description": "Assumptions in this record that the ask rests on.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When an answer is due, as supplied. null: none given.",
+          "title": "Deadline"
+        },
+        "evidence": {
+          "description": "Evidence items in this record that bear on the ask.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The named framework or term, e.g. FedRAMP or IRAP. null: none named.",
+          "title": "Framework"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "party": {
+          "description": "The buyer or prospect who asked.",
+          "minLength": 1,
+          "title": "Party",
+          "type": "string"
+        },
+        "received_via": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How it arrived: call, message, draft contract, tender. null: not known.",
+          "title": "Received Via"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "null: not stated.",
+          "title": "Region"
+        },
+        "status": {
+          "enum": [
+            "heard",
+            "asked",
+            "written_request",
+            "draft_term",
+            "committed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "description": "The ask, as supplied.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "party",
+        "text",
+        "status"
+      ],
+      "title": "Ask",
+      "type": "object"
+    },
+    "Assumption": {
+      "additionalProperties": false,
+      "description": "A stated judgment. Never fact-checked, only owned and bounded.",
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "range": {
+          "description": "[low, high]. Numbers where the assumption is numeric.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "title": "Range",
+          "type": "array"
+        },
+        "tags": {
+          "description": "Labels read by the red-flag checks, e.g. fips199_categorization, boundary_scope, soc2_iso_netting.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The working value, required where a calculation reads it (for example the discount rate).",
+          "title": "Value"
+        },
+        "who_can_confirm": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who can confirm it. Left out or null until the user names someone for this scenario: intake lists it under Who can confirm and /assure asks for it. The run stops before any math until it is filled in.",
+          "title": "Who Can Confirm"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "owner",
+        "basis",
+        "range"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "ChanceNode": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Children",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "probabilities": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One probability per child, summing to 1. Optional for two children, where it defaults to [p, 1 - p] from the uncertainty. The first entry must equal the uncertainty's p.",
+          "title": "Probabilities"
+        },
+        "type": {
+          "const": "chance",
+          "title": "Type",
+          "type": "string"
+        },
+        "uncertainty": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Uncertainty",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "uncertainty",
+        "children"
+      ],
+      "title": "ChanceNode",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "high_stakes": {
+          "default": false,
+          "description": "Forces the independent re-check. Numeric claims are always re-checked.",
+          "title": "High Stakes",
+          "type": "boolean"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "regulatory",
+            "process",
+            "numeric",
+            "methodology",
+            "leveraged_service"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "text"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "CriterionScore": {
+      "additionalProperties": false,
+      "description": "One owned judgment: how an option does on one criterion, 1 (worst) to 5 (best).",
+      "properties": {
+        "evidence": {
+          "description": "One line saying what the score rests on.",
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Score",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "score",
+        "evidence",
+        "owner"
+      ],
+      "title": "CriterionScore",
+      "type": "object"
+    },
+    "DecisionNode": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "decision",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "children"
+      ],
+      "title": "DecisionNode",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "Something observed or supplied, recorded as supplied. Never a conclusion.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What this evidence does not show. null: not stated.",
+          "title": "Limits"
+        },
+        "observed_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "null: date not supplied.",
+          "title": "Observed On"
+        },
+        "source": {
+          "description": "Who or what supplied it.",
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "supports": {
+          "description": "Ask or assumption ids this evidence bears on.",
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Supports",
+          "type": "array"
+        },
+        "text": {
+          "description": "What was observed, as supplied.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "source"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Gate": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner"
+        },
+        "pause_if": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Pause If",
+          "type": "array"
+        },
+        "proceed_if": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Proceed If",
+          "type": "array"
+        },
+        "when": {
+          "minLength": 1,
+          "title": "When",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "when"
+      ],
+      "title": "Gate",
+      "type": "object"
+    },
+    "LeveragedService": {
+      "additionalProperties": false,
+      "description": "A cloud service the offering is built on. The fact checker looks each one up in\nthe FedRAMP Marketplace.",
+      "properties": {
+        "models": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The region used. `TBD` or null: scope cannot be confirmed.",
+          "title": "Region"
+        },
+        "role": {
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        },
+        "service": {
+          "minLength": 1,
+          "title": "Service",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service",
+        "provider",
+        "role"
+      ],
+      "title": "LeveragedService",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to this option's cost model, relative to the record.",
+          "title": "Cost Ref"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "QualitativeCriterion": {
+      "additionalProperties": false,
+      "description": "A criterion that is scored, never priced. A record may list a criterion by name\nalone; it is then shown as not yet scored.",
+      "properties": {
+        "criterion": {
+          "minLength": 1,
+          "title": "Criterion",
+          "type": "string"
+        },
+        "scores": {
+          "description": "Keyed by option id.",
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_.-]*$": {
+              "$ref": "#/$defs/CriterionScore"
+            }
+          },
+          "title": "Scores",
+          "type": "object"
+        }
+      },
+      "required": [
+        "criterion"
+      ],
+      "title": "QualitativeCriterion",
+      "type": "object"
+    },
+    "TerminalNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "payoff_ref": {
+          "description": "<cost model path>#<scenario id>.",
+          "pattern": "^[^#\\s]+#[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Payoff Ref",
+          "type": "string"
+        },
+        "type": {
+          "const": "terminal",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "payoff_ref"
+      ],
+      "title": "TerminalNode",
+      "type": "object"
+    },
+    "Uncertainty": {
+      "additionalProperties": false,
+      "properties": {
+        "assumption": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "An assumption in this record that states the same probability. The run stops, naming both values, when the assumption's value differs from p or p is outside its range.",
+          "title": "Assumption"
+        },
+        "basis": {
+          "description": "'assumption' or 'source:<registry-id>'.",
+          "pattern": "^(assumption|source:[A-Za-z0-9][A-Za-z0-9_.-]*)$",
+          "title": "Basis",
+          "type": "string"
+        },
+        "evidence_needed": {
+          "minLength": 1,
+          "title": "Evidence Needed",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "p": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The probability. Required, but may be null while it is not known: the record still validates, intake lists it as Missing, and no expected value is computed until it is filled in.",
+          "title": "P"
+        },
+        "who_can_confirm": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who can confirm it. Left out or null until the user names someone for this scenario: intake lists it under Who can confirm and /assure asks for it. The run stops before any math until it is filled in.",
+          "title": "Who Can Confirm"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "p",
+        "basis",
+        "owner",
+        "evidence_needed"
+      ],
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "asks": {
+      "items": {
+        "$ref": "#/$defs/Ask"
+      },
+      "title": "Asks",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "decision_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "gates": {
+      "items": {
+        "$ref": "#/$defs/Gate"
+      },
+      "title": "Gates",
+      "type": "array"
+    },
+    "leveraged_services": {
+      "items": {
+        "$ref": "#/$defs/LeveragedService"
+      },
+      "title": "Leveraged Services",
+      "type": "array"
+    },
+    "options": {
+      "items": {
+        "$ref": "#/$defs/Option"
+      },
+      "title": "Options",
+      "type": "array"
+    },
+    "owner": {
+      "minLength": 1,
+      "title": "Owner",
+      "type": "string"
+    },
+    "qualitative_criteria": {
+      "items": {
+        "$ref": "#/$defs/QualitativeCriterion"
+      },
+      "title": "Qualitative Criteria",
+      "type": "array"
+    },
+    "question": {
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "tree": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "chance": "#/$defs/ChanceNode",
+            "decision": "#/$defs/DecisionNode",
+            "terminal": "#/$defs/TerminalNode"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/DecisionNode"
+          },
+          {
+            "$ref": "#/$defs/ChanceNode"
+          },
+          {
+            "$ref": "#/$defs/TerminalNode"
+          }
+        ]
+      },
+      "title": "Tree",
+      "type": "array"
+    },
+    "uncertainties": {
+      "items": {
+        "$ref": "#/$defs/Uncertainty"
+      },
+      "title": "Uncertainties",
+      "type": "array"
+    }
+  },
+  "required": [
+    "decision_id",
+    "as_of",
+    "question",
+    "owner"
+  ],
+  "title": "DecisionRecord",
+  "type": "object"
+}

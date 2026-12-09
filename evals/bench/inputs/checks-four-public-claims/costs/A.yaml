@@ -1,0 +1,249 @@
+# EXAMPLE cost model for Option A. Every number below is a placeholder chosen to
+# show the shape of the file. None of it is a benchmark. Replace all of it.
+model_id: A
+currency: USD
+as_of: 2026-12-05
+horizon_years: 3
+estimate_class: 4                 # EXAMPLE
+discount_rate: A-DR
+authorization_month: 14           # EXAMPLE
+authorization_assumption: A-AUTH
+
+lines:
+  - id: L01
+    wbs: readiness
+    description: "EXAMPLE: categorization, boundary definition, gap assessment"
+    low: 150
+    likely: 200
+    high: 300
+    unit: USD per contractor hour
+    quantity: 400
+    timing: one_time
+    start_month: 1
+    anchor: gsa-calc
+  - id: L02
+    wbs: engineering
+    description: "EXAMPLE: boundary build and control-gap engineering"
+    low: 12000
+    likely: 15000
+    high: 20000
+    unit: USD per engineer-month
+    quantity: 18
+    timing: one_time
+    start_month: 2
+    anchor: bls-oews
+  - id: L03
+    wbs: hosting_delta
+    description: "EXAMPLE: separate federal environment"
+    low: 8000
+    likely: 12000
+    high: 20000
+    unit: USD per month
+    timing: recurring
+    start_month: 4
+    assumption: A-HOSTING
+  - id: L04
+    wbs: tooling
+    description: "EXAMPLE: SIEM, scanners, GRC platform"
+    low: 5000
+    likely: 7000
+    high: 10000
+    unit: USD per month
+    timing: recurring
+    start_month: 3
+    assumption: A-TOOLING
+  - id: L05
+    wbs: assessment
+    description: "EXAMPLE: initial independent assessment"
+    low: 150000
+    likely: 200000
+    high: 300000
+    unit: USD per assessment
+    timing: one_time
+    start_month: 10
+    assumption: A-QUOTES
+    quotes: 2
+  - id: L06
+    wbs: assessment
+    description: "EXAMPLE: annual assessment"
+    low: 80000
+    likely: 100000
+    high: 150000
+    unit: USD per assessment
+    timing: recurring
+    start_month: 26
+    period_months: 12
+    assumption: A-QUOTES
+    quotes: 2
+  - id: L07
+    wbs: staff
+    description: "EXAMPLE: GRC and security engineering staff"
+    low: 13000
+    likely: 15000
+    high: 18000
+    unit: USD per FTE-month
+    quantity: 2
+    timing: recurring
+    start_month: 2
+    ramp_months: 4
+    anchor: bls-oews
+  - id: L08
+    wbs: conmon
+    description: "EXAMPLE: monthly scanning, POA&M and reporting effort"
+    low: 4000
+    likely: 6000
+    high: 9000
+    unit: USD per month
+    timing: recurring
+    start_month: 14
+    assumption: A-CONMON
+  - id: L09
+    wbs: gtm
+    description: "EXAMPLE: capture and proposal effort"
+    low: 3000
+    likely: 5000
+    high: 8000
+    unit: USD per month
+    timing: recurring
+    start_month: 6
+    assumption: A-GTM
+  - id: L10
+    wbs: opportunity_cost
+    description: "EXAMPLE: roadmap work displaced"
+    low: 0
+    likely: 60000
+    high: 120000
+    unit: USD
+    timing: one_time
+    start_month: 2
+    assumption: A-OPP
+  - id: L11
+    wbs: contingency
+    description: "EXAMPLE: reserve sized to the estimate class"
+    low: 150000
+    likely: 200000
+    high: 250000
+    unit: USD
+    timing: one_time
+    start_month: 1
+    assumption: A-CONT
+
+revenue:
+  - id: R1
+    customer: EXAMPLE Agency One
+    agency: EXAMPLE Agency One
+    acv: 600000
+    p_stage: 0.5
+    ramp: [0.5, 1.0]
+    earliest_month: 15
+    depends_on_authorization: true
+    assumption: A-REV
+    sponsor_uncertainty: U1
+  - id: R2
+    customer: EXAMPLE Agency Two
+    agency: EXAMPLE Agency Two
+    acv: 400000
+    p_stage: 0.25
+    ramp: [0.5, 1.0]
+    earliest_month: 20
+    depends_on_authorization: true
+    assumption: A-REV
+    sponsor_uncertainty: U1
+
+assumptions:
+  - id: A-DR
+    text: "EXAMPLE: company hurdle rate used as the discount rate"
+    owner: EXAMPLE CFO
+    basis: "EXAMPLE: finance policy"
+    range: [0.08, 0.12]
+    who_can_confirm: EXAMPLE CFO
+    value: 0.10
+  - id: A-AUTH
+    text: "EXAMPLE: authorization granted in month 14"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: program plan"
+    range: [12, 20]
+    who_can_confirm: EXAMPLE program lead
+    value: 14
+  - id: A-FIPS
+    text: "EXAMPLE: FIPS 199 categorization is Moderate"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: draft categorization worksheet"
+    range: [Low, Moderate]
+    who_can_confirm: EXAMPLE security lead
+    tags: [fips199_categorization]
+  - id: A-BOUNDARY
+    text: "EXAMPLE: boundary covers the federal subset of the product only"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: draft boundary diagram"
+    range: [federal subset, federal subset plus shared services]
+    who_can_confirm: EXAMPLE architect
+    tags: [boundary_scope, federal_subset]
+  - id: A-SOC2
+    text: "EXAMPLE: existing SOC 2 evidence is netted against the control gap"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: control mapping"
+    range: [0.2, 0.4]
+    who_can_confirm: EXAMPLE compliance lead
+    value: 0.3
+    tags: [soc2_iso_netting]
+  - id: A-HOSTING
+    text: "EXAMPLE: federal hosting delta per month"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: provider price list comparison"
+    range: [8000, 20000]
+    who_can_confirm: EXAMPLE infrastructure lead
+  - id: A-TOOLING
+    text: "EXAMPLE: tooling cost per month"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: vendor quotes"
+    range: [5000, 10000]
+    who_can_confirm: EXAMPLE security lead
+  - id: A-QUOTES
+    text: "EXAMPLE: assessment cost from two written quotes"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: two written quotes on file"
+    range: [150000, 300000]
+    who_can_confirm: EXAMPLE procurement lead
+  - id: A-CONMON
+    text: "EXAMPLE: continuous monitoring effort per month"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: derived from tooling and staff lines"
+    range: [4000, 9000]
+    who_can_confirm: EXAMPLE security lead
+  - id: A-GTM
+    text: "EXAMPLE: go-to-market effort per month"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: sales plan"
+    range: [3000, 8000]
+    who_can_confirm: EXAMPLE sales lead
+  - id: A-OPP
+    text: "EXAMPLE: roadmap work displaced"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: engineering weeks diverted"
+    range: [0, 120000]
+    who_can_confirm: EXAMPLE product lead
+  - id: A-CONT
+    text: "EXAMPLE: contingency reserve"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: sized to estimate class 4"
+    range: [150000, 250000]
+    who_can_confirm: EXAMPLE CFO
+  - id: A-REV
+    text: "EXAMPLE: pipeline value and stage probabilities"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: CRM pipeline review"
+    range: [0.1, 0.6]
+    who_can_confirm: EXAMPLE sales lead
+
+scenarios:
+  - id: npv_if_U1
+    description: "EXAMPLE: sponsor confirmed; full program and all revenue"
+    revenue: all
+  - id: npv_if_not_U1
+    description: "EXAMPLE: no sponsor; full program cost and no revenue"
+    revenue: none
+  - id: stop_at_gate
+    description: "EXAMPLE: no sponsor; program stopped at the month 6 gate"
+    revenue: none
+    stop_month: 6

@@ -1,0 +1,26 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+library: iso-27701
+title: ISO/IEC 27701 privacy information management
+publisher: ISO (International Organization for Standardization)
+description: >-
+  ISO/IEC 27701 privacy information management. ISO sells the full text, and www.iso.org refused automated fetches on
+  2026-12-07, so nothing about the standard was read for this library. Every claim about
+  what the standard requires, and which edition is current, rests on a copy you are
+  entitled to (uv run python -m scripts.libraries copies iso-27701).
+covers: [iso-27701]
+entries:
+- id: iso-27701
+  title: ISO/IEC 27701 privacy information management
+  tier: T2
+  url: https://www.iso.org/standard/27701
+  topics: [iso, iso-27701, certification, privacy, pims, personal-data]
+  doc_version: null
+  last_verified: null
+  access: restricted
+  user_copy: true
+  notes: >-
+    www.iso.org returned HTTP 403 to automated fetches on 2026-12-07; the URL, title,
+    edition and status were not read. Put your copy at the copies folder as iso-27701.pdf;
+    the verdict then names the edition printed on that copy and waits on your
+    confirmation. If you read the ISO page in a browser, its edition label is what to
+    record here. T2 here means binding on a certification to this standard; it is not law.

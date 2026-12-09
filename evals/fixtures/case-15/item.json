@@ -1,0 +1,9 @@
+{
+  "feed": "fedramp-notices",
+  "tier": "T3",
+  "title": "EXAMPLE: Changes to the Rev5 Certification route during closeout",
+  "link": "https://www.fedramp.gov/notices/EXAMPLE",
+  "published": "Mon, 05 Jan 2099 20:00:00 GMT",
+  "guid": "https://www.fedramp.gov/notices/EXAMPLE",
+  "summary": "EXAMPLE: This notice describes changes to how cloud service offerings obtain and keep a FedRAMP Rev5 Certification during the closeout of the Rev5 program."
+}

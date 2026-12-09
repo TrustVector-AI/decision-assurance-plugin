@@ -1,0 +1,5 @@
+# Lessons learned by the skills. Written by scripts/learn.py; approved only by the user.
+# General terms only: nothing from a decision record goes in this file.
+# The plugin ships with no lessons: each user's copy builds its own, in the state
+# folder (scripts/state.py), from that user's corrections and approvals.
+lessons: []

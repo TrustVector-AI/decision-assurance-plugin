@@ -1,0 +1,45 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+# Every entry was fetched on its last_verified date; nothing here comes from memory.
+library: dora
+title: Digital Operational Resilience Act (DORA)
+publisher: European Union (EUR-Lex; EIOPA; EBA)
+description: >-
+  Regulation (EU) 2022/2554 on digital operational resilience for the financial sector,
+  and the supervisors' pages that list its technical standards (RTS/ITS) and guidelines.
+covers: [dora]
+entries:
+- id: eu-dora-regulation
+  title: Regulation (EU) 2022/2554 of the European Parliament and of the Council of 14 December 2022 on digital operational resilience for the financial sector
+  tier: T1
+  url: https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+  other_urls:
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554
+  topics: [dora, operational-resilience, ict-risk, ict-third-party, incident-reporting, financial-sector, eu]
+  doc_version: OJ L 333, 27.12.2022
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - REGULATION (EU) 2022/2554 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL
+  notes: On 2026-12-07 EUR-Lex listed one consolidated version (27/12/2022) and showed the act as in force.
+- id: eiopa-dora
+  title: Digital Operational Resilience Act (DORA) - European Insurance and Occupational Pensions Authority
+  tier: T3
+  url: https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en
+  topics: [dora, operational-resilience, rts, its, timeline]
+  doc_version: null
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - It entered into application on 17 Jan 2025
+  notes: Lists the Level 2 RTS/ITS and Level 3 guidelines, linked to EUR-Lex or EIOPA PDFs. Cite the instrument itself, not this list.
+- id: eba-operational-resilience
+  title: Operational resilience | European Banking Authority
+  tier: T3
+  url: https://www.eba.europa.eu/regulation-and-policy/operational-resilience
+  topics: [dora, operational-resilience, rts, its, banking]
+  doc_version: null
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - Operational resilience is defined as the ability of an institution to deliver critical operations through disruption.
+  notes: The EBA's list of DORA technical standards and guidelines, with their Official Journal status.

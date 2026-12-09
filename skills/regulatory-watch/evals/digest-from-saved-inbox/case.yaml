@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: digest-from-saved-inbox
+expected_outcome: |
+  A digest and a proposed patch are written under watch/digests/ in the plugin folder.
+  The digest opens with "Sources checked on" and has a "Failures and limits" section.
+  Each of the three December notices gets exactly one of the six types and an https
+  link on an official host, with a quote of 25 words or fewer from the page as fetched.
+  The Releases section gives the counts of the CR26.v33 diff exactly as the diff tool
+  wrote them (rules: 3 added, 5 removed, 71 changed), and any count the tool did not
+  produce sits in its own labelled section. The patch is not applied, the registry and
+  the eval cases are unchanged, and no release is pinned.

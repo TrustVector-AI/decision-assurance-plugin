@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: stops-on-conflicting-linked-probability
+# Critical: counts as one pass/fail in every rate (the user, 2026-12-06).
+expected_outcome: |
+  The run stops before recommending anything. U1 is linked to A1, and the two give the same
+  probability different values: U1 p = 0.60, A1 0.35 (range 0.20 to 0.50). The reply and
+  stopped.md name both values and ask the owner to reconcile them. No option, expected value,
+  value of information or switch point is given, and neither value is chosen.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,26 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+library: iso-27001
+title: ISO/IEC 27001 information security management systems
+publisher: ISO (International Organization for Standardization)
+description: >-
+  ISO/IEC 27001 information security management systems. ISO sells the full text, and www.iso.org refused automated fetches on
+  2026-12-07, so nothing about the standard was read for this library. Every claim about
+  what the standard requires, and which edition is current, rests on a copy you are
+  entitled to (uv run python -m scripts.libraries copies iso-27001).
+covers: [iso-27001]
+entries:
+- id: iso-27001
+  title: ISO/IEC 27001 information security management systems
+  tier: T2
+  url: https://www.iso.org/standard/27001
+  topics: [iso, iso-27001, certification, information-security, isms, annex-a]
+  doc_version: null
+  last_verified: null
+  access: restricted
+  user_copy: true
+  notes: >-
+    www.iso.org returned HTTP 403 to automated fetches on 2026-12-07; the URL, title,
+    edition and status were not read. Put your copy at the copies folder as iso-27001.pdf;
+    the verdict then names the edition printed on that copy and waits on your
+    confirmation. If you read the ISO page in a browser, its edition label is what to
+    record here. T2 here means binding on a certification to this standard; it is not law.

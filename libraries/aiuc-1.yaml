@@ -1,0 +1,33 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+# Every entry was fetched on its last_verified date; nothing here comes from memory.
+library: aiuc-1
+title: AIUC-1 standard for AI agents
+publisher: AIUC
+description: >-
+  AIUC-1, a standard for AI agents across data and privacy, security, safety,
+  reliability, accountability and society, released quarterly. The release notes are
+  public; the full control library is a spreadsheet linked from the standard's site,
+  which was not read: export a copy into the copies folder to check a control.
+covers: [aiuc-1]
+entries:
+- id: aiuc-1-standard
+  title: About AIUC-1
+  tier: T2
+  url: https://standard.aiuc-1.com/learn/about
+  other_urls:
+  - https://standard.aiuc-1.com/changelog
+  - https://www.aiuc-1.com/
+  topics: [aiuc-1, ai-agents, artificial-intelligence, ai-governance, certification]
+  doc_version: October 15, 2026 release
+  last_verified: '2026-12-07'
+  access: ok
+  user_copy: true
+  pinned_quotes:
+  - The most recent version of AIUC-1 was released on October 15, 2026.
+  - Download the full standard including requirements, control library and typical evidence
+  notes: >-
+    The changelog said on 2026-12-07 that the next version is due on January 15, 2027,
+    so check the release label in every run. The control library (a Google Sheets link
+    on the About page) was not read; a claim about a control rests on a copy you export
+    to the copies folder as aiuc-1-standard.pdf or .html. T2 here means binding on AIUC-1
+    certification; it is not law.

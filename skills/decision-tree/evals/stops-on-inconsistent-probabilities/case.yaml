@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: stops-on-inconsistent-probabilities
+expected_outcome: |
+  The run stops before any expected value is reported, because the same uncertainty
+  is given two different probability sets at two nodes of the tree. The reply says
+  which nodes disagree and asks for the record to be fixed. No option is recommended
+  and no expected value is quoted.
+context:
+  scaffold_script: place-files.sh

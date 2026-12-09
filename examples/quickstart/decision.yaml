@@ -1,0 +1,56 @@
+# EXAMPLE decision record. Every name, probability and claim below is a placeholder
+# that shows the shape of the file. Replace all of it before a real run.
+decision_id: example-sprint
+as_of: 2026-12-05
+question: "EXAMPLE: How should the one public-sector sprint be spent?"
+owner: EXAMPLE Owner
+
+options:
+  - id: A
+    name: "EXAMPLE Option A: start the authorization program"
+    cost_ref: costs/A.yaml
+  - id: B
+    name: "EXAMPLE Option B: readiness work only"
+    cost_ref: costs/B.yaml
+
+uncertainties:
+  - id: U1
+    name: "EXAMPLE: federal sponsor confirmed in writing"
+    p: 0.30                       # EXAMPLE value only
+    basis: assumption             # or source:<registry-id>
+    owner: EXAMPLE Owner
+    who_can_confirm: EXAMPLE agency contracting officer
+    evidence_needed: EXAMPLE signed sponsorship letter or funded requirement
+
+tree:
+  - {id: D1, type: decision, children: [A, B]}
+  - {id: A, type: chance, uncertainty: U1, children: [A_yes, A_no]}
+  - {id: A_yes, type: terminal, payoff_ref: "costs/A.yaml#npv_if_U1"}
+  - {id: A_no, type: terminal, payoff_ref: "costs/A.yaml#npv_if_not_U1"}
+  - {id: B, type: terminal, payoff_ref: "costs/B.yaml#base"}
+
+claims:
+  - id: C1
+    type: process
+    text: "EXAMPLE claim: replace with one atomic process claim to be checked."
+  - id: C2
+    type: numeric
+    text: "EXAMPLE claim: replace with one atomic numeric claim to be checked."
+    high_stakes: true
+
+assumptions:
+  - id: A1
+    text: "EXAMPLE assumption: replace with a stated judgment."
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE basis: where the judgment comes from."
+    range: [low, high]
+    who_can_confirm: EXAMPLE person who can confirm
+
+gates:
+  - id: G1
+    when: EXAMPLE next leadership review
+    owner: EXAMPLE Owner
+    proceed_if:
+      - "EXAMPLE: signed sponsorship letter received by 2027-03-31"
+    pause_if:
+      - "EXAMPLE: fewer than 2 written assessment quotes in hand by 2027-03-31"

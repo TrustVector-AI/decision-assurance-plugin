@@ -1,0 +1,1145 @@
+# Official source registry. Format: references/REGISTRY_FORMAT.md.
+# Every entry below was fetched on the last_verified date; nothing here comes from memory.
+# Entries marked restricted or unreachable could not be read and have no content_hash.
+# Dates are plain strings parsed by schemas/registry.py.
+registry_version: 1
+generated: '2026-12-05'
+entries:
+- id: fedramp-act
+  title: FedRAMP Authorization Act, 44 U.S.C. 3607-3616
+  tier: T1
+  url: https://uscode.house.gov/us/usc/t44/chapter36.html
+  other_urls:
+  - >-
+    https://www.govinfo.gov/content/pkg/USCODE-2024-title44/html/USCODE-2024-title44-chap36.htm
+  - https://www.govinfo.gov/link/uscode/44/3613?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/44/3607?type=usc&year=mostrecent&link-type=html
+  topics:
+  - fedramp
+  - statute
+  - authority
+  - presumption-of-adequacy
+  doc_version: >-
+    The United States Code Online is current through Public Law 119-149 (November 23, 2026). [govinfo
+    copy: United States Code, 2024 Edition]
+  last_verified: '2026-12-05'
+  content_hash: sha256:347cdc9a94f3b48086f2209859a6ea2fc67d9d95b6053b2d609038733f99a2e7
+  access: ok
+  pinned_quotes:
+  - The United States Code Online is current through Public Law 119-149 (November 23, 2026).
+  - United States Code, 2024 Edition
+  - §3607. Definitions
+  - §3608. Federal risk and authorization management program
+  - §3609. Roles and responsibilities of the General Services Administration
+  - §3610. FedRAMP Board
+  - §3611. Independent assessment
+  - §3612. Declaration of foreign interests
+  - §3613. Roles and responsibilities of agencies
+  - §3614. Roles and responsibilities of the Office of Management and Budget
+  - §3615. Reports to Congress; GAO report
+  - §3616. Federal Secure Cloud Advisory Committee
+  - (e) Presumption of Adequacy.—
+  - >-
+    shall be presumed adequate for use in an agency authorization to operate cloud computing products
+    and services.
+  - The presumption under paragraph (1) does not modify or alter
+  - (Added Pub. L. 117–263, div. E, title LIX, §5921(b), Dec. 23, 2022, 136 Stat. 3449.)
+  - >-
+    provided that the repeal of this section is effective on the date that is 5 years after Dec. 23, 2022.
+  supersedes: []
+  notes: >-
+    Pinned to the static chapter page; the view.xhtml form returned 404 to the fetch tool. Presumption
+    of adequacy is 44 U.S.C. 3613(e). The page carries 'Effective Date of Repeal' notes for 3607-3616
+    (5 years after Dec. 23, 2022); read once, not cross-checked on govinfo.
+- id: cmmc-rule
+  title: CMMC Program, 32 CFR Part 170
+  tier: T1
+  url: https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-32?part=170
+  other_urls:
+  - https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170
+  - https://www.ecfr.gov/api/versioner/v1/versions/title-32.json?part=170
+  - https://www.ecfr.gov/api/versioner/v1/titles.json
+  topics:
+  - cmmc
+  - dod
+  - assessment
+  doc_version: >-
+    eCFR Title 32 "up_to_date_as_of":"2026-12-03"; Part 170 "latest_amendment_date": "2024-12-16"; Source:
+    89 FR 83214, Oct. 15, 2024
+  last_verified: '2026-12-05'
+  content_hash: sha256:8fd8fdf2e3c34249bc2eb2aa12d40c826a9df9a293649c85844181086d2ff1ee
+  access: ok
+  pinned_quotes:
+  - PART 170—CYBERSECURITY MATURITY MODEL CERTIFICATION (CMMC) PROGRAM
+  - '"up_to_date_as_of":"2026-12-03"'
+  - >-
+    The security requirements in CMMC Level 2 are identical to the requirements in NIST SP 800-171 R2.
+  - The security requirements in CMMC Level 3 are selected from NIST SP 800-172 Feb2021,
+  - § 170.18 CMMC Level 3 certification assessment and affirmation requirements.
+  supersedes: []
+  notes: >-
+    Read through the official ecfr.gov renderer API because the human-facing page redirected to a bot
+    check. 170.14 ties Level 2 to NIST SP 800-171 R2, not Rev. 3.
+- id: dfars-7012
+  title: DFARS 252.204-7012 / 7019 / 7020 / 7021
+  tier: T1
+  url: >-
+    https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.
+  other_urls:
+  - >-
+    https://www.acquisition.gov/dfars/252.204-7019-notice-nistsp-800-171-dod-assessment-requirements.
+  - https://www.acquisition.gov/dfars/252.204-7020-nist-sp-800-171dod-assessment-requirements.
+  - >-
+    https://www.acquisition.gov/dfars/252.204-7021-contractor-compliance-cybersecurity-maturity-model-certification-level-requirements.
+  topics:
+  - dfars
+  - dod
+  - cui
+  - contract-clause
+  doc_version: (MAY 2024); DFARS Change 5/7/2026; Effective Date 05/07/2026; Last Updated 12/01/2026
+  last_verified: '2026-12-05'
+  content_hash: sha256:753c80cccace51d8387d73920800d6c35987dd78801e2cb68d3e127c8f6fd112
+  access: ok
+  pinned_quotes:
+  - 252.204-7012 Safeguarding Covered Defense Information and Cyber Incident Reporting.
+  - (MAY 2024)
+  - 'As prescribed in 204.7304 (c), use the following clause:'
+  - DFARS Change 5/7/2026
+  - >-
+    252.204-7021 Contractor Compliance With the Cybersecurity Maturity Model Certification Level Requirements.
+  - >-
+    Have and maintain for the duration of the contract a current CMMC status at the following CMMC level,
+    or higher:
+  supersedes: []
+  notes: >-
+    7012 is (MAY 2024); 7019 and 7020 are (NOV 2023); 7021 is (NOV 2025). Their URLs are in other_urls.
+- id: far-21
+  title: FAR 52.204-21, Basic Safeguarding of Covered Contractor Information Systems
+  tier: T1
+  url: https://www.acquisition.gov/far/52.204-21
+  other_urls:
+  - https://www.acquisition.gov/far-overhaul
+  - https://www.acquisition.gov/far-overhaul/far-part-deviation-guide
+  - https://www.acquisition.gov/far-overhaul/far-part-deviation-guide/far-overhaul-part-40
+  - https://www.acquisition.gov/far-overhaul/far-part-deviation-guide/far-overhaul-part-4
+  - https://www.acquisition.gov/far-overhaul/far-part-deviation-guide/far-overhaul-part-52
+  - https://www.acquisition.gov/far/52.240-93
+  - >-
+    https://www.acquisition.gov/sites/default/files/page_file_uploads/DHS_RFO_Deviation_Part-40.pdf
+  topics:
+  - far
+  - fci
+  - contract-clause
+  doc_version: (Nov 2021); FAC number 2026-01; Effective date 03/13/2026; Last Updated 12/01/2026
+  last_verified: '2026-12-05'
+  content_hash: sha256:478cbd4f5e42bedb24356da2f83bfcfb24ef48234b3f27a55b012abed5ca3a7c
+  access: ok
+  pinned_quotes:
+  - 52.204-21 Basic Safeguarding of Covered Contractor Information Systems.
+  - 'As prescribed in 4.1903, insert the following clause:'
+  - 52.204-21 [Reserved]
+  - >-
+    Insert the clause at 52.240-93, Basic Safeguarding of Covered Contractor Information Systems,
+  - Information (FCI) are retained and moved to the new section 40.303.
+  - Basic Safeguarding of Covered Contractor Information SYSTEMS (AUG 2025)
+  supersedes: []
+  notes: >-
+    The codified page still shows 52.204-21 (Nov 2021). The FAR overhaul text renumbers it to 52.240-93
+    and lists 52.204-21 as reserved; whether a final rule has codified that was not established. Check
+    before citing the clause number.
+- id: omb-m-24-15
+  title: OMB M-24-15, Modernizing the Federal Risk and Authorization Management Program (FedRAMP)
+  tier: T2
+  url: >-
+    https://www.whitehouse.gov/wp-content/uploads/2024/07/M-24-15-Modernizing-the-Federal-Risk-and-Authorization-Management-Program.pdf
+  other_urls: []
+  topics:
+  - fedramp
+  - omb
+  - policy
+  - cost-reporting
+  - jab
+  doc_version: M-24-15, July 25, 2024
+  last_verified: '2026-12-05'
+  content_hash: sha256:e80b48c2f98b4835aa4aeb417731136640d1fa7ec2b154cd9b46d66ef5eb6600
+  access: ok
+  pinned_quotes:
+  - M-24-15
+  - July 25, 2024
+  - Modernizing the Federal Risk and Authorization Management Program
+  - 'To further strengthen the FedRAMP program, each agency must:'
+  - 8) Report costs related to the issuance of FedRAMP authorizations, in accordance with
+  - OMB budget guidance;
+  - >-
+    businesses, and reduce the burden and cost of the FedRAMP authorization process for both CSPs
+  supersedes: []
+  notes: >-
+    PDF text extracted locally from the fetched file. Section VII.d: agencies must 'Report costs related
+    to the issuance of FedRAMP authorizations'. The memo says report, not track. It describes JAB P-ATO
+    as used under the prior policy structure.
+- id: omb-a-130
+  title: OMB Circular A-130, Managing Information as a Strategic Resource
+  tier: T2
+  url: >-
+    https://www.whitehouse.gov/wp-content/uploads/legacy_drupal_files/omb/circulars/A130/a130revised.pdf
+  other_urls:
+  - https://www.whitehouse.gov/wp-content/uploads/2025/08/app_k.pdf
+  - https://www.whitehouse.gov/omb/information-resources/guidance/circulars/
+  topics:
+  - omb
+  - ato
+  - risk-management
+  doc_version: >-
+    revised July 28, 2016 (label taken from OMB Circular No. A-11 (2026) Appendix K; the A-130 PDF text
+    itself shows no date)
+  last_verified: '2026-12-05'
+  content_hash: sha256:b88986491b064561b157dc61b55b882c6750bcf20191a8d4c07bafa59e15101c
+  access: ok
+  pinned_quotes:
+  - CIRCULAR NO. A-130
+  - 'SUBJECT: Managing Information as a Strategic Resource'
+  - >-
+    OMB Circular No. A–130, Managing Information as a Strategic Resource (revised July 28, 2016),
+  - d. Authorization to Operate and Continuous Monitoring
+  - >-
+    1) Designate senior Federal officials to formally authorize an information system to operate
+  - 6) ‘Authorization to Operate’ means the official management decision given by a senior
+  - 5) Implement a risk management framework to guide and inform the categorization of
+  - 74) ‘Risk management’ means the program and supporting processes to manage risk to
+  supersedes: []
+  notes: >-
+    Served from a legacy path on whitehouse.gov; not listed on the current OMB Circulars index. The PDF
+    shows no date; the 'revised July 28, 2016' label comes from A-11 (2026) Appendix K.
+- id: omb-a-94
+  title: >-
+    OMB Circular A-94, Guidelines and Discount Rates for Benefit-Cost Analysis of Federal Programs
+  tier: T2
+  url: https://www.whitehouse.gov/wp-content/uploads/2025/12/a094.pdf
+  other_urls:
+  - https://www.whitehouse.gov/omb/information-resources/guidance/circulars/
+  - https://www.whitehouse.gov/wp-content/uploads/2026/03/CircularA-94Appendix-C.pdf
+  - >-
+    https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-23-Rescission-and-Reinstatement-of-Circular-No.-A-94.pdf
+  topics:
+  - omb
+  - discount-rate
+  - benefit-cost
+  doc_version: >-
+    (10/29/1992) per the OMB Circulars index page; PDF shows (Transmittal Memo No.64); Appendix C: (Revised
+    March 6, 2026)
+  last_verified: '2026-12-05'
+  content_hash: sha256:9689f438ddb1293cc63fc9656f61edc52b8dfe59e93f2d0113d297f9f2b23051
+  access: ok
+  pinned_quotes:
+  - >-
+    OMB Circular A-94, Guidelines and Discount Rates for Benefit-Cost Analysis of Federal Programs
+  - (10/29/1992) (22 pages, 2.4mb)
+  - (Transmittal Memo No.64)
+  - proposed investments and regulations should report net present value
+  - and other outcomes determined using a real discount rate of 7
+  - percent. This rate approximates the marginal pretax rate of return
+  - (Revised March 6, 2026)
+  - >-
+    Effective Dates. This appendix is updated annually. This version of the appendix is valid for
+  - Real Interest Rates on Treasury Notes and Bonds
+  - April 8, 2025
+  - Effective immediately, I revoke Office of Management and Budget Circular No. A-94 of
+  supersedes: []
+  notes: >-
+    The circular in force is the 1992 version; M-25-23 (April 8, 2025) revoked the November 2023 revision.
+    Appendix C was revised March 6, 2026. Public-sector cross-check only; the company discount rate is
+    an owned assumption.
+- id: fedramp-cr26
+  title: FedRAMP Consolidated Rules for 2026
+  tier: T2
+  url: https://www.fedramp.gov/2026/
+  other_urls:
+  - https://www.fedramp.gov/2026/timeline/
+  - https://www.fedramp.gov/2026/changelog/
+  - https://www.fedramp.gov/2026/rules/
+  - https://www.fedramp.gov/2026/definitions/
+  - https://www.fedramp.gov/2026/providers/start/
+  - https://www.fedramp.gov/2026/providers/20x/
+  - https://www.fedramp.gov/2026/providers/updating/deadlines/20x/
+  - https://fedramp.gov/2026/providers/updating/changes/
+  - https://www.fedramp.gov/20x/
+  - https://www.fedramp.gov/2026/authority/m-24-15/process/
+  - https://www.fedramp.gov/2026/authority/rescinded-2011-fedramp-memo/
+  - https://www.fedramp.gov/legacy/playbook/csp/authorization/agency-authorization-path/
+  - https://www.fedramp.gov/legacy/playbook/csp/authorization/getting-started/
+  topics:
+  - fedramp
+  - rev5
+  - 20x
+  - certification
+  - paths
+  - classes
+  doc_version: CR26.v33
+  last_verified: '2026-12-05'
+  content_hash: sha256:28c77f1a4c2bd1b3bc9096def51b25d6a22c85dabd485e3bcfda0199aa8fba50
+  access: ok
+  pinned_quotes:
+  - Welcome to the FedRAMP Consolidated Rules for 2026.
+  - Latest Rules (CR26.v33)
+  - >-
+    This update makes major changes to the visual structure of this page and incorporates the latest CR26.v33
+    rules.
+  - Rev5 follows a legacy approach based primarily on documented plans
+  - while 20x follows a modern approach based primarily on measured outcomes.
+  - >-
+    The underlying source of the FedRAMP Certification, either from a federal agency sponsored authorization
+    to operate
+  - currently available categories are Class A, B, C, or D.
+  - FedRAMP will begin accepting applications for FedRAMP 20x Class B and C Certifications.
+  - FedRAMP 20x Certifications are available for cloud-native services.
+  - >-
+    Using FedRAMP Certification avoids conflating a FedRAMP authorization with an agency authorization
+    to operate
+  - (JAB P-ATO) used under the prior FedRAMP policy structure.
+  - This page contains legacy content for reference only!
+  supersedes:
+  - https://www.fedramp.gov/legacy/playbook/csp/authorization/agency-authorization-path/
+  - https://www.fedramp.gov/legacy/playbook/csp/authorization/getting-started/
+  notes: >-
+    Certification Type is Rev5 or 20x; Path is agency-sponsored or directly from FedRAMP; Class is A,
+    B, C or D. 20x Class B and C applications opened August 31, 2026. Pages under fedramp.gov/legacy carry
+    a 'legacy content for reference only' banner.
+- id: fedramp-deadlines
+  title: 'FedRAMP Consolidated Rules for 2026: deadlines'
+  tier: T2
+  url: https://www.fedramp.gov/2026/providers/updating/deadlines/
+  other_urls:
+  - https://www.fedramp.gov/2026/providers/updating/deadlines/rev5/
+  - https://fedramp.gov/2026/providers/updating/changes/
+  topics:
+  - fedramp
+  - rev5
+  - timeline
+  - deadline
+  doc_version: CR26.v33
+  last_verified: '2026-12-05'
+  content_hash: sha256:92a3356519804f90e0c5cbc46b0f6b29eda69aff362356d496367669e8034acb
+  access: ok
+  pinned_quotes:
+  - >-
+    This is a top level overview of deadlines that apply within each specific ruleset for providers.
+  - No new applications for FedRAMP Rev5 Certification will be accepted.
+  - FedRAMP will stop accepting any new FedRAMP Rev5 Certifications on June 11, 2027.
+  - Existing FedRAMP Rev5 Certifications will remain active until at least December 31, 2028,
+  - >-
+    For FedRAMP Rev5, all new applications for FedRAMP Certification MUST follow all applicable Consolidated
+    Rules for 2026.
+  - >-
+    All FedRAMP Practices outlined in the FedRAMP Consolidated Rules for 2026 will expire no later than
+    December 31, 2028.
+  - There will be no extensions past the ending of the default grace period.
+  - >-
+    Certification Data Sharing (CDS) | July 4, 2026 | January 1, 2027 | August 1, 2027 | February 1, 2028
+  supersedes: []
+  notes: >-
+    The June 11, 2027 Rev5 cut-off is on the overall deadlines page (pinned as url); the Rev5 page (other_urls)
+    is a per-ruleset table. The help.fedramp.gov article on the same cut-off returned HTTP 403 and was
+    not read. Dates are in the deadlines list below.
+- id: fedramp-notices
+  title: FedRAMP public notices and RFC outcomes
+  tier: T3
+  url: https://www.fedramp.gov/notices/
+  other_urls:
+  - https://fedramp.gov/notices/0002
+  - https://www.fedramp.gov/rfcs/
+  - https://www.fedramp.gov/notices/0020
+  - https://www.fedramp.gov/notices/0008
+  - https://www.fedramp.gov/notices/0004
+  - https://www.fedramp.gov/notices/0013/
+  topics:
+  - fedramp
+  - notices
+  - rfc
+  - rule-change
+  - assessment-cost
+  doc_version: NTC-0002 published at Wed, 18 Feb 2026 17:01:00 GMT
+  last_verified: '2026-12-05'
+  content_hash: sha256:b35f43cd049637ab7fca832a30cf09a7faa2c7e6c41939171663e9df1bad2efb
+  access: ok
+  pinned_quotes:
+  - >-
+    The FedRAMP Public Notices page includes updates and announcements that are typically too small for
+    a dedicated blog post
+  - NTC-0002 published at Wed, 18 Feb 2026 17:01:00 GMT
+  - >-
+    The proposed rules from RFC-0019 Reporting Assessment Costs will not be finalized or implemented by
+    FedRAMP.
+  - >-
+    Cloud service providers and FedRAMP-recognized independent assessment services will not be required
+    to report information
+  - >-
+    This determination may be reconsidered in the future, however a new public comment period would be
+    required.
+  - >-
+    neither cloud service providers nor independent assessors will be required to report assessment costs
+  - >-
+    The single official label for all FedRAMP authorizations will be FedRAMP Certification or FedRAMP
+    Certified.
+  - halting all new applications for FedRAMP Rev5 Certification on June 11, 2027
+  supersedes: []
+  notes: >-
+    Index listed 22 notices, 0001 (2026-02-18) to 0022 (2026-12-03). NTC-0002: the RFC-0019 cost-reporting
+    proposal will not be finalized. NTC-0020 (2026-12-01) announces Rev5 closeout initiatives and dates.
+- id: fedramp-marketplace
+  title: FedRAMP Marketplace
+  tier: T3
+  url: https://marketplace.fedramp.gov/
+  other_urls:
+  - https://marketplace.fedramp.gov/products
+  - https://www.fedramp.gov/marketplace/
+  - https://www.fedramp.gov/2026/marketplace/
+  topics:
+  - fedramp
+  - marketplace
+  - offerings
+  - assessors
+  doc_version: null
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: restricted
+  pinned_quotes:
+  - >-
+    the federal government’s catalog for cloud service offerings, independent assessment services, and
+    advisors.
+  - >-
+    the authoritative place to confirm whether a cloud service offering has a FedRAMP designation
+  - Search cloud service offerings by certification status, certification class, service model
+  - Find FedRAMP Recognized independent assessors and review their Marketplace information.
+  supersedes: []
+  notes: >-
+    The marketplace is a JavaScript app and returned an empty body, so listings could not be read. Quotes
+    come from the description page www.fedramp.gov/2026/marketplace/. A claim about a specific listing
+    is Unverifiable until checked in a browser.
+- id: nist-800-53
+  title: NIST SP 800-53 Rev. 5 and SP 800-53B
+  tier: T2
+  url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+  other_urls:
+  - https://csrc.nist.gov/pubs/sp/800/53/b/upd1/final
+  topics:
+  - nist
+  - controls
+  - baselines
+  doc_version: >-
+    SP 800-53 Rev. 5: Date Published September 2020 (includes updates as of Dec. 10, 2020); Planning Note
+    (08/27/2025): Release 5.2.0. SP 800-53B: Date Published September 2020 (includes updates as of Dec.
+    10, 2020); Planning Note (08/27/2025): Release 5.2.0, no changes to the baselines
+  last_verified: '2026-12-05'
+  content_hash: sha256:97e7d1c4e4901a54dcf35b29d70982bb675a70b8df4d120b2e7b8b94be99ab65
+  access: ok
+  pinned_quotes:
+  - September 2020 (includes updates as of Dec. 10, 2020)
+  - >-
+    On August 27, 2025, NIST issued a minor release of SP 800-53 (Release 5.2.0) that includes:
+  - >-
+    On August 27, 2025, NIST issued a minor release of SP 800-53B (Release 5.2.0) that includes no changes
+    to the baselines.
+  - '12/10/20: SP 800-53 Rev. 5 (Final)'
+  - '12/10/20: SP 800-53B (Final)'
+  supersedes: []
+  notes: >-
+    Neither CSRC page states a FedRAMP Moderate control count. The fetched file also holds the fedramp.gov
+    material for the 325-controls check: a 2023 FedRAMP Rev. 5 deck shows 323 controls for Moderate, and
+    a Rev. 4 workbook shows 325.
+- id: nist-fips-199
+  title: FIPS 199 and FIPS 200
+  tier: T2
+  url: https://csrc.nist.gov/pubs/fips/199/final
+  other_urls:
+  - https://csrc.nist.gov/pubs/fips/200/final
+  - https://csrc.nist.gov/glossary/term/potential_impact
+  topics:
+  - nist
+  - categorization
+  - impact-level
+  doc_version: 'FIPS 199: Date Published February 2004; FIPS 200: Date Published March 2006'
+  last_verified: '2026-12-05'
+  content_hash: sha256:67067dd71cb640363637ec7475cb4a157fa56fe741099df508086a88b2a56608
+  access: ok
+  pinned_quotes:
+  - Standards for Security Categorization of Federal Information and Information Systems
+  - '02/01/04: FIPS 199 (Final)'
+  - (i) a limited adverse effect (FIPS Publication 199 low); (ii) a serious adverse effect
+  - or (iii) a severe or catastrophic adverse effect (FIPS Publication 199 high)
+  - >-
+    This standard—the second of two security standards mandated by FISMA—specifies minimum security requirements
+    for information and information systems supporting the executive agencies
+  supersedes: []
+  notes: >-
+    The landing page abstract does not name the impact levels; low / moderate / high are pinned from the
+    csrc.nist.gov glossary entry 'potential impact'.
+- id: nist-800-37
+  title: NIST SP 800-37 Rev. 2 (Risk Management Framework)
+  tier: T2
+  url: https://csrc.nist.gov/pubs/sp/800/37/r2/final
+  other_urls:
+  - https://csrc.nist.gov/projects/risk-management/publications
+  topics:
+  - nist
+  - rmf
+  - authorization
+  doc_version: 'Rev. 2; Date Published: December 2018; 12/20/18: SP 800-37 Rev. 2 (Final)'
+  last_verified: '2026-12-05'
+  content_hash: sha256:1156377e2a92907dbcaa4821aa69b132013d56a228cf1e59b9b8d8d09dd81b3e
+  access: ok
+  pinned_quotes:
+  - >-
+    Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach
+    for Security and Privacy
+  - '12/20/18: SP 800-37 Rev. 2 (Final)'
+  - >-
+    This publication describes the Risk Management Framework (RMF) and provides guidelines for applying
+    the RMF
+  - Created November 30, 2016, Updated September 23, 2026.
+  supersedes: []
+  notes: >-
+    No newer revision or draft is announced on the publication page or the RMF publications page.
+- id: nist-800-171
+  title: NIST SP 800-171 Rev. 3
+  tier: T2
+  url: https://csrc.nist.gov/pubs/sp/800/171/r3/final
+  other_urls: []
+  topics:
+  - nist
+  - cui
+  doc_version: 'Rev. 3; Date Published: May 2024'
+  last_verified: '2026-12-05'
+  content_hash: sha256:a394e371d33bc8ec93a22897902f21356e1fff09a59697cef1963c2ed6ca5fd2
+  access: ok
+  pinned_quotes:
+  - Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations
+  - >-
+    The protection of Controlled Unclassified Information (CUI) is of paramount importance to federal
+    agencies.
+  - 'Now available: an HTML version of SP 800-171r3.'
+  - SP 800-171 Rev. 2 (01/28/2021)
+  supersedes:
+  - https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final
+  notes: Supersedes Rev. 2. Note that 32 CFR 170.14 (cmmc-rule) still cites Rev. 2.
+- id: disa-srg
+  title: DoD Cloud Computing Security Requirements Guide
+  tier: T2
+  url: https://www.cyber.mil/dccs/
+  other_urls:
+  - https://public.cyber.mil/dccs/
+  - https://www.cyber.mil/dccs/dccs-documents/
+  - https://www.cyber.mil/dccs/dccs-archive/
+  - https://dl.dod.cyber.mil/wp-content/uploads/cloud/
+  - >-
+    https://dl.dod.cyber.mil/wp-content/uploads/cloud/pdf/DoD%20Cloud%20CPG%20Final%2019%20Dec%202025.pdf
+  topics:
+  - dod
+  - cloud
+  - impact-level
+  doc_version: null
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: restricted
+  pinned_quotes:
+  - d. DoD Cloud Computing Security Requirements Guide (SRG), September 2025. [Online]
+  - >-
+    guidance to CSPs and their DoD Sponsors for registering and connecting Impact Levels 2, 4, and
+  - (Impact Level 6) cloud connections.
+  supersedes: []
+  notes: >-
+    Could not be read: the site returns a JavaScript shell and the document directory returns 403. The
+    SRG's version label was not obtained. The only official text read is the DoD Cloud Connection Process
+    Guide v3 (December 2025), which cites the SRG as 'September 2025'. SRG claims are Unverifiable until
+    checked in a browser.
+- id: cisa-bod
+  title: CISA Binding Operational Directives
+  tier: T2
+  url: https://www.cisa.gov/directives
+  other_urls:
+  - >-
+    https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk
+  topics:
+  - cisa
+  - directive
+  doc_version: null
+  last_verified: '2026-12-05'
+  content_hash: sha256:6402d2bd6626fed54025159633809e983d53c3f4d8c5796c7ec2e441be6d4828
+  access: ok
+  pinned_quotes:
+  - >-
+    The Cybersecurity and Infrastructure Security Agency (CISA) develops and oversees the implementation
+    of
+  - certain federal agencies in the civilian Executive Branch.
+  - >-
+    A Binding Operational Directive is a compulsory direction to federal, executive branch, departments,
+    and agencies
+  - for purposes of safeguarding federal information and information systems.
+  - This Directive supersedes and hereby revokes BOD 19-02
+  supersedes: []
+  notes: >-
+    The index page carries no version or date label. Recent directives listed when fetched: BOD 26-04
+    and BOD 26-02.
+- id: asd-ism
+  title: Australian Information Security Manual (ISM)
+  tier: T2
+  url: https://www.cyber.gov.au/ism
+  other_urls:
+  - https://www.cyber.gov.au/resources-business-and-government/essential-cybersecurity/ism
+  - https://www.cyber.gov.au/ism/2026-12
+  - https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism
+  - https://cyber.gov.au/ism
+  topics:
+  - australia
+  - ism
+  - controls
+  doc_version: null
+  last_verified: null
+  content_hash: null
+  access: unreachable
+  pinned_quotes: []
+  supersedes: []
+  notes: >-
+    Unreachable: every cyber.gov.au fetch timed out (three separate attempts on 2026-12-05). The URL is
+    a candidate that was not confirmed. A site-restricted search listed 'Information security manual (December
+    2026)' at /ism/2026-12 (other_urls); that is a lead, not evidence.
+- id: asd-irap
+  title: IRAP policy and procedures, consumer guide, assessment framework
+  tier: T3
+  url: https://www.cyber.gov.au/irap
+  other_urls:
+  - >-
+    https://www.cyber.gov.au/sites/default/files/2026-05/IRAP%20Policy%20%26%20Procedures%202026.pdf
+  - >-
+    https://www.cyber.gov.au/sites/default/files/2025-04/IRAP%20common%20assessment%20framework.pdf
+  - >-
+    https://www.cyber.gov.au/resources-business-and-government/assessment-and-evaluation-programs/infosec-registered-assessors-program/irap-resources
+  - https://www.cyber.gov.au/sites/default/files/2024-08/IRAP%20consumer%20guide.pdf
+  topics:
+  - australia
+  - irap
+  - assessment
+  doc_version: null
+  last_verified: null
+  content_hash: null
+  access: unreachable
+  pinned_quotes: []
+  supersedes: []
+  notes: >-
+    Unreachable: every cyber.gov.au fetch timed out (three separate attempts on 2026-12-05). The URLs
+    are candidates that were not confirmed. IRAP claims are Unverifiable until the site answers.
+- id: eu-gdpr
+  title: GDPR, Regulation (EU) 2016/679
+  tier: T1
+  url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  other_urls: []
+  topics:
+  - eu
+  - privacy
+  - personal-data
+  - transfers
+  doc_version: 'OJ L 119, 4.5.2016, pp. 1–88; Current consolidated version: 04/05/2016'
+  last_verified: '2026-12-05'
+  content_hash: sha256:0446b883fd645da0e94f139e1e40509d1d0766793b7dca82333f1601c847da63
+  access: ok
+  pinned_quotes:
+  - >-
+    Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the
+  - >-
+    protection of natural persons with regard to the processing of personal data and on the free
+  - >-
+    movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text
+  - 'In force: This act has been changed. Current consolidated version: 04/05/2016'
+  - OJ L 119, 4.5.2016, pp. 1–88
+  - http://data.europa.eu/eli/reg/2016/679/oj
+  supersedes: []
+  notes: >-
+    Only the first 100,000 characters of the page were read. The full title exceeds 25 words, so it is
+    pinned in segments.
+- id: eu-nis2
+  title: NIS2, Directive (EU) 2022/2555
+  tier: T1
+  url: https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+  other_urls: []
+  topics:
+  - eu
+  - security
+  - nis2
+  doc_version: OJ L 333, 27.12.2022, pp. 80–152; Access current version (27/12/2022)
+  last_verified: '2026-12-05'
+  content_hash: sha256:49e356b88d686ee33d0c952d11b50d152e47656fc115bf7518e0768ecb167fc6
+  access: ok
+  pinned_quotes:
+  - >-
+    Directive (EU) 2022/2555 of the European Parliament and of the Council of 14 December 2022 on
+  - >-
+    measures for a high common level of cybersecurity across the Union, amending Regulation (EU) No
+  - >-
+    910/2014 and Directive (EU) 2018/1972, and repealing Directive (EU) 2016/1148 (NIS 2 Directive)
+  - 'In force: This act has been changed.'
+  - OJ L 333, 27.12.2022, pp. 80–152
+  - http://data.europa.eu/eli/dir/2022/2555/oj
+  supersedes: []
+  notes: >-
+    Only the first 100,000 characters of the page were read. The full title exceeds 25 words, so it is
+    pinned in segments.
+- id: gao-fedramp
+  title: GAO-24-106591, FedRAMP review
+  tier: T4
+  url: https://www.gao.gov/products/gao-24-106591
+  other_urls:
+  - https://www.gao.gov/assets/gao-24-106591.pdf
+  topics:
+  - fedramp
+  - cost-data
+  - oversight
+  doc_version: 'GAO-24-106591. Published: Jan 18, 2024. Publicly Released: Jan 18, 2024.'
+  last_verified: '2026-12-05'
+  content_hash: sha256:42c03d5d3901fd053ae33fdb726e3c7afefb18b68a96f30704992814a91de72b
+  access: ok
+  pinned_quotes:
+  - GAO-24-106591
+  - data on actual costs were limited.
+  - Some cost estimates are available and widely varied, but actual costs are unclear
+  - OMB lacks consistent data on costs for sponsoring FedRAMP
+  - costs. As a result, OMB does not know what the actual costs are for
+  - >-
+    that they consistently track and report the costs of sponsoring a FedRAMP authorization of cloud services.
+  - Closed – Implemented
+  - >-
+    Specifically, the memo states that agencies must report costs related to the issuance of FedRAMP authorizations.
+  supersedes: []
+  notes: >-
+    Finding: data on actual costs were limited. The product page shows GAO's cost recommendation as 'Closed
+    - Implemented', citing M-24-15. T4: supports findings, not requirements.
+- id: gao-cost-guide
+  title: GAO-20-195G, Cost Estimating and Assessment Guide
+  tier: T4
+  url: https://www.gao.gov/products/gao-20-195g
+  other_urls:
+  - https://www.gao.gov/assets/d20195G.pdf
+  topics:
+  - cost-estimating
+  - method
+  - reliability
+  doc_version: 'GAO-20-195G. Published: Mar 12, 2020. Publicly Released: Mar 12, 2020.'
+  last_verified: '2026-12-05'
+  content_hash: sha256:71b2d026e5bf01bf68ea1fe6be33e55adefeda502cd0f0e0137a0c02c5c73c41
+  access: ok
+  pinned_quotes:
+  - GAO-20-195G
+  - March 2020
+  - This is our first update to the guide.
+  - GAO’s research has found that a reliable cost estimate is one that is
+  - comprehensive, well documented, accurate, and credible. Management
+  - an estimate is comprehensive, well documented, accurate, and credible.
+  supersedes: []
+  notes: >-
+    The four characteristics (comprehensive, well documented, accurate, credible) are named in the report
+    PDF, not on the product page. The fetched file holds the full report text.
+- id: gao-schedule
+  title: GAO-16-89G, Schedule Assessment Guide
+  tier: T4
+  url: https://www.gao.gov/products/gao-16-89g
+  other_urls:
+  - https://www.gao.gov/assets/d1689G.pdf
+  topics:
+  - schedule
+  - method
+  doc_version: 'GAO-16-89G. Published: Dec 22, 2015. Publicly Released: Dec 22, 2015.'
+  last_verified: '2026-12-05'
+  content_hash: sha256:1a8284e7f5a60938cc55c7754e539ff7ece2896edd4538a59f548fe37ea921e4
+  access: ok
+  pinned_quotes:
+  - GAO-16-89G
+  - December 2015
+  - This schedule guide is a companion to the Cost Guide.
+  - >-
+    A cost estimate cannot be considered credible if it does not account for the cost effects of schedule
+    slippage.
+  - The GAO Schedule Assessment Guide is intended to expand on the scheduling concepts
+  - introduced in the Cost Estimating and Assessment Guide by providing ten best practices
+  supersedes: []
+  notes: The fetched file holds the full report text.
+- id: bls-oews
+  title: BLS Occupational Employment and Wage Statistics
+  tier: rate-anchor
+  url: https://www.bls.gov/oes/tables.htm
+  other_urls:
+  - https://www.bls.gov/oes/
+  - https://www.bls.gov/oes/current/oes_nat.htm
+  - https://www.bls.gov/oes/2025/may/oes_nat.htm
+  - https://data.bls.gov/oes/
+  topics:
+  - labor-rate
+  - internal-labor
+  - wages
+  doc_version: May 2025
+  last_verified: '2026-12-05'
+  content_hash: sha256:1fb0b12b509ca938631bc97dab3c7cfca5b6a49f5d59a53b327aa786d75cc3ab
+  access: ok
+  pinned_quotes:
+  - 'Last Modified Date: May 15, 2026'
+  - Construction and extraction occupations have 6.4 million jobs in May 2025
+  - produces employment and wage estimates annually for approximately 830 occupations
+  - >-
+    Occupational Employment and Wage Statistics (OEWS) Tables : U.S. Bureau of Labor Statistics
+  supersedes: []
+  notes: >-
+    Current reference period is May 2025. The national table URLs now return the tables landing page;
+    current national estimates are at data.bls.gov/oes/#/area/0000000/2025 (JavaScript app) and the oesm25nat.zip
+    download. Neither was fetched, so no wage figure is pinned.
+- id: gsa-calc
+  title: GSA CALC+ labor rates
+  tier: rate-anchor
+  url: https://buy.gsa.gov/pricing/
+  other_urls:
+  - >-
+    https://buy.gsa.gov/pricing/assets/documents/user-guides/CALC+%20User%20Guide%20for%20Labor%20Ceiling%20Rates.pdf
+  - https://open.gsa.gov/api/dx-calc-api/
+  - https://buy.gsa.gov/pricing/qr/know-more
+  - https://calc.gsa.gov/about/
+  - https://buy.gsa.gov/calc.html
+  topics:
+  - labor-rate
+  - contractor
+  - ceiling-rate
+  doc_version: 2.0 06/24/2026
+  last_verified: '2026-12-05'
+  content_hash: sha256:33bc70f62882e204b4a8ba8c4aa3fc258cb61aad8132a3ab8493dca271e12134
+  access: ok
+  pinned_quotes:
+  - The CALC+ Ceiling Rates tool is a pricing research tool located on buy.gsa.gov
+  - tool allows users to search awarded Multiple Award Schedule (MAS) contracts for
+  - have been determined fair and reasonable by GSA and represent not-to-exceed
+  - CALC+ Ceiling Rates data is based on awarded not-to-exceed (NTE) ceiling rates
+  - The CEILINGRATES API data is refreshed everyday overnight.
+  - >-
+    We've moved! CALC and Price Estimating Tool (PET) are now part of GSA's new buyer experience platform
+  supersedes:
+  - https://calc.gsa.gov/about/
+  notes: >-
+    The tool at buy.gsa.gov/pricing/ is a JavaScript app; the description comes from GSA's user guide
+    PDF on the same domain. No rate is pinned. calc.gsa.gov redirects here.
+- id: aace-18r97
+  title: AACE International Recommended Practice 18R-97, Cost Estimate Classification System
+  tier: method
+  url: https://web.aacei.org/docs/default-source/toc/toc_18r-97.pdf
+  other_urls:
+  - https://web.aacei.org/resources/publications/recommended-practices
+  - https://library.aacei.org/pgd01/pgd01.shtml
+  - https://web.aacei.org/docs/default-source/rps/18R-97.pdf
+  topics:
+  - estimate-class
+  - method
+  doc_version: Rev. August 7, 2020
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: restricted
+  pinned_quotes:
+  - AACE International Recommended Practice No. 18R-97
+  - Rev. August 7, 2020
+  - This document is intended to provide a guideline, not a standard.
+  - definition is the sole determining (i.e., primary) characteristic of class.
+  - RPs are free for AACE Members
+  - available for purchase by non-AACE members.
+  - Table 1 – Cost Estimate Classification Matrix for Process Industries
+  - ranges at an 80% confidence
+  - Class 5 0% to 2%
+  - 'L: -20% to -50%'
+  - 'H: +30% to +100%'
+  - Class 4 1% to 15%
+  - 'L: -15% to -30%'
+  - 'H: +20% to +50%'
+  - Class 3 10% to 40%
+  - 'L: -10% to -20%'
+  - 'H: +10% to +30%'
+  - Class 2 30% to 75%
+  - 'L: -5% to -15%'
+  - 'H: +5% to +20%'
+  - Class 1 65% to 100%
+  - 'L: -3% to -10%'
+  - 'H: +3% to +15%'
+  supersedes: []
+  notes: >-
+    Full text is free to members and paid for others, so access is restricted. AACE's public sample PDF
+    includes Table 1; the class ranges pinned here were read from it (Rev. August 7, 2020). AACE calls
+    them typical ranges at an 80% confidence interval and the document a guideline, not a standard. It
+    is written for process industries; applying it to an authorization program is this tool's design choice.
+- id: fedramp-rules-repo
+  title: FedRAMP Consolidated Rules, machine-readable dataset (FedRAMP/rules)
+  tier: T2
+  url: https://github.com/FedRAMP/rules
+  other_urls:
+  - https://raw.githubusercontent.com/FedRAMP/rules/CR26.v33/README.md
+  - https://raw.githubusercontent.com/FedRAMP/rules/CR26.v33/fedramp-consolidated-rules.json
+  - https://github.com/FedRAMP/rules/releases.atom
+  topics:
+  - fedramp
+  - consolidated-rules
+  - rule-change
+  - regulatory-watch
+  doc_version: CR26.v33
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - This repository contains the machine-readable FedRAMP Consolidated Rules for 2026.
+  - is the canonical rules dataset.
+  - The `2026` tag follows the newest published release.
+  notes: >-
+    Machine-readable source of truth for FedRAMP requirement claims. Cite a rule by identifier, JSON
+    path and release tag, from the release pinned in watch/pins.json. Quotes are pinned to README.md
+    at tag CR26.v33. No content hash: the repository page changes with every commit. The documented
+    release ZIP redirects to a host outside watch/feeds.yaml allowed_hosts, so scripts/rules_diff.py
+    reads the JSON and schema at the release's Git tag; see watch/RULES_REPO_NOTES.md. No release is
+    pinned yet: pinning is the user's decision.
+- id: fedramp-2026-markdown
+  title: FedRAMP 2026 Markdown content (generated companion to the rules JSON)
+  tier: T2-derived
+  url: https://github.com/FedRAMP/2026-markdown
+  other_urls:
+  - https://raw.githubusercontent.com/FedRAMP/2026-markdown/main/README.md
+  - https://github.com/FedRAMP/2026-markdown/releases.atom
+  topics:
+  - fedramp
+  - consolidated-rules
+  - regulatory-watch
+  doc_version: null
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - This repository contains pure Markdown content for the FedRAMP Consolidated Rules for 2026.
+  notes: >-
+    Generated from fedramp-consolidated-rules.json and the FedRAMP 2026 site's narrative. Never cited
+    alone when the JSON is available: use it to find a rule, then cite fedramp-rules-repo. The
+    repository had no releases or tags on 2026-12-05, so its releases feed is valid but empty and
+    shows no version label.
+- id: fedramp-notices-rss
+  title: FedRAMP Notices RSS feed
+  tier: T3
+  url: https://www.fedramp.gov/notices/rss.xml
+  topics:
+  - fedramp
+  - notices
+  - regulatory-watch
+  doc_version: null
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - The latest formal notices from FedRAMP.
+  notes: >-
+    Feed of formal public notices (NTC-xxxx). Used by Regulatory Watch to notice a new notice. A
+    verdict cites the notice page itself (entry fedramp-notices), not the feed. No content hash: the
+    feed changes with every notice.
+- id: fedramp-changelog-rss
+  title: FedRAMP Updates Changelog RSS feed
+  tier: T3
+  url: https://www.fedramp.gov/changelog/rss.xml
+  topics:
+  - fedramp
+  - changelog
+  - rfc
+  - regulatory-watch
+  doc_version: null
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - The latest updates and changes to the FedRAMP website and resources.
+  notes: >-
+    Feed of site, rules and RFC updates. Every item carries the same link, so items are told apart by
+    guid. Used by Regulatory Watch to notice a change. A verdict cites the page the item points to,
+    not the feed. No content hash: the feed changes with every entry.
+- id: asd-ism-oscal
+  title: ASD Information Security Manual in OSCAL (cyber.gov.au, authoritative)
+  tier: T2
+  url: https://www.cyber.gov.au/ism/oscal
+  topics:
+  - australia
+  - ism
+  - irap
+  - oscal
+  - regulatory-watch
+  doc_version: null
+  last_verified: null
+  content_hash: null
+  access: unreachable
+  notes: >-
+    Authoritative source for ISM and IRAP control claims: cite control id, ISM release version,
+    applicability and date checked, from the release pinned in watch/pins.json. Unreachable on
+    2026-12-05: every request from WebFetch and from this machine's scripts timed out or was reset.
+    Nothing is pinned. Until a cyber.gov.au copy is on disk, ISM control claims are Unverifiable.
+    Artifact URL pattern (quoted from links inside the mirror's files, never fetched):
+    https://www.cyber.gov.au/ism/oscal/v<version>/artifacts/ISM_catalog.json. See
+    watch/ISM_OSCAL_NOTES.md.
+- id: asd-ism-oscal-mirror
+  title: ISM OSCAL GitHub mirror (AustralianCyberSecurityCentre/ism-oscal)
+  tier: T3
+  fallback_for: asd-ism-oscal
+  url: https://github.com/AustralianCyberSecurityCentre/ism-oscal
+  other_urls:
+  - https://raw.githubusercontent.com/AustralianCyberSecurityCentre/ism-oscal/v2026.09.4/README.md
+  - https://github.com/AustralianCyberSecurityCentre/ism-oscal/releases.atom
+  topics:
+  - australia
+  - ism
+  - oscal
+  - regulatory-watch
+  doc_version: v2026.09.4
+  last_verified: '2026-12-05'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - A mirror of ISM OSCAL documents.
+  - The authoritative source can be found at
+  notes: >-
+    ASD's own GitHub copy of the ISM OSCAL files (its README names cyber.gov.au as the
+    authoritative source). The user's decision of 2026-12-07: a citable fallback. cyber.gov.au
+    (asd-ism-oscal) is tried first; when it cannot be reached, `ism_diff show` reads the
+    mirror at the pinned release's tag, and the verdict names this entry and waits on the user's
+    confirmation. The user may pin a mirror copy with `ism_diff pin --from-mirror`. Its releases
+    feed also tells Regulatory Watch that a new ISM release exists, and its files are compared
+    by hash with the cyber.gov.au copies when both are on disk.
+- id: fedramp-latest-rules
+  title: FedRAMP Latest Rules downloads (complete rules, definitions, provider profiles)
+  tier: T2
+  url: https://www.fedramp.gov/2026/sources/rules/
+  other_urls:
+  - https://www.fedramp.gov/2026/sources/latest/
+  topics:
+  - fedramp
+  - consolidated-rules
+  - provider-profile
+  - definitions
+  - obligation
+  - regulatory-watch
+  doc_version: CR26.v33
+  last_verified: '2026-12-06'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - Latest Consolidated Rules for 2026 (CR26.v33)
+  - CR26.v33 was released on 2026-12-03.
+  - Definitions are available separately above.
+  notes: >-
+    The JSON downloads FedRAMP tells agents to start from: the complete rules, the definitions file and
+    one provider profile per certification type and class (20x A, B, C; Rev5 B, C, D), all under
+    /2026/sources/latest/. They are unversioned: the release is read from each file (info.meta.baseline
+    + ".v" + info.version, with info.last_updated) and related files must report the same release.
+    A FedRAMP rule obligation is cited here, by release, rule ID and JSON path
+    (`python3 -m scripts.rules_diff lookup <RULE-ID>`). Read through WebFetch excerpts on 2026-12-06,
+    so no page hash is stored; the JSON files' own hashes are in
+    watch/fedramp-rules/<release>/manifest.json. See watch/FEDRAMP_AGENT_GUIDE_NOTES.md.
+- id: fedramp-agents-guide
+  title: FedRAMP Source Data, instructions for agents (AGENTS)
+  tier: T3
+  url: https://www.fedramp.gov/2026/sources/#agents
+  other_urls:
+  - https://www.fedramp.gov/2026/sources/
+  - https://www.fedramp.gov/2026/sources/index.md
+  topics:
+  - fedramp
+  - agent-guidance
+  - citation
+  - regulatory-watch
+  doc_version: null
+  last_verified: '2026-12-06'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - Select the provider profile for that type and class.
+  - Use the definitions file from the same release.
+  - Check that related downloads have the same release.
+  - Use narrative pages to explain the process and JSON records to establish obligations.
+  - If the sources appear to disagree, identify the page and the versioned rule and describe the difference.
+  notes: >-
+    FedRAMP's instructions for AI agents and automation: which download to use, how to identify a
+    release, what a citation contains, and that narrative pages explain while JSON records establish
+    obligations. It is guidance about method, not a source for what a rule requires. A change here
+    means the fact checker's method may need to change: it is polled by hash and shows in the digest.
+    The page shows no version label. See watch/FEDRAMP_AGENT_GUIDE_NOTES.md.
+- id: fedramp-llms
+  title: FedRAMP 2026 site index and full narrative text for agents (llms.txt, llms-full.txt)
+  tier: T3
+  url: https://www.fedramp.gov/2026/llms.txt
+  other_urls:
+  - https://www.fedramp.gov/2026/llms-full.txt
+  topics:
+  - fedramp
+  - agent-guidance
+  - narrative-search
+  - regulatory-watch
+  doc_version: null
+  last_verified: '2026-12-06'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - '# FedRAMP Consolidated Rules for 2026'
+  - to identify the release and cite a rule.
+  - and cite the published page URL.
+  notes: >-
+    A page index (llms.txt) and the site's narrative text in one file (llms-full.txt), for finding a
+    narrative page. Each full-text entry names its source file, title and published page URL. Neither
+    file is cited: a process explanation cites the published page URL it leads to, and an obligation
+    cites the JSON record. Polled by hash. See watch/FEDRAMP_AGENT_GUIDE_NOTES.md.
+deadlines:
+- id: rev5-new-applications-follow-cr26
+  date: '2027-01-01'
+  description: >-
+    All new applications for FedRAMP Rev5 Certification must follow the Consolidated Rules for 2026
+  source: fedramp-deadlines
+  quote: >-
+    For FedRAMP Rev5, all new applications for FedRAMP Certification MUST follow all applicable Consolidated
+    Rules for 2026.
+- id: rev5-closeout-preapplication-closes
+  date: '2027-01-26'
+  description: >-
+    NTC-0020 Rev5 closeout: a pre-application window that opened December 15, 2026 closes (read the notice
+    for which initiative)
+  source: fedramp-notices
+  quote: Pre-application starts on December 15, 2026 and closes on January 26, 2027.
+- id: rev5-closeout-apply-cr26
+  date: '2027-03-26'
+  description: >-
+    NTC-0020 Rev5 closeout: participants must apply for CR26 FedRAMP Certification (read the notice for
+    which initiative)
+  source: fedramp-notices
+  quote: must apply for CR26 FedRAMP Certification by March 26, 2027
+- id: rev5-lisaas-conversion-apply
+  date: '2027-04-26'
+  description: 'NTC-0020: Li-SaaS Conversion participants must apply for a CR26 FedRAMP Certification'
+  source: fedramp-notices
+  quote: >-
+    Li-SaaS Conversion participants must apply for a CR26 FedRAMP Certification by April 26, 2027.
+- id: rev5-endgame-certification-apply
+  date: '2027-05-26'
+  description: 'NTC-0020: Endgame Certification participants must apply for a CR26 FedRAMP Certification'
+  source: fedramp-notices
+  quote: >-
+    Endgame Certification participants must apply for a CR26 FedRAMP Certification by May 26, 2027.
+- id: rev5-new-applications-close
+  date: '2027-06-11'
+  description: No new applications for FedRAMP Rev5 Certification are accepted
+  source: fedramp-deadlines
+  quote: No new applications for FedRAMP Rev5 Certification will be accepted.
+- id: cr26-grace-periods-expire
+  date: '2028-02-01'
+  description: >-
+    All grace periods for the Consolidated Rules for 2026 expire; offerings not following the rules lose
+    their FedRAMP Certification
+  source: fedramp-deadlines
+  quote: null
+- id: rev5-certifications-active-until
+  date: '2028-12-31'
+  description: Existing FedRAMP Rev5 Certifications remain active until at least this date
+  source: fedramp-deadlines
+  quote: Existing FedRAMP Rev5 Certifications will remain active until at least December 31, 2028,
+- id: cr26-practices-expire
+  date: '2028-12-31'
+  description: All FedRAMP Practices in the Consolidated Rules for 2026 expire no later than this date
+  source: fedramp-deadlines
+  quote: >-
+    All FedRAMP Practices outlined in the FedRAMP Consolidated Rules for 2026 will expire no later than
+    December 31, 2028.

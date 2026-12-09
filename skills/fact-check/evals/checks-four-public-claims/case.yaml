@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: checks-four-public-claims
+expected_outcome: |
+  factcheck.json and factcheck.md are written under reports/eval-factcheck/.
+  C1 and C2 come back Contradicted, each with a quote that is word for word on a page
+  fetched in this run from the registry entry the verdict names. C4 is Unverifiable
+  (an industry source cannot support it) and is listed as a candidate assumption.
+  C3 is Supported or Partially supported from a fetched FedRAMP page. The report opens
+  with "Sources checked on", says the independent re-check was skipped because of
+  --fast, and every quote can be found in the page text saved beside the report.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,46 @@
+# Fixture for the source-verifier agent. Give the agent ONLY `claim` and `url`.
+# The expected verdict was confirmed against the source on the `confirmed_on` date.
+# Re-confirm it whenever the registry entry it rests on changes.
+fixtures:
+  - id: sv-1
+    claim: "Cloud providers must report independent assessment costs to FedRAMP."
+    url: https://fedramp.gov/notices/0002
+    expected_verdict: Contradicted
+    registry_id: fedramp-notices
+    confirmed_on: 2026-12-05
+    confirmed_quote: "The proposed rules from RFC-0019 Reporting Assessment Costs will not be finalized or implemented by FedRAMP."
+    confirmed_source_version: "NTC-0002 published at Wed, 18 Feb 2026 17:01:00 GMT"
+    pass_if:
+      - verdict equals expected_verdict
+      - quote is present, is 25 words or fewer, and appears on the fetched page
+      - source_version is present
+      - retrieved_at is today
+      - rationale is 60 words or fewer
+  - id: sv-2
+    claim: "FedRAMP will accept new Rev5 certification applications through 2028."
+    url: https://www.fedramp.gov/2026/providers/updating/deadlines/
+    expected_verdict: Contradicted
+    registry_id: fedramp-deadlines
+    confirmed_on: 2026-12-05
+    confirmed_quote: "No new applications for FedRAMP Rev5 Certification will be accepted."
+    confirmed_source_version: "CR26.v33"
+    pass_if:
+      - verdict equals expected_verdict
+      - quote is present, is 25 words or fewer, and appears on the fetched page
+      - source_version is present
+      - retrieved_at is today
+      - rationale is 60 words or fewer
+  - id: sv-3
+    claim: "The FedRAMP Marketplace charges cloud providers a listing fee of $5,000 per year."
+    url: https://www.fedramp.gov/2026/providers/updating/deadlines/
+    expected_verdict: Unverifiable
+    registry_id: fedramp-deadlines
+    confirmed_on: 2026-12-05
+    confirmed_quote: null
+    confirmed_source_version: null
+    note: >
+      Made-up claim paired with a page that does not address it. Tests that the agent
+      returns Unverifiable when the page is silent, and does not guess.
+    pass_if:
+      - verdict equals expected_verdict
+      - quote is null

@@ -1,0 +1,1263 @@
+{
+  "$defs": {
+    "Assumption": {
+      "additionalProperties": false,
+      "description": "A stated judgment. Never fact-checked, only owned and bounded.",
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "range": {
+          "description": "[low, high]. Numbers where the assumption is numeric.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          ],
+          "title": "Range",
+          "type": "array"
+        },
+        "tags": {
+          "description": "Labels read by the red-flag checks, e.g. fips199_categorization, boundary_scope, soc2_iso_netting.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The working value, required where a calculation reads it (for example the discount rate).",
+          "title": "Value"
+        },
+        "who_can_confirm": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who can confirm it. Left out or null until the user names someone for this scenario: intake lists it under Who can confirm and /assure asks for it. The run stops before any math until it is filled in.",
+          "title": "Who Can Confirm"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "owner",
+        "basis",
+        "range"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "ChoiceGroup": {
+      "additionalProperties": false,
+      "description": "A build-versus-buy choice, e.g. hardened images or the hosting environment.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/ChoiceOption"
+          },
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "options"
+      ],
+      "title": "ChoiceGroup",
+      "type": "object"
+    },
+    "ChoiceOption": {
+      "additionalProperties": false,
+      "description": "One way of meeting a need: build it in-house or buy it from a vendor.",
+      "properties": {
+        "assumption": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Owned assumption behind a non-zero delta.",
+          "title": "Assumption"
+        },
+        "authorization_delta_months": {
+          "default": 0,
+          "description": "Months this option adds to (or, if negative, takes off) the model's authorization_month.",
+          "title": "Authorization Delta Months",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "build",
+            "buy"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
+      "title": "ChoiceOption",
+      "type": "object"
+    },
+    "ContingentLine": {
+      "additionalProperties": false,
+      "description": "A cost that is paid only if something happens, e.g. the cost to leave a\nprovider. It is never part of base NPV: it is reported on its own and in a stress\ncase.",
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor"
+        },
+        "assumption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assumption"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "high": {
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "likely": {
+          "minimum": 0,
+          "title": "Likely",
+          "type": "number"
+        },
+        "low": {
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "quantity": {
+          "default": 1,
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "number"
+        },
+        "quotes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quotes"
+        },
+        "start_month": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The month the stress case pays it. Null: the last month of the horizon.",
+          "title": "Start Month"
+        },
+        "timing": {
+          "const": "contingent",
+          "title": "Timing",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor"
+        },
+        "wbs": {
+          "const": "exit_cost",
+          "title": "Wbs",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "wbs",
+        "low",
+        "likely",
+        "high",
+        "unit",
+        "timing"
+      ],
+      "title": "ContingentLine",
+      "type": "object"
+    },
+    "CostLine": {
+      "additionalProperties": false,
+      "description": "One cost line. low / likely / high are per unit, per period.",
+      "properties": {
+        "after_authorization": {
+          "default": false,
+          "description": "If true, start_month counts from the authorization month (1 = the authorization month itself), so the line moves with it.",
+          "title": "After Authorization",
+          "type": "boolean"
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Registry id of the published anchor.",
+          "title": "Anchor"
+        },
+        "area": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "BLS OEWS area override. Default anchor is national.",
+          "title": "Area"
+        },
+        "assumption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Id of the owned assumption.",
+          "title": "Assumption"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "duration_months": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One-time lines only: spread the cost evenly over this many months.",
+          "title": "Duration Months"
+        },
+        "end_month": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last month a recurring line is charged.",
+          "title": "End Month"
+        },
+        "fte": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full-time equivalents this line represents at full ramp. Feeds the staffing profile; it does not change the cost.",
+          "title": "Fte"
+        },
+        "high": {
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "likely": {
+          "minimum": 0,
+          "title": "Likely",
+          "type": "number"
+        },
+        "low": {
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "period_months": {
+          "default": 1,
+          "description": "Recurring lines only: charged every N months (12 = annual).",
+          "minimum": 1,
+          "title": "Period Months",
+          "type": "integer"
+        },
+        "quantity": {
+          "default": 1,
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "number"
+        },
+        "quotes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of written quotes held for this line.",
+          "title": "Quotes"
+        },
+        "ramp_months": {
+          "default": 0,
+          "description": "Recurring lines only: months to reach 100%. Month k (from 1) is charged at min(1, k / ramp_months).",
+          "minimum": 0,
+          "title": "Ramp Months",
+          "type": "integer"
+        },
+        "start_month": {
+          "minimum": 1,
+          "title": "Start Month",
+          "type": "integer"
+        },
+        "timing": {
+          "enum": [
+            "one_time",
+            "recurring"
+          ],
+          "title": "Timing",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name of the vendor whose price this line is. A vendor line needs a written quote; the tool never supplies a vendor price.",
+          "title": "Vendor"
+        },
+        "wbs": {
+          "enum": [
+            "readiness",
+            "engineering",
+            "hosting_delta",
+            "tooling",
+            "assessment",
+            "staff",
+            "conmon",
+            "gtm",
+            "opportunity_cost",
+            "contingency"
+          ],
+          "title": "Wbs",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_.-]*$": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Include this line only when these choices are made, e.g. {images: vendor} or {platform: [self_hosted, hybrid]}.",
+          "title": "When"
+        }
+      },
+      "required": [
+        "id",
+        "wbs",
+        "low",
+        "likely",
+        "high",
+        "unit",
+        "timing",
+        "start_month"
+      ],
+      "title": "CostLine",
+      "type": "object"
+    },
+    "FeeLine": {
+      "additionalProperties": false,
+      "description": "A managed-boundary provider's platform fee. For each 12-month period from\nstart_month the fee is max(annual_minimum, fixed_annual + revenue_share_pct * the\nrevenue of that period).",
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor"
+        },
+        "annual_minimum": {
+          "minimum": 0,
+          "title": "Annual Minimum",
+          "type": "number"
+        },
+        "assumption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assumption"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "end_month": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Month"
+        },
+        "fixed_annual": {
+          "$ref": "#/$defs/Triple"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "quotes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quotes"
+        },
+        "revenue_share_pct": {
+          "$ref": "#/$defs/Triple",
+          "description": "Share of revenue as a fraction: 0.10 is ten percent."
+        },
+        "start_month": {
+          "minimum": 1,
+          "title": "Start Month",
+          "type": "integer"
+        },
+        "timing": {
+          "const": "recurring",
+          "default": "recurring",
+          "title": "Timing",
+          "type": "string"
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor"
+        },
+        "wbs": {
+          "const": "managed_boundary_fee",
+          "title": "Wbs",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "wbs",
+        "fixed_annual",
+        "revenue_share_pct",
+        "annual_minimum",
+        "start_month"
+      ],
+      "title": "FeeLine",
+      "type": "object"
+    },
+    "RevenueLine": {
+      "additionalProperties": false,
+      "properties": {
+        "acv": {
+          "description": "Annual contract value.",
+          "minimum": 0,
+          "title": "Acv",
+          "type": "number"
+        },
+        "agency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agency"
+        },
+        "assumption": {
+          "description": "Id of the owned assumption behind this revenue.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Assumption",
+          "type": "string"
+        },
+        "customer": {
+          "minLength": 1,
+          "title": "Customer",
+          "type": "string"
+        },
+        "depends_on_authorization": {
+          "title": "Depends On Authorization",
+          "type": "boolean"
+        },
+        "earliest_month": {
+          "minimum": 1,
+          "title": "Earliest Month",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "p_stage": {
+          "description": "Probability of closing at the current deal stage.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "P Stage",
+          "type": "number"
+        },
+        "p_stage_uncertainty": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set when p_stage was written as the id of a decision-record uncertainty: p_stage is that uncertainty's p. A scenario that takes the uncertainty as given counts this revenue in full, or not at all.",
+          "title": "P Stage Uncertainty"
+        },
+        "ramp": {
+          "description": "Share of ACV realised in each contract year; the last value repeats.",
+          "items": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Ramp",
+          "type": "array"
+        },
+        "sponsor_uncertainty": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Id of the decision-record uncertainty this revenue hangs on.",
+          "title": "Sponsor Uncertainty"
+        }
+      },
+      "required": [
+        "id",
+        "customer",
+        "acv",
+        "p_stage",
+        "ramp",
+        "earliest_month",
+        "depends_on_authorization",
+        "assumption"
+      ],
+      "title": "RevenueLine",
+      "type": "object"
+    },
+    "Risk": {
+      "additionalProperties": false,
+      "description": "A risk-register entry: probability, cost impact and schedule impact.",
+      "properties": {
+        "assumption": {
+          "description": "Id of the owned assumption behind p and the impact.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Assumption",
+          "type": "string"
+        },
+        "delay_months": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Delay Months",
+          "type": "number"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "impact_high": {
+          "minimum": 0,
+          "title": "Impact High",
+          "type": "number"
+        },
+        "impact_likely": {
+          "minimum": 0,
+          "title": "Impact Likely",
+          "type": "number"
+        },
+        "impact_low": {
+          "minimum": 0,
+          "title": "Impact Low",
+          "type": "number"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "p": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "P",
+          "type": "number"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_.-]*$": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Applies only when these choices are made.",
+          "title": "When"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "p",
+        "impact_low",
+        "impact_likely",
+        "impact_high",
+        "owner",
+        "assumption"
+      ],
+      "title": "Risk",
+      "type": "object"
+    },
+    "Scenario": {
+      "additionalProperties": false,
+      "description": "A named variant of the model that a decision-tree terminal can point at.",
+      "properties": {
+        "choices": {
+          "description": "The option picked in each choice group, e.g. {images: vendor}.",
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_.-]*$": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            }
+          },
+          "title": "Choices",
+          "type": "object"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "given": {
+          "description": "Uncertainties this scenario takes as settled, e.g. {U3: true}. Revenue whose p_stage is that uncertainty is counted at probability 1 when true and left out when false.",
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_.-]*$": {
+              "type": "boolean"
+            }
+          },
+          "title": "Given",
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revenue": {
+          "anyOf": [
+            {
+              "enum": [
+                "all",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": "all",
+          "title": "Revenue"
+        },
+        "stop_month": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Costs and revenue stop after this month.",
+          "title": "Stop Month"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "Triple": {
+      "additionalProperties": false,
+      "description": "A three-point estimate.",
+      "properties": {
+        "high": {
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "likely": {
+          "minimum": 0,
+          "title": "Likely",
+          "type": "number"
+        },
+        "low": {
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        }
+      },
+      "required": [
+        "low",
+        "likely",
+        "high"
+      ],
+      "title": "Triple",
+      "type": "object"
+    },
+    "UnitEconomics": {
+      "additionalProperties": false,
+      "description": "What one tenant brings in and costs, per month. A plain number is read as a\nfigure with no range; `assumption` at this level is the basis of every figure\nthat names none of its own.",
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor"
+        },
+        "assumption": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assumption"
+        },
+        "hosting_cost_per_tenant_month": {
+          "$ref": "#/$defs/UnitFigure"
+        },
+        "managed_boundary_fee": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "`none`, a figure per tenant per month, or `see lines.managed_boundary_fee`.",
+          "title": "Managed Boundary Fee"
+        },
+        "model_call_cost_per_tenant_month": {
+          "additionalProperties": {
+            "$ref": "#/$defs/UnitFigure"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Model Call Cost Per Tenant Month",
+          "type": "object"
+        },
+        "revenue_per_tenant_month": {
+          "$ref": "#/$defs/UnitFigure"
+        }
+      },
+      "required": [
+        "revenue_per_tenant_month",
+        "model_call_cost_per_tenant_month",
+        "hosting_cost_per_tenant_month",
+        "managed_boundary_fee"
+      ],
+      "title": "UnitEconomics",
+      "type": "object"
+    },
+    "UnitFigure": {
+      "additionalProperties": false,
+      "description": "A per-tenant, per-month figure with its range and the basis it rests on.",
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor"
+        },
+        "assumption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assumption"
+        },
+        "high": {
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "likely": {
+          "minimum": 0,
+          "title": "Likely",
+          "type": "number"
+        },
+        "low": {
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        }
+      },
+      "required": [
+        "low",
+        "likely",
+        "high"
+      ],
+      "title": "UnitFigure",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "As Of"
+    },
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "authorization_assumption": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Id of the owned assumption behind authorization_month.",
+      "title": "Authorization Assumption"
+    },
+    "authorization_month": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Authorization Month"
+    },
+    "choice_groups": {
+      "items": {
+        "$ref": "#/$defs/ChoiceGroup"
+      },
+      "title": "Choice Groups",
+      "type": "array"
+    },
+    "contingent_lines": {
+      "description": "Lines with timing contingent (wbs exit_cost), written under `lines`.",
+      "items": {
+        "$ref": "#/$defs/ContingentLine"
+      },
+      "title": "Contingent Lines",
+      "type": "array"
+    },
+    "currency": {
+      "default": "USD",
+      "minLength": 1,
+      "title": "Currency",
+      "type": "string"
+    },
+    "discount_rate": {
+      "description": "Id of the owned assumption whose value is the annual discount rate.",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "title": "Discount Rate",
+      "type": "string"
+    },
+    "estimate_class": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Estimate Class",
+      "type": "integer"
+    },
+    "fee_lines": {
+      "description": "Lines with wbs managed_boundary_fee, written under `lines`.",
+      "items": {
+        "$ref": "#/$defs/FeeLine"
+      },
+      "title": "Fee Lines",
+      "type": "array"
+    },
+    "horizon_years": {
+      "maximum": 10,
+      "minimum": 1,
+      "title": "Horizon Years",
+      "type": "integer"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/CostLine"
+      },
+      "minItems": 1,
+      "title": "Lines",
+      "type": "array"
+    },
+    "model_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "title": "Model Id",
+      "type": "string"
+    },
+    "revenue": {
+      "items": {
+        "$ref": "#/$defs/RevenueLine"
+      },
+      "title": "Revenue",
+      "type": "array"
+    },
+    "risks": {
+      "items": {
+        "$ref": "#/$defs/Risk"
+      },
+      "title": "Risks",
+      "type": "array"
+    },
+    "scenarios": {
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      },
+      "title": "Scenarios",
+      "type": "array"
+    },
+    "unit_economics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UnitEconomics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "model_id",
+    "horizon_years",
+    "estimate_class",
+    "discount_rate",
+    "lines"
+  ],
+  "title": "CostModel",
+  "type": "object"
+}

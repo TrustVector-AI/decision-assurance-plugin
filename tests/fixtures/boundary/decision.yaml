@@ -1,0 +1,47 @@
+# EXAMPLE record for the managed-boundary tests. Every number is a placeholder.
+decision_id: example-boundary
+as_of: 2026-12-06
+question: "EXAMPLE: run our own boundary (A) or use a managed boundary provider (B)?"
+owner: EXAMPLE Owner
+options:
+  - {id: A, name: "EXAMPLE self-owned boundary", cost_ref: costs/A.yaml}
+  - {id: B, name: "EXAMPLE managed boundary", cost_ref: costs/B.yaml}
+uncertainties:
+  - {id: U3, name: "EXAMPLE: a federal deal closes", p: 0.5, basis: assumption, owner: EXAMPLE Owner,
+     who_can_confirm: EXAMPLE contracting officer, evidence_needed: "EXAMPLE: funded requirement"}
+tree:
+  - {id: D1, type: decision, children: [A, B]}
+  - {id: A, type: chance, uncertainty: U3, children: [A_deal, A_nodeal]}
+  - {id: A_deal, type: terminal, payoff_ref: "costs/A.yaml#npv_if_U3"}
+  - {id: A_nodeal, type: terminal, payoff_ref: "costs/A.yaml#npv_if_not_U3"}
+  - {id: B, type: chance, uncertainty: U3, children: [B_deal, B_nodeal]}
+  - {id: B_deal, type: terminal, payoff_ref: "costs/B.yaml#npv_if_U3"}
+  - {id: B_nodeal, type: terminal, payoff_ref: "costs/B.yaml#npv_if_not_U3"}
+assumptions:
+  - {id: A1, text: "EXAMPLE: federal ACV per deal", owner: EXAMPLE Owner, basis: "EXAMPLE", range: [600000, 1800000],
+     who_can_confirm: EXAMPLE sales lead, value: 1200000}
+  - {id: A2, text: "EXAMPLE: share of ACV realised each contract year", owner: EXAMPLE Owner, basis: "EXAMPLE",
+     range: [1, 1], who_can_confirm: EXAMPLE sales lead, value: 1}
+  - {id: A5, text: "EXAMPLE: discount rate", owner: EXAMPLE CFO, basis: "EXAMPLE", range: [0, 0.2],
+     who_can_confirm: EXAMPLE CFO, value: 0}
+  - {id: A-AUTH, text: "EXAMPLE: authorization in month 1", owner: EXAMPLE Owner, basis: "EXAMPLE", range: [1, 6],
+     who_can_confirm: EXAMPLE program lead, value: 1}
+  - {id: A-COST, text: "EXAMPLE: cost placeholders", owner: EXAMPLE Owner, basis: "EXAMPLE", range: [0, 2000000],
+     who_can_confirm: EXAMPLE Owner}
+  - {id: A-UNIT, text: "EXAMPLE: per-tenant figures", owner: EXAMPLE Owner, basis: "EXAMPLE", range: [0, 100000],
+     who_can_confirm: EXAMPLE Owner}
+qualitative_criteria:
+  - criterion: "EXAMPLE: listing ownership"
+    scores:
+      A: {score: 5, evidence: "EXAMPLE: the listing is ours", owner: EXAMPLE Owner}
+      B: {score: 2, evidence: "EXAMPLE: the listing is the provider's", owner: EXAMPLE Owner}
+  - criterion: "EXAMPLE: operational burden"
+    scores:
+      A: {score: 2, evidence: "EXAMPLE: we staff the SOC", owner: EXAMPLE Owner}
+      B: {score: 4, evidence: "EXAMPLE: the provider staffs it", owner: EXAMPLE Owner}
+  - criterion: "EXAMPLE: exit cost and lock-in"
+    scores:
+      A: {score: 4, evidence: "EXAMPLE: nothing to leave", owner: EXAMPLE Owner}
+      B: {score: 2, evidence: "EXAMPLE: re-assessment on exit", owner: EXAMPLE Owner}
+leveraged_services:
+  - {service: "EXAMPLE Model Service", provider: "EXAMPLE Cloud", region: TBD, role: model inference}

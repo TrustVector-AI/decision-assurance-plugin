@@ -1,0 +1,64 @@
+# EVAL FIXTURE, case 13 cost model (unchanged copy of the example).
+# Built from the EXAMPLE files; every value is a placeholder.
+# EXAMPLE cost model for Option B. Every number below is a placeholder chosen to
+# show the shape of the file. None of it is a benchmark. Replace all of it.
+model_id: B
+currency: USD
+as_of: 2026-12-05
+horizon_years: 3
+estimate_class: 5                 # EXAMPLE
+discount_rate: B-DR
+
+lines:
+  - id: L01
+    wbs: readiness
+    description: "EXAMPLE: categorization, boundary definition, gap assessment"
+    low: 150
+    likely: 200
+    high: 300
+    unit: USD per contractor hour
+    quantity: 400
+    timing: one_time
+    start_month: 1
+    anchor: gsa-calc
+  - id: L02
+    wbs: opportunity_cost
+    description: "EXAMPLE: roadmap work displaced"
+    low: 0
+    likely: 20000
+    high: 40000
+    unit: USD
+    timing: one_time
+    start_month: 1
+    assumption: B-OPP
+  - id: L03
+    wbs: contingency
+    description: "EXAMPLE: reserve sized to the estimate class"
+    low: 20000
+    likely: 30000
+    high: 40000
+    unit: USD
+    timing: one_time
+    start_month: 1
+    assumption: B-CONT
+
+assumptions:
+  - id: B-DR
+    text: "EXAMPLE: company hurdle rate used as the discount rate"
+    owner: EXAMPLE CFO
+    basis: "EXAMPLE: finance policy"
+    range: [0.08, 0.12]
+    who_can_confirm: EXAMPLE CFO
+    value: 0.10
+  - id: B-OPP
+    text: "EXAMPLE: roadmap work displaced"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: engineering weeks diverted"
+    range: [0, 40000]
+    who_can_confirm: EXAMPLE product lead
+  - id: B-CONT
+    text: "EXAMPLE: contingency reserve"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: sized to estimate class 5"
+    range: [20000, 40000]
+    who_can_confirm: EXAMPLE CFO

@@ -1,0 +1,474 @@
+{
+  "decision_id": "example-sprint",
+  "as_of": "2026-12-05",
+  "question": "EXAMPLE: How should the one public-sector sprint be spent?",
+  "owner": "EXAMPLE Owner",
+  "recommended": {
+    "p50": "B",
+    "p80": "B",
+    "stable": true,
+    "ev_p50": -132278.52579293214,
+    "ev_p80": -142692.34555000096
+  },
+  "ties": {
+    "p50": [],
+    "p80": [],
+    "any": false
+  },
+  "all_options_negative": {
+    "p50": true,
+    "p80": true
+  },
+  "zero_crossings": {
+    "p50": [
+      {
+        "option": "A",
+        "name": "EXAMPLE Option A: start the authorization program",
+        "uncertainty": "U1",
+        "current_p": 0.3,
+        "ev_now": -2461838.1670248844,
+        "crossings": []
+      },
+      {
+        "option": "B",
+        "name": "EXAMPLE Option B: readiness work only",
+        "uncertainty": "U1",
+        "current_p": 0.3,
+        "ev_now": -132278.52579293214,
+        "crossings": []
+      }
+    ],
+    "p80": [
+      {
+        "option": "A",
+        "name": "EXAMPLE Option A: start the authorization program",
+        "uncertainty": "U1",
+        "current_p": 0.3,
+        "ev_now": -2541539.1465679263,
+        "crossings": []
+      },
+      {
+        "option": "B",
+        "name": "EXAMPLE Option B: readiness work only",
+        "uncertainty": "U1",
+        "current_p": 0.3,
+        "ev_now": -142692.34555000096,
+        "crossings": []
+      }
+    ]
+  },
+  "ev_table": [
+    {
+      "option": "A",
+      "name": "EXAMPLE Option A: start the authorization program",
+      "ev_p50": -2461838.1670248844,
+      "ev_p80": -2541539.1465679263,
+      "best_at_p50": false,
+      "best_at_p80": false
+    },
+    {
+      "option": "B",
+      "name": "EXAMPLE Option B: readiness work only",
+      "ev_p50": -132278.52579293214,
+      "ev_p80": -142692.34555000096,
+      "best_at_p50": true,
+      "best_at_p80": true
+    }
+  ],
+  "options_matrix": [
+    {
+      "option": "A",
+      "name": "EXAMPLE Option A: start the authorization program",
+      "ev_p50": -2461838.1670248844,
+      "ev_p80": -2541539.1465679263,
+      "expected_cost_p50": 2912500.0,
+      "expected_cost_p80": 3002461.9877024433,
+      "full_program": "A_yes",
+      "full_program_p80": "A_yes",
+      "full_cost_p50": 2912500.0,
+      "full_cost_p80": 3002461.9877024437,
+      "full_npv_p50": -2185422.3978468585,
+      "authorization_month": 14,
+      "payback_month_p50": null,
+      "payback_note_p50": "does not pay back within the horizon",
+      "peak_fte": 0.0,
+      "steady_state_fte": 0.0,
+      "vendor_p50": 0.0,
+      "labor_p50": 0.0,
+      "expected_risk_cost": 0,
+      "cost_of_delay_per_month": 17375.733048430488,
+      "downside": "A_no",
+      "downside_probability": 0.7,
+      "downside_npv_p50": -2580302.068101181,
+      "downside_npv_p80": -2660003.047644223,
+      "outcomes": [
+        {
+          "terminal": "A_yes",
+          "scenario": "npv_if_U1",
+          "description": "EXAMPLE: sponsor confirmed; full program and all revenue",
+          "probability": 0.3,
+          "choices": {},
+          "authorization_month": 14,
+          "cost_p50": 2912500.0,
+          "cost_p80": 3002461.9877024437,
+          "one_time_p50": 827666.6666666667,
+          "recurring_p50": 2084833.333333333,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 491666.6666666667,
+          "npv_p50": -2185422.3978468585,
+          "npv_p80": -2265123.3773899004,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 200000.0,
+          "cost_of_delay_per_month": 17375.733048430488
+        },
+        {
+          "terminal": "A_no",
+          "scenario": "npv_if_not_U1",
+          "description": "EXAMPLE: no sponsor; full program cost and no revenue",
+          "probability": 0.7,
+          "choices": {},
+          "authorization_month": 14,
+          "cost_p50": 2912500.0,
+          "cost_p80": 3002461.9877024437,
+          "one_time_p50": 827666.6666666667,
+          "recurring_p50": 2084833.333333333,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2580302.068101181,
+          "npv_p80": -2660003.047644223,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 200000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "outcomes_p80": [
+        {
+          "terminal": "A_yes",
+          "scenario": "npv_if_U1",
+          "description": "EXAMPLE: sponsor confirmed; full program and all revenue",
+          "probability": 0.3,
+          "choices": {},
+          "authorization_month": 14,
+          "cost_p50": 2912500.0,
+          "cost_p80": 3002461.9877024437,
+          "one_time_p50": 827666.6666666667,
+          "recurring_p50": 2084833.333333333,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 491666.6666666667,
+          "npv_p50": -2185422.3978468585,
+          "npv_p80": -2265123.3773899004,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 200000.0,
+          "cost_of_delay_per_month": 17375.733048430488
+        },
+        {
+          "terminal": "A_no",
+          "scenario": "npv_if_not_U1",
+          "description": "EXAMPLE: no sponsor; full program cost and no revenue",
+          "probability": 0.7,
+          "choices": {},
+          "authorization_month": 14,
+          "cost_p50": 2912500.0,
+          "cost_p80": 3002461.9877024437,
+          "one_time_p50": 827666.6666666667,
+          "recurring_p50": 2084833.333333333,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -2580302.068101181,
+          "npv_p80": -2660003.047644223,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 200000.0,
+          "cost_of_delay_per_month": 0.0
+        }
+      ],
+      "p80_choices_differ": false
+    },
+    {
+      "option": "B",
+      "name": "EXAMPLE Option B: readiness work only",
+      "ev_p50": -132278.52579293214,
+      "ev_p80": -142692.34555000096,
+      "expected_cost_p50": 133333.33333333334,
+      "expected_cost_p80": 143830.19435154632,
+      "full_program": "B",
+      "full_program_p80": "B",
+      "full_cost_p50": 133333.33333333334,
+      "full_cost_p80": 143830.19435154632,
+      "full_npv_p50": -132278.52579293214,
+      "authorization_month": null,
+      "payback_month_p50": null,
+      "payback_note_p50": "does not pay back within the horizon",
+      "peak_fte": 0.0,
+      "steady_state_fte": 0.0,
+      "vendor_p50": 0.0,
+      "labor_p50": 0.0,
+      "expected_risk_cost": 0,
+      "cost_of_delay_per_month": null,
+      "downside": "B",
+      "downside_probability": 1.0,
+      "downside_npv_p50": -132278.52579293214,
+      "downside_npv_p80": -142692.34555000096,
+      "outcomes": [
+        {
+          "terminal": "B",
+          "scenario": "base",
+          "description": "All lines and all revenue.",
+          "probability": 1.0,
+          "choices": {},
+          "authorization_month": null,
+          "cost_p50": 133333.33333333334,
+          "cost_p80": 143830.19435154632,
+          "one_time_p50": 133333.33333333334,
+          "recurring_p50": 0.0,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -132278.52579293214,
+          "npv_p80": -142692.34555000096,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 30000.0,
+          "cost_of_delay_per_month": null
+        }
+      ],
+      "outcomes_p80": [
+        {
+          "terminal": "B",
+          "scenario": "base",
+          "description": "All lines and all revenue.",
+          "probability": 1.0,
+          "choices": {},
+          "authorization_month": null,
+          "cost_p50": 133333.33333333334,
+          "cost_p80": 143830.19435154632,
+          "one_time_p50": 133333.33333333334,
+          "recurring_p50": 0.0,
+          "vendor_p50": 0.0,
+          "labor_p50": 0.0,
+          "revenue_risk_adjusted": 0.0,
+          "npv_p50": -132278.52579293214,
+          "npv_p80": -142692.34555000096,
+          "payback_month_p50": null,
+          "payback_note_p50": "does not pay back within the horizon",
+          "peak_fte": 0.0,
+          "steady_state_fte": 0.0,
+          "fte_months": 0.0,
+          "expected_risk_cost": 0,
+          "expected_delay_months": 0,
+          "contingency_p50": 30000.0,
+          "cost_of_delay_per_month": null
+        }
+      ],
+      "p80_choices_differ": false
+    }
+  ],
+  "uncertainties": [
+    {
+      "id": "U1",
+      "name": "EXAMPLE: federal sponsor confirmed in writing",
+      "p": 0.3,
+      "basis": "assumption",
+      "owner": "EXAMPLE Owner",
+      "basis_checked": null
+    }
+  ],
+  "payoffs": {
+    "p50": {
+      "A_yes": -2185422.3978468585,
+      "A_no": -2580302.068101181,
+      "B": -132278.52579293214
+    },
+    "p80": {
+      "A_yes": -2265123.3773899004,
+      "A_no": -2660003.047644223,
+      "B": -142692.34555000096
+    }
+  },
+  "evpi": {
+    "p50": [
+      {
+        "uncertainty": "U1",
+        "name": "EXAMPLE: federal sponsor confirmed in writing",
+        "p": 0.3,
+        "basis": "assumption",
+        "evpi": 0.0,
+        "who_can_confirm": "EXAMPLE agency contracting officer",
+        "evidence_needed": "EXAMPLE signed sponsorship letter or funded requirement",
+        "rank": 1,
+        "basis_checked": null
+      }
+    ],
+    "p80": [
+      {
+        "uncertainty": "U1",
+        "name": "EXAMPLE: federal sponsor confirmed in writing",
+        "p": 0.3,
+        "basis": "assumption",
+        "evpi": 0.0,
+        "who_can_confirm": "EXAMPLE agency contracting officer",
+        "evidence_needed": "EXAMPLE signed sponsorship letter or funded requirement",
+        "rank": 1,
+        "basis_checked": null
+      }
+    ]
+  },
+  "switch_points": {
+    "p50": [],
+    "p80": []
+  },
+  "gates": [
+    {
+      "gate": "G1",
+      "when": "EXAMPLE next leadership review",
+      "owner": "EXAMPLE Owner",
+      "kind": "proceed_if",
+      "criterion": "EXAMPLE: signed sponsorship letter received by 2027-03-31",
+      "measure": "date",
+      "measurable": true,
+      "owned": true,
+      "issues": []
+    },
+    {
+      "gate": "G1",
+      "when": "EXAMPLE next leadership review",
+      "owner": "EXAMPLE Owner",
+      "kind": "pause_if",
+      "criterion": "EXAMPLE: fewer than 2 written assessment quotes in hand by 2027-03-31",
+      "measure": "date",
+      "measurable": true,
+      "owned": true,
+      "issues": []
+    }
+  ],
+  "generated_gates": [
+    {
+      "gate": "generated",
+      "kind": "proceed_if",
+      "generated": true,
+      "options": [
+        "A",
+        "B"
+      ],
+      "measurable": true,
+      "issues": [],
+      "criterion": "ARR forecast above 1,555,612 a year at P50 cost (1,599,641 at P80 cost): above it A has the higher NPV, below it B",
+      "break_even": {
+        "p50": {
+          "npv_gap_at_zero_arr": -2448023.542308249,
+          "npv_gap_at_upper_bound": 470041202.0590074,
+          "higher_npv_at_zero_arr": "B",
+          "arr": 1555611.6890682122,
+          "higher_npv_above": "A",
+          "higher_npv_below": "B",
+          "npv_at_break_even": -132278.5283705704,
+          "sign_changes_found": 1,
+          "note": "above 1,555,612 a year A has the higher NPV; below it, B"
+        },
+        "p80": {
+          "npv_gap_at_zero_arr": -2517310.702094222,
+          "npv_gap_at_upper_bound": 469971914.8992214,
+          "higher_npv_at_zero_arr": "B",
+          "arr": 1599640.6470120526,
+          "higher_npv_above": "A",
+          "higher_npv_below": "B",
+          "npv_at_break_even": -142692.3418208384,
+          "sign_changes_found": 1,
+          "note": "above 1,599,641 a year A has the higher NPV; below it, B"
+        },
+        "bounds": {
+          "low": 0.0,
+          "high": 300246198.77024436,
+          "basis": "100 times the larger of the two options' P80 cost with no revenue",
+          "tolerance": 0.01
+        },
+        "method": "Revenue in both models is replaced by a flat annual recurring revenue X: X / 12 each month from each option's own authorization month to the end of the horizon, with no stage probability and no ramp. An option whose model has no revenue lines sells nothing and is given none. Each option keeps its own costs, fee and unit economics. X is found by bisection where the two NPVs are equal, after a scan of the range for a change of sign.",
+        "authorization_month": {
+          "A": 14,
+          "B": null
+        },
+        "revenue_starts_in_month": {
+          "A": 14,
+          "B": null
+        },
+        "cumulative_cost_crossover": {
+          "basis": "undiscounted cumulative cost of each option at its own forecast revenue, base scenario; costs only",
+          "p50": {
+            "month": null,
+            "year": null,
+            "cheaper_throughout": "B",
+            "note": "no crossover in horizon"
+          },
+          "p80": {
+            "month": null,
+            "year": null,
+            "cheaper_throughout": "B",
+            "note": "no crossover in horizon"
+          }
+        }
+      }
+    }
+  ],
+  "qualitative": null,
+  "leveraged_services": [],
+  "mermaid": "flowchart LR\n    subgraph tree_values[\"Expected values and best path at P50 cost\"]\n    direction LR\n    D1[\"D1<br/>EV -132,279\"]\n    A((\"A<br/>EXAMPLE: federal sponsor confirmed in writing<br/>if true: A_yes; if not: A_no<br/>EV -2,461,838\"))\n    A_yes([\"A_yes<br/>-2,185,422\"])\n    A_no([\"A_no<br/>-2,580,302\"])\n    B([\"B<br/>-132,279\"])\n    D1 -->|\"EXAMPLE Option A: start the authorization program\"| A\n    D1 ==>|\"EXAMPLE Option B: readiness work only\"| B\n    A -->|\"p = 0.30\"| A_yes\n    A -->|\"p = 0.70\"| A_no\n    end",
+  "warnings": [],
+  "inputs": {
+    "record": {
+      "file": "decision.yaml",
+      "sha256": "1218461bcfc82de01bbe3493bc49aa18715b4b9c6a706688d783f1f09f45f332"
+    },
+    "cost_models": [
+      {
+        "path": "costs/A.yaml",
+        "used_by": [
+          "option A",
+          "terminal A_yes",
+          "terminal A_no"
+        ],
+        "sha256": "a82f66b886bb1f2aad64588f42c86d85d0ae44be8e928e7c6a9b8b2b0a0d82a3"
+      },
+      {
+        "path": "costs/B.yaml",
+        "used_by": [
+          "option B",
+          "terminal B"
+        ],
+        "sha256": "9189ae42be33d52d1714ae2d76d60b8e036f8ba07d5650c699af93f3761c2389"
+      }
+    ]
+  },
+  "registry_loaded": true
+}

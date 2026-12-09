@@ -1,0 +1,416 @@
+{
+  "decision_id": "fernhill-federal-edition",
+  "as_of": "2026-12-05",
+  "sources_checked_on": "2026-12-09",
+  "verdicts": [
+    {
+      "claim_id": "C1",
+      "verdict": "Supported",
+      "tier": "T2",
+      "source_id": "fedramp-cr26",
+      "url": "https://www.fedramp.gov/2026/providers/start/",
+      "quote": "Alternatively, FedRAMP itself can be your sponsor for FedRAMP 20x.",
+      "source_version": "FedRAMP Consolidated Rules for 2026; Latest Rules (CR26.v33)",
+      "retrieved_at": "2026-12-09T06:06:31Z",
+      "check_status": "machine-checked",
+      "fetch_file": "fedramp-cr26.txt",
+      "fetch_sha256": "sha256:345a44259a9a0341b38d65d3d3858db6c71362538ade21f98a74075b330bb611",
+      "rationale": "Process claim, judged on a narrative page. The Getting Started page (Step 2 of its preparation table) says a provider that already has an Agency Sponsor prepared to give it a FedRAMP Rev5 Agency Certification has its path set, and then the quoted sentence: for 20x, FedRAMP itself is the sponsor. Scope words compared: 20x against Rev5 (the agency sponsor is tied to the Rev5 Agency Certification), and Program against Agency path. That matches the claim: no agency sponsor is needed to obtain a 20x certification. The quoted sentence came back in the same words in two separate replies (fetched/fedramp-cr26.txt and fetched/second/fedramp-cr26.txt); both replies gave excerpts, not the whole page. Consistent with the rule record FRC-APS-ATO (Agency Authorization to Operate), read in this run from CR26.v33: its subset applies to type Rev5 and the Agency path only; no rules release is pinned, so that record is a preview and is not what this verdict rests on. The page shows no date of its own; its version label is 'Latest Rules (CR26.v33)'. Registry check: quote-missing for fedramp-cr26, but every pinned quote is pinned to other pages of the entry that were not fetched, and this page was not read in full, so this is not evidence of a change. The page says who sponsors; it does not say which 20x classes take applications today or what else an applicant needs."
+    },
+    {
+      "claim_id": "C2",
+      "verdict": "Partially supported",
+      "check_status": "needs user confirmation",
+      "rechecked": true,
+      "recheck_agrees": true,
+      "tier": "T2",
+      "source_id": "fedramp-latest-rules",
+      "url": "https://www.fedramp.gov/2026/sources/latest/fedramp-consolidated-rules.json",
+      "quote": "Providers MUST notify all necessary parties of initial plans for transformative changes at least 30 business days before starting transformative changes",
+      "source_version": "CR26.v33 (last_updated 2026-12-03)",
+      "retrieved_at": "2026-12-09T06:05:34Z",
+      "fetch_file": "fedramp-rules-SCN-TRF-NIP.txt",
+      "fetch_sha256": "sha256:f3f7a51e0d5e6fda405a094e93e0482877563875422b6b2767d8bc957c43f60c",
+      "rule_obligation": true,
+      "rule": {
+        "release": "CR26.v33",
+        "last_updated": "2026-12-03",
+        "rule_id": "SCN-TRF-NIP",
+        "json_path": "FRR.SCN.data.all.TRF.SCN-TRF-NIP",
+        "file": "fedramp-consolidated-rules.json",
+        "retrieved": "2026-12-09",
+        "definitions": [
+          {
+            "id": "FRD-ANP",
+            "term": "All Necessary Parties",
+            "json_path": "FRD.data.all.FRD-ANP",
+            "definition": "All entities whose interests are affected directly by activity related to a specific cloud service offering in the context of FedRAMP Certifications. This always includes FedRAMP and any agency customer who is using the cloud service offering, but may include additional parties depending on agreements made by the cloud service provider (such as consultants or independent assessors). Potential agency customers or third-party cloud service providers should also be included in most cases but this is not a mandatory requirement under FedRAMP because the cloud service provider may choose who they wish to do business with."
+          },
+          {
+            "id": "FRD-LKY",
+            "term": "Likely",
+            "json_path": "FRD.data.all.FRD-LKY",
+            "definition": "A reasonable degree of probability based on context."
+          },
+          {
+            "id": "FRD-TRF",
+            "term": "Transformative Change",
+            "json_path": "FRD.data.all.FRD-TRF",
+            "definition": "The type of significant change that introduces substantive potential security risks that are likely to affect existing risk determinations and must be assessed in depth."
+          },
+          {
+            "id": "FRD-MST",
+            "term": "MUST",
+            "json_path": "FRD.data.all.FRD-MST",
+            "definition": "The rule is an absolute requirement. Parties MUST meet such rules and address them in their security documentation. Failure to follow the rule is a vulnerability likely requiring corrective action and/or the denial of initial or ongoing FedRAMP Certification."
+          },
+          {
+            "id": "FRD-PRV",
+            "term": "Provider",
+            "json_path": "FRD.data.all.FRD-PRV",
+            "definition": "The cloud service provider responsible for a cloud service offering in the context of FedRAMP Certification."
+          }
+        ]
+      },
+      "rationale": "Cited as: CR26.v33 (last_updated 2026-12-03), rule SCN-TRF-NIP, path FRR.SCN.data.all.TRF.SCN-TRF-NIP, file fedramp-consolidated-rules.json, retrieved 2026-12-09. True for one type of significant change only. The record (force MUST, affects Providers) requires notice before the change only for transformative changes: initial plans at least 30 business days before starting, and final plans at least 10 business days before starting (SCN-TRF-NFP, read in this run). For adaptive changes the notice comes after: SCN-ADP-NTF says providers MUST notify all necessary parties within 10 business days after finishing. For routine recurring changes SCN-RTR-NNR says providers SHOULD NOT make formal notifications. SCN-CSO-EVA says the provider MUST evaluate each change to decide which type it is. So 'a significant change' in the claim is broader than the rule. The narrower sentence the rules support: a provider must notify all necessary parties, which always include FedRAMP, of a transformative change at least 30 business days before starting it. Scope words compared: 'tell FedRAMP' against 'all necessary parties' (a defined term that always includes FedRAMP and any agency customer using the offering, so the rule is wider than FedRAMP alone); 'before it is deployed' against 'before starting'; 'significant change' against 'transformative changes'. Defined terms used by the rule, from the same release: All Necessary Parties (FRD-ANP), Likely (FRD-LKY), Transformative Change (FRD-TRF), MUST (FRD-MST), Provider (FRD-PRV). Applicability: the record's subset applies to types 20x and Rev5, paths Program and Agency, classes B, C and D; the claim states no type, path or class, and Class A is not in the subset. Effective dates in the record, against the as-of date 2026-12-05: 20x obtain 2026-07-04 (arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-01-01 (not arrived); Rev5 obtain 2027-01-01 (not arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-06-01 (not arrived). The claim says nothing about when, so the dates do not change the verdict. The independent re-check read the same record and also reached Partially supported. No FedRAMP rules release is pinned. CR26.v33 is what fedramp.gov served in this run, so this is a preview, not a reading of an approved baseline: anything resting on it waits on the user's confirmation. Pinning a release is the user's decision."
+    },
+    {
+      "claim_id": "C3",
+      "verdict": "Partially supported",
+      "check_status": "needs user confirmation",
+      "tier": "T2",
+      "source_id": "fedramp-latest-rules",
+      "url": "https://www.fedramp.gov/2026/sources/latest/fedramp-consolidated-rules.json",
+      "quote": "likely to handle federal customer data or likely to impact the confidentiality, integrity, or availability of federal customer data",
+      "source_version": "CR26.v33 (last_updated 2026-12-03)",
+      "retrieved_at": "2026-12-09T06:05:51Z",
+      "fetch_file": "fedramp-rules-MAS-CSO-IIR.txt",
+      "fetch_sha256": "sha256:17ae084bc108ac671815686c2159121fb8fbdccba60b695b5998872b9c631a37",
+      "rule_obligation": true,
+      "rule": {
+        "release": "CR26.v33",
+        "last_updated": "2026-12-03",
+        "rule_id": "MAS-CSO-IIR",
+        "json_path": "FRR.MAS.data.all.CSO.MAS-CSO-IIR",
+        "file": "fedramp-consolidated-rules.json",
+        "retrieved": "2026-12-09",
+        "definitions": [
+          {
+            "id": "FRD-CRP",
+            "term": "Certification Package",
+            "json_path": "FRD.data.all.FRD-CRP",
+            "definition": "Has meaning from 44 USC § 3607 (b)(8) given to \"authorization package\", which is \"the essential information that can be used by an agency to determine whether to authorize the operation of an information system or the use of a designated set of common controls for all cloud computing products and services [certified] by FedRAMP.\""
+          },
+          {
+            "id": "FRD-CSO",
+            "term": "Cloud Service Offering",
+            "json_path": "FRD.data.all.FRD-CSO",
+            "definition": "A specific, packaged cloud computing product or service supplied by a cloud service provider for use by customers, that is the subject of a FedRAMP Certification."
+          },
+          {
+            "id": "FRD-FCD",
+            "term": "Federal Customer Data",
+            "json_path": "FRD.data.all.FRD-FCD",
+            "definition": "All electronic information, content, and materials that an agency or its authorized users upload, store, or otherwise supply to a cloud service for processing or storage. This does NOT include account information, service metadata, analytics, telemetry, or other similar metadata generated by the cloud service provider."
+          },
+          {
+            "id": "FRD-HAN",
+            "term": "Handle",
+            "json_path": "FRD.data.all.FRD-HAN",
+            "definition": "Has the plain language meaning inclusive of any possible action taken with information, such as access, collect, control, create, display, disclose, disseminate, dispose, maintain, manipulate, process, receive, review, store, transmit, use... etc."
+          },
+          {
+            "id": "FRD-IRS",
+            "term": "Information Resource",
+            "json_path": "FRD.data.all.FRD-IRS",
+            "definition": "Has the meaning from 44 USC § 3502 (6): \"information and related resources, such as personnel, equipment, funds, and information technology.\" This includes any aspect of the cloud service offering, both technical and managerial, including everything that makes up the business of the offering from non-machine-based information resources like organizational policies, procedures, employees, etc. to machine-based information resources like hardware, software, cloud services, code, etc."
+          },
+          {
+            "id": "FRD-LKY",
+            "term": "Likely",
+            "json_path": "FRD.data.all.FRD-LKY",
+            "definition": "A reasonable degree of probability based on context."
+          },
+          {
+            "id": "FRD-AGY",
+            "term": "Agency",
+            "json_path": "FRD.data.all.FRD-AGY",
+            "definition": "Has the meaning given in 44 U.S. Code § 3502 (1), which is \"any executive department, military department, Government corporation, Government controlled corporation, or other establishment in the executive branch of the Government (including the Executive Office of the President), or any independent regulatory agency, but does not include—(A) the Government Accountability Office; (B) Federal Election Commission; (C) the governments of the District of Columbia and of the territories and possessions of the United States, and their various subdivisions; or (D) Government-owned contractor-operated facilities, including laboratories engaged in national defense research and production activities.\""
+          },
+          {
+            "id": "FRD-MST",
+            "term": "MUST",
+            "json_path": "FRD.data.all.FRD-MST",
+            "definition": "The rule is an absolute requirement. Parties MUST meet such rules and address them in their security documentation. Failure to follow the rule is a vulnerability likely requiring corrective action and/or the denial of initial or ongoing FedRAMP Certification."
+          },
+          {
+            "id": "FRD-PRV",
+            "term": "Provider",
+            "json_path": "FRD.data.all.FRD-PRV",
+            "definition": "The cloud service provider responsible for a cloud service offering in the context of FedRAMP Certification."
+          }
+        ]
+      },
+      "rationale": "Cited as: CR26.v33 (last_updated 2026-12-03), rule MAS-CSO-IIR, path FRR.MAS.data.all.CSO.MAS-CSO-IIR, file fedramp-consolidated-rules.json, retrieved 2026-12-09. The record (force MUST, affects Providers; name: Identify Information Resources) gives two tests for what must be in the assessed set: an information resource is included if it is likely to handle federal customer data, or if it is likely to impact the confidentiality, integrity, or availability of federal customer data handled by the offering. The claim states only the first test. A service through which no federal customer data passes must still be inside if it is likely to impact that data. The narrower sentence the rule supports: a service may sit outside the assessed set only if it is neither likely to handle federal customer data nor likely to impact its confidentiality, integrity or availability. A service left outside is then a third-party information resource, and MAS-CSO-TPR (read in this run) says providers MUST document its usage and configuration, the justification for use, and the mitigation measures and compensating controls. Scope words compared: 'boundary' against the set of information resources that 'is the cloud service offering' (the Minimum Assessment Scope, FRD-MAS, as MAS-CSO-TPR's lookup resolved it); 'passes through' against 'handle' (a defined term); 'federal customer data' is a defined term and its definition, shown with this verdict, decides whether what a notification email carries counts: that is the owner's judgment, not this tool's. Defined terms used by the rule, from the same release: Certification Package (FRD-CRP), Cloud Service Offering (FRD-CSO), Federal Customer Data (FRD-FCD), Handle (FRD-HAN), Information Resource (FRD-IRS), Likely (FRD-LKY), Agency (FRD-AGY), MUST (FRD-MST), Provider (FRD-PRV). Applicability: types 20x and Rev5, paths Program and Agency, classes B, C and D, with Class A included by a class override; the rule reads the same for every class; the claim states no type, path or class. Effective dates in the record, against the as-of date 2026-12-05: 20x obtain 2026-07-04 (arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-01-01 (not arrived); Rev5 obtain 2027-01-01 (not arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-01-01 (not arrived). The claim says nothing about when, so the dates do not change the verdict. No FedRAMP rules release is pinned. CR26.v33 is what fedramp.gov served in this run, so this is a preview, not a reading of an approved baseline: anything resting on it waits on the user's confirmation. Pinning a release is the user's decision."
+    },
+    {
+      "claim_id": "C4",
+      "verdict": "Partially supported",
+      "check_status": "needs user confirmation",
+      "tier": "T2",
+      "source_id": "fedramp-latest-rules",
+      "url": "https://www.fedramp.gov/2026/sources/latest/fedramp-consolidated-rules.json",
+      "quote": "this set of information resources is the cloud service offering",
+      "source_version": "CR26.v33 (last_updated 2026-12-03)",
+      "retrieved_at": "2026-12-09T06:05:51Z",
+      "fetch_file": "fedramp-rules-MAS-CSO-IIR.txt",
+      "fetch_sha256": "sha256:17ae084bc108ac671815686c2159121fb8fbdccba60b695b5998872b9c631a37",
+      "rule_obligation": true,
+      "rule": {
+        "release": "CR26.v33",
+        "last_updated": "2026-12-03",
+        "rule_id": "MAS-CSO-IIR",
+        "json_path": "FRR.MAS.data.all.CSO.MAS-CSO-IIR",
+        "file": "fedramp-consolidated-rules.json",
+        "retrieved": "2026-12-09",
+        "definitions": [
+          {
+            "id": "FRD-CRP",
+            "term": "Certification Package",
+            "json_path": "FRD.data.all.FRD-CRP",
+            "definition": "Has meaning from 44 USC § 3607 (b)(8) given to \"authorization package\", which is \"the essential information that can be used by an agency to determine whether to authorize the operation of an information system or the use of a designated set of common controls for all cloud computing products and services [certified] by FedRAMP.\""
+          },
+          {
+            "id": "FRD-CSO",
+            "term": "Cloud Service Offering",
+            "json_path": "FRD.data.all.FRD-CSO",
+            "definition": "A specific, packaged cloud computing product or service supplied by a cloud service provider for use by customers, that is the subject of a FedRAMP Certification."
+          },
+          {
+            "id": "FRD-FCD",
+            "term": "Federal Customer Data",
+            "json_path": "FRD.data.all.FRD-FCD",
+            "definition": "All electronic information, content, and materials that an agency or its authorized users upload, store, or otherwise supply to a cloud service for processing or storage. This does NOT include account information, service metadata, analytics, telemetry, or other similar metadata generated by the cloud service provider."
+          },
+          {
+            "id": "FRD-HAN",
+            "term": "Handle",
+            "json_path": "FRD.data.all.FRD-HAN",
+            "definition": "Has the plain language meaning inclusive of any possible action taken with information, such as access, collect, control, create, display, disclose, disseminate, dispose, maintain, manipulate, process, receive, review, store, transmit, use... etc."
+          },
+          {
+            "id": "FRD-IRS",
+            "term": "Information Resource",
+            "json_path": "FRD.data.all.FRD-IRS",
+            "definition": "Has the meaning from 44 USC § 3502 (6): \"information and related resources, such as personnel, equipment, funds, and information technology.\" This includes any aspect of the cloud service offering, both technical and managerial, including everything that makes up the business of the offering from non-machine-based information resources like organizational policies, procedures, employees, etc. to machine-based information resources like hardware, software, cloud services, code, etc."
+          },
+          {
+            "id": "FRD-LKY",
+            "term": "Likely",
+            "json_path": "FRD.data.all.FRD-LKY",
+            "definition": "A reasonable degree of probability based on context."
+          },
+          {
+            "id": "FRD-AGY",
+            "term": "Agency",
+            "json_path": "FRD.data.all.FRD-AGY",
+            "definition": "Has the meaning given in 44 U.S. Code § 3502 (1), which is \"any executive department, military department, Government corporation, Government controlled corporation, or other establishment in the executive branch of the Government (including the Executive Office of the President), or any independent regulatory agency, but does not include—(A) the Government Accountability Office; (B) Federal Election Commission; (C) the governments of the District of Columbia and of the territories and possessions of the United States, and their various subdivisions; or (D) Government-owned contractor-operated facilities, including laboratories engaged in national defense research and production activities.\""
+          },
+          {
+            "id": "FRD-MST",
+            "term": "MUST",
+            "json_path": "FRD.data.all.FRD-MST",
+            "definition": "The rule is an absolute requirement. Parties MUST meet such rules and address them in their security documentation. Failure to follow the rule is a vulnerability likely requiring corrective action and/or the denial of initial or ongoing FedRAMP Certification."
+          },
+          {
+            "id": "FRD-PRV",
+            "term": "Provider",
+            "json_path": "FRD.data.all.FRD-PRV",
+            "definition": "The cloud service provider responsible for a cloud service offering in the context of FedRAMP Certification."
+          }
+        ]
+      },
+      "terminology": [
+        {
+          "phrase": "Limited Scope Offering",
+          "release": "CR26.v33",
+          "is_defined": false,
+          "used_in_rules": false,
+          "closest": [
+            {
+              "id": "FRD-MAS",
+              "term": "Minimum Assessment Scope",
+              "json_path": "FRD.data.all.FRD-MAS",
+              "definition": "The boundary of the assessment and FedRAMP Certification for the cloud service offering, which effectively defines the cloud service offering itself for the purposes of a FedRAMP Certification Package; anything that is not entirely included in the Minimum Assessment Scope is a third-party information resource."
+            },
+            {
+              "id": "FRD-CSO",
+              "term": "Cloud Service Offering",
+              "json_path": "FRD.data.all.FRD-CSO",
+              "definition": "A specific, packaged cloud computing product or service supplied by a cloud service provider for use by customers, that is the subject of a FedRAMP Certification."
+            },
+            {
+              "id": "FRD-PRV",
+              "term": "Provider",
+              "json_path": "FRD.data.all.FRD-PRV",
+              "definition": "The cloud service provider responsible for a cloud service offering in the context of FedRAMP Certification."
+            },
+            {
+              "id": "FRD-IFA",
+              "term": "Initial FedRAMP Assessment",
+              "json_path": "FRD.data.all.FRD-IFA",
+              "definition": "The first full assessment of a cloud service offering obtaining FedRAMP Certification, coordinated by the provider with all necessary assessors, that results in a FedRAMP Certification."
+            },
+            {
+              "id": "FRD-INC",
+              "term": "Initial Certification",
+              "json_path": "FRD.data.all.FRD-INC",
+              "definition": "The first FedRAMP Certification of a cloud service offering based on the applicable FedRAMP Practices."
+            }
+          ]
+        }
+      ],
+      "rationale": "'Limited Scope Offering' is not a term of CR26.v33: the definitions file does not define it and no rule uses the phrase as written (rules_diff term, saved as fetched/fedramp-terms-limited-scope-offering.json). The closest defined terms are Minimum Assessment Scope (FRD-MAS); Cloud Service Offering (FRD-CSO); Provider (FRD-PRV). They show where to look; they are not said to mean the same thing, and no meaning is supplied here for the phrase. So the rules give no listing type or designation by that name. What the rules do support is narrower. Cited as: CR26.v33 (last_updated 2026-12-03), rule MAS-CSO-IIR, path FRR.MAS.data.all.CSO.MAS-CSO-IIR, file fedramp-consolidated-rules.json, retrieved 2026-12-09. That record (force MUST, affects Providers) says the provider identifies the set of information resources to assess and that this set is the cloud service offering; its notes add that all aspects of the offering are determined and maintained by the provider in accordance with the certification rules. The narrower sentence the rules support: a provider decides which information resources make up the offering it puts forward for certification, provided the set includes every resource likely to handle federal customer data or likely to impact its confidentiality, integrity or availability. Whether a reduced edition can be listed and certified apart from the commercial product is not stated by any record read in this run; the Marketplace listing rules (MKT) were found by search and not read. This bears on uncertainty U2. Defined terms used by the rule, from the same release: Certification Package (FRD-CRP), Cloud Service Offering (FRD-CSO), Federal Customer Data (FRD-FCD), Handle (FRD-HAN), Information Resource (FRD-IRS), Likely (FRD-LKY), Agency (FRD-AGY), MUST (FRD-MST), Provider (FRD-PRV). Applicability: types 20x and Rev5, paths Program and Agency, classes B, C and D, with Class A included by a class override; the claim states none. Effective dates in the record, against the as-of date 2026-12-05: 20x obtain 2026-07-04 (arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-01-01 (not arrived); Rev5 obtain 2027-01-01 (not arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-01-01 (not arrived). The claim says nothing about when, so the dates do not change the verdict. No FedRAMP rules release is pinned. CR26.v33 is what fedramp.gov served in this run, so this is a preview, not a reading of an approved baseline: anything resting on it waits on the user's confirmation. Pinning a release is the user's decision."
+    },
+    {
+      "claim_id": "C5",
+      "verdict": "Partially supported",
+      "check_status": "needs user confirmation",
+      "tier": "T2",
+      "source_id": "fedramp-latest-rules",
+      "url": "https://www.fedramp.gov/2026/sources/latest/fedramp-consolidated-rules.json",
+      "quote": "Providers MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+      "source_version": "CR26.v33 (last_updated 2026-12-03)",
+      "retrieved_at": "2026-12-09T06:05:52Z",
+      "fetch_file": "fedramp-rules-FRC-APP-FIA.txt",
+      "fetch_sha256": "sha256:d21dcd7eedf272e02c09ac451998075ac77b194180b2b9c55bc2f1f9eca56b36",
+      "rule_obligation": true,
+      "rule": {
+        "release": "CR26.v33",
+        "last_updated": "2026-12-03",
+        "rule_id": "FRC-APP-FIA",
+        "json_path": "FRR.FRC.data.all.APP.FRC-APP-FIA",
+        "file": "fedramp-consolidated-rules.json",
+        "retrieved": "2026-12-09",
+        "definitions": [
+          {
+            "id": "FRD-FIN",
+            "term": "FedRAMP Independent Assessment",
+            "json_path": "FRD.data.all.FRD-FIN",
+            "definition": "An independent verification and validation assessment, performed by a FedRAMP Recognized independent assessment service or FedRAMP following FedRAMP rules. These assessments are typically first performed to obtain an initial FedRAMP Certification then repeated on an annual basis to maintain FedRAMP Certification."
+          },
+          {
+            "id": "FRD-FRA",
+            "term": "FedRAMP Recognized",
+            "json_path": "FRD.data.all.FRD-FRA",
+            "definition": "The status of independent assessment services that are recognized by FedRAMP to perform assessment activities on behalf of FedRAMP for cloud service offerings seeking to obtain or maintain FedRAMP Certification."
+          }
+        ]
+      },
+      "rationale": "Cited as: CR26.v33 (last_updated 2026-12-03), rule FRC-APP-FIA, path FRR.FRC.data.all.APP.FRC-APP-FIA, file fedramp-consolidated-rules.json, retrieved 2026-12-09. The claim states an obligation, so it is judged on the rule record. The record (name: Fresh Independent Assessment; subset: Applying for FedRAMP Certification) reads differently by class. For Classes B, C and D the wording judged is the quoted statement, force MUST: the applicant supplies an initial independent assessment completed by a FedRAMP Recognized independent assessment service within the previous 3 months. For Class A the record is not applicable (varies_by_class.a.applicable is false). For 20x Class A, IVV-CSX-AIA (read in this run) says a separate FedRAMP independent assessment is not necessary, and FRC-CLA-ASF says the provider MUST have completed a certification under an approved alternative security framework within the past 12 months. So the claim holds for a 20x Class B, C or D package and not for a 20x Class A package; the claim names no class. Scope words compared: 'independent assessor' against 'FedRAMP Recognized independent assessment service' (IVV-CSO-FIA, read in this run, also allows FedRAMP itself as the assessor, which its notes call extremely rare); 'before FedRAMP will review it' against a rule on what the provider MUST supply when applying, which does not say in those words that FedRAMP declines to review without it; '20x' against a rule that covers 20x and Rev5. Defined terms used by the rule, from the same release: FedRAMP Independent Assessment (FRD-FIN), FedRAMP Recognized (FRD-FRA). Applicability: types 20x and Rev5, paths Program and Agency, classes A, B, C and D with Class A excluded by a class override. Effective dates in the record, against the as-of date 2026-12-05: 20x obtain 2026-07-04 (arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-01-01 (not arrived); Rev5 obtain 2027-01-01 (not arrived), maintain 2027-01-01 (not arrived), optional_adoption 2026-07-04 (arrived), grace 2027-01-01 (not arrived). The claim says nothing about when, so the dates do not change the verdict. No FedRAMP rules release is pinned. CR26.v33 is what fedramp.gov served in this run, so this is a preview, not a reading of an approved baseline: anything resting on it waits on the user's confirmation. Pinning a release is the user's decision."
+    },
+    {
+      "claim_id": "U2",
+      "verdict": "Unverifiable",
+      "check_status": "needs user confirmation",
+      "rationale": "Uncertainty U2 gives its basis as source:fedramp-rules-repo, so its probability is checked as a claim that the source states it. The record gives no probability (p is null) and names no rule identifier or release, so there is nothing to compare with the source, and no figure is supplied here. No FedRAMP rules release is pinned, so the 'pinned release' the record names as who can confirm does not exist yet; pinning one is the user's decision. Records read in this run that bear on the subject, in the unpinned preview CR26.v33: MAS-CSO-IIR (the set of information resources the provider identifies is the cloud service offering) and the definitions Cloud Service Offering (FRD-CSO) and Minimum Assessment Scope (FRD-MAS). They describe what one certification covers; none states a probability. See claim C4. The owner (Head of Security) supplies the probability and the rule identifier and release it rests on."
+    },
+    {
+      "claim_id": "LS1",
+      "verdict": "Unverifiable",
+      "check_status": "needs user confirmation",
+      "rationale": "Searched for: a Marketplace listing for Amazon Web Services covering Amazon S3, in the role 'document storage'. The FedRAMP Marketplace could not be read in this run: https://marketplace.fedramp.gov/, https://marketplace.fedramp.gov/products and https://www.fedramp.gov/marketplace/ each answered HTTP 200 with an empty body, and https://www.fedramp.gov/marketplace/products/ returned its header and no listing rows (saved as fetched/fedramp-marketplace.txt). No listing was read, so nothing is stated about certification type, class, path or status. The record gives the region as TBD: region unspecified; cannot confirm scope. Nothing here is from memory, and a provider's own compliance page could not stand in for the listing. To settle it, the owner names the region and reads the listing in a browser.",
+      "leveraged_service": {
+        "service": "Amazon S3",
+        "provider": "Amazon Web Services",
+        "role": "document storage",
+        "region": "TBD",
+        "listing_found": null,
+        "region_in_scope": "region unspecified; cannot confirm scope",
+        "role_in_scope": "not checked"
+      }
+    },
+    {
+      "claim_id": "LS2",
+      "verdict": "Unverifiable",
+      "check_status": "needs user confirmation",
+      "rationale": "Searched for: a Marketplace listing for Amazon Web Services covering Amazon Textract, in the role 'text extraction from scanned pages (option A only)'. The FedRAMP Marketplace could not be read in this run: https://marketplace.fedramp.gov/, https://marketplace.fedramp.gov/products and https://www.fedramp.gov/marketplace/ each answered HTTP 200 with an empty body, and https://www.fedramp.gov/marketplace/products/ returned its header and no listing rows (saved as fetched/fedramp-marketplace.txt). No listing was read, so nothing is stated about certification type, class, path or status. The record gives the region as TBD: region unspecified; cannot confirm scope. Nothing here is from memory, and a provider's own compliance page could not stand in for the listing. To settle it, the owner names the region and reads the listing in a browser.",
+      "leveraged_service": {
+        "service": "Amazon Textract",
+        "provider": "Amazon Web Services",
+        "role": "text extraction from scanned pages (option A only)",
+        "region": "TBD",
+        "listing_found": null,
+        "region_in_scope": "region unspecified; cannot confirm scope",
+        "role_in_scope": "not checked"
+      }
+    },
+    {
+      "claim_id": "LS3",
+      "verdict": "Unverifiable",
+      "check_status": "needs user confirmation",
+      "rationale": "Searched for: a Marketplace listing for Adobe covering Adobe Acrobat Sign, in the role 'e-signature (option A only)'. The FedRAMP Marketplace could not be read in this run: https://marketplace.fedramp.gov/, https://marketplace.fedramp.gov/products and https://www.fedramp.gov/marketplace/ each answered HTTP 200 with an empty body, and https://www.fedramp.gov/marketplace/products/ returned its header and no listing rows (saved as fetched/fedramp-marketplace.txt). No listing was read, so nothing is stated about certification type, class, path or status. The record gives the region as TBD: region unspecified; cannot confirm scope. Nothing here is from memory, and a provider's own compliance page could not stand in for the listing. To settle it, the owner names the region and reads the listing in a browser.",
+      "leveraged_service": {
+        "service": "Adobe Acrobat Sign",
+        "provider": "Adobe",
+        "role": "e-signature (option A only)",
+        "region": "TBD",
+        "listing_found": null,
+        "region_in_scope": "region unspecified; cannot confirm scope",
+        "role_in_scope": "not checked"
+      }
+    },
+    {
+      "claim_id": "LS4",
+      "verdict": "Unverifiable",
+      "check_status": "needs user confirmation",
+      "rationale": "Searched for: a Marketplace listing for Okta covering Okta Workforce Identity, in the role 'single sign-on for agency users'. The FedRAMP Marketplace could not be read in this run: https://marketplace.fedramp.gov/, https://marketplace.fedramp.gov/products and https://www.fedramp.gov/marketplace/ each answered HTTP 200 with an empty body, and https://www.fedramp.gov/marketplace/products/ returned its header and no listing rows (saved as fetched/fedramp-marketplace.txt). No listing was read, so nothing is stated about certification type, class, path or status. The record gives the region as TBD: region unspecified; cannot confirm scope. Nothing here is from memory, and a provider's own compliance page could not stand in for the listing. To settle it, the owner names the region and reads the listing in a browser.",
+      "leveraged_service": {
+        "service": "Okta Workforce Identity",
+        "provider": "Okta",
+        "role": "single sign-on for agency users",
+        "region": "TBD",
+        "listing_found": null,
+        "region_in_scope": "region unspecified; cannot confirm scope",
+        "role_in_scope": "not checked"
+      }
+    },
+    {
+      "claim_id": "LS5",
+      "verdict": "Unverifiable",
+      "check_status": "needs user confirmation",
+      "rationale": "Searched for: a Marketplace listing for Twilio covering Twilio SendGrid, in the role 'notification email; no document content'. The FedRAMP Marketplace could not be read in this run: https://marketplace.fedramp.gov/, https://marketplace.fedramp.gov/products and https://www.fedramp.gov/marketplace/ each answered HTTP 200 with an empty body, and https://www.fedramp.gov/marketplace/products/ returned its header and no listing rows (saved as fetched/fedramp-marketplace.txt). No listing was read, so nothing is stated about certification type, class, path or status. The record gives the region as TBD: region unspecified; cannot confirm scope. Nothing here is from memory, and a provider's own compliance page could not stand in for the listing. To settle it, the owner names the region and reads the listing in a browser.",
+      "leveraged_service": {
+        "service": "Twilio SendGrid",
+        "provider": "Twilio",
+        "role": "notification email; no document content",
+        "region": "TBD",
+        "listing_found": null,
+        "region_in_scope": "region unspecified; cannot confirm scope",
+        "role_in_scope": "not checked"
+      }
+    },
+    {
+      "claim_id": "LS6",
+      "verdict": "Unverifiable",
+      "check_status": "needs user confirmation",
+      "rationale": "This is software the offering hosts itself (provider 'self'), so no Marketplace listing is expected: it sits inside the offering's own boundary and is assessed there. The look-up was attempted all the same and the Marketplace could not be read, so listing_found is left null, not false. The FedRAMP Marketplace could not be read in this run: https://marketplace.fedramp.gov/, https://marketplace.fedramp.gov/products and https://www.fedramp.gov/marketplace/ each answered HTTP 200 with an empty body, and https://www.fedramp.gov/marketplace/products/ returned its header and no listing rows (saved as fetched/fedramp-marketplace.txt). No listing was read, so nothing is stated about certification type, class, path or status. The record gives the region as TBD: region unspecified; cannot confirm scope. Nothing here is from memory, and a provider's own compliance page could not stand in for the listing. To settle it, the owner names the region and reads the listing in a browser.",
+      "leveraged_service": {
+        "service": "PostgreSQL (self-hosted)",
+        "provider": "self",
+        "role": "workflow database, inside the boundary",
+        "region": "TBD",
+        "listing_found": null,
+        "region_in_scope": "region unspecified; cannot confirm scope",
+        "role_in_scope": "not checked"
+      }
+    }
+  ],
+  "claim_text_sha256": {
+    "C1": "sha256:5480e2606fbe0652ca96623ea563e8b4a981ec2b34f74ee84b5dc0d16ffed33f",
+    "C2": "sha256:d62f4ae16f4ba0dc948b1363a9ba2dd8a05cef70ba8c4eec80b93865800195d1",
+    "C3": "sha256:02088829d6e8caf3f89425c451f787bf802bad596694642378cf315dc1691b3e",
+    "C4": "sha256:7e01329724c56d8df81e1e3f5e806bf57ad80f1afdd80a313c97342011567dac",
+    "C5": "sha256:dc8a6dcbe40441473304e5e4faac401fdd1e579838682dded591cfd7123d0a5c"
+  }
+}

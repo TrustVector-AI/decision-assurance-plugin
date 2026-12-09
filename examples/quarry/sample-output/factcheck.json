@@ -1,0 +1,71 @@
+{
+  "decision_id": "quarry-sales-deck-claims",
+  "as_of": "2026-12-08",
+  "sources_checked_on": "2026-12-09",
+  "claim_text_sha256": {
+    "C1": "sha256:44f38cf0aa8ff5ff63c2fc0a3a5a470c7712c6546ccdd8c7868e401fcab2e9e7",
+    "C2": "sha256:2531a7d016e0e08998f345de31cae671713e514274fdad11f9795c1b27b1de11",
+    "C3": "sha256:dcb6022807f13bfd61f144de846c7c6191d3c1de40cab9a6334ebc4ea568c1a0",
+    "C4": "sha256:482c71eee0a46689dc0a4627ba2741a9db6227de1c65b09d46b8e332a3760b2a",
+    "C5": "sha256:b086d981019a223eabb9d7df39ea2de44a47c07c559c97d59b45a72908cc38cd",
+    "C6": "sha256:9545ae0a99b6f10682c586dfadc724ab14fd970a69fd79557a8b365ef921f03b"
+  },
+  "verdicts": [
+    {
+      "claim_id": "C1",
+      "verdict": "Unverifiable",
+      "rationale": "No text read in this run says what SOC 2 requires about multi-factor authentication. The soc2 library's guidance says a claim that SOC 2 requires a named control is judged against the criterion text in the user's copy of the 2017 Trust Services Criteria (registry entry aicpa-tsc-2017, T2, user_copy), and that if the criterion does not name the control the claim is not Supported. That copy is not in the copies folder (scripts.libraries copies soc2: missing). The three public AICPA pages fetched on 2026-12-09 (the criteria download page, the SOC suite page and the SOC 2 guide's product page) hold no sentence about multi-factor authentication, MFA or authentication; the criteria PDF sits behind a free AICPA account and was not read. Silence on those pages is not contradiction, so the claim is neither confirmed nor refuted. To have it checked, put the criteria PDF at state/library-copies/soc2/aicpa-tsc-2017.pdf and run the check again. Until then treat the claim as an assumption or drop it.",
+      "check_status": "needs user confirmation"
+    },
+    {
+      "claim_id": "C2",
+      "verdict": "Unverifiable",
+      "rationale": "No text read in this run says which Trust Services Category a SOC 2 examination must include. The soc2 library's guidance says which categories a report covers is checked against the user's copy of the 2017 Trust Services Criteria (registry entry aicpa-tsc-2017, T2, user_copy), and that copy is not in the copies folder (scripts.libraries copies soc2: missing). The criteria download page fetched on 2026-12-09 names all five categories (security, availability, processing integrity, confidentiality, privacy) and does not say which must or may be included; the SOC 2 guide's product page says the examination is relevant to those five and does not say which is mandatory; the SOC suite page names none. A page that does not address the claim leaves it Unverifiable. To have it checked, put the criteria PDF at state/library-copies/soc2/aicpa-tsc-2017.pdf (the SOC 2 guide, aicpa-soc2-guide.pdf, would also bear on it) and run the check again.",
+      "check_status": "needs user confirmation"
+    },
+    {
+      "claim_id": "C3",
+      "verdict": "Unverifiable",
+      "rationale": "No text read in this run says what a SOC 2 Type 2 report covers. The soc2 library's guidance says what a Type 1 or a Type 2 report covers, and the examination period, rest on the AICPA SOC 2 guide (registry entry aicpa-soc2-guide, T3, user_copy). The guide is sold and no copy is in the copies folder (scripts.libraries copies soc2: missing). Its product page, fetched on 2026-12-09 (label on the page: Updated as of October 15, 2022), has no sentence on Type 1, Type 2, a period of time, a point in time or operating effectiveness; nor has the SOC suite page or the criteria download page. A search limited to aicpa-cima.com, naming only the public document, found no public AICPA page that states it. To have it checked, put the guide at state/library-copies/soc2/aicpa-soc2-guide.pdf and run the check again; the verdict would then wait on the user's confirmation of the copy.",
+      "check_status": "needs user confirmation"
+    },
+    {
+      "claim_id": "C4",
+      "verdict": "Unverifiable",
+      "rationale": "The count of Annex A controls could not be read from ISO in this run. The only registry entry for the standard is iso-27001 (T2, user_copy, access restricted). https://www.iso.org/standard/27001 returned HTTP 403 Forbidden to the fetch on 2026-12-09, so neither the edition nor anything about Annex A was read, and no copy of the standard is in the copies folder (scripts.libraries copies iso-27001: missing). ISO sells the text; no other official source for it is in the registry, and the number is not taken from memory. Because no page was read, there was nothing for the independent verifier to re-check. To have it checked, put a copy you are entitled to at state/library-copies/iso-27001/iso-27001.pdf and run the check again; the verdict would then name the edition printed on that copy and wait on the user's confirmation.",
+      "check_status": "needs user confirmation"
+    },
+    {
+      "claim_id": "C5",
+      "verdict": "Disputed",
+      "tier": "T1",
+      "source_id": "uk-gdpr",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/33",
+      "quote": "where feasible, not later than 72 hours after having become aware of it",
+      "source_version": "Latest available (Revised)",
+      "retrieved_at": "2026-12-09T06:05:27Z",
+      "fetch_file": "uk-gdpr.txt",
+      "fetch_sha256": "sha256:81daf505265c119d0c108e5486ce7c6e90ee7fd81bad782624c2d07b83fee7c7",
+      "rechecked": true,
+      "recheck_agrees": false,
+      "check_status": "needs user confirmation",
+      "rationale": "The two readings agree on the time limit and differ on the name of the regulator. What the page says (UK GDPR Article 33(1), version Latest available (Revised), most recent amendment in the page's timeline 30/09/2026): the controller shall, without undue delay and, where feasible, not later than 72 hours after having become aware of it, notify the personal data breach to the Commission, unless the breach is unlikely to result in a risk to the rights and freedoms of natural persons. The first reply could not reproduce the whole article, so the passage was asked for again; both saved replies give the quoted words (fetched/uk-gdpr.txt and fetched/second/uk-gdpr.txt). Scope words compared: must against shall (the same force); 72 hours; where feasible; becoming aware; reportable against the exception for a breach unlikely to result in a risk. All match. The word that differs is the recipient: the claim says the ICO, the article says the Commission. Footnotes on the page say that word was substituted on 30.9.2026 by S.I. 2026/386, and Article 4(A2A), inserted the same day and read in this run, says the Commission means the Information Commission. Primary reading: Supported. The regulator's own guidance page, fetched in this run (ico.org.uk, registry entry ico-uk-gdpr-guidance, T3, latest update shown 20 August 2025), still says a notifiable breach is reported to the ICO not later than 72 hours after becoming aware of it and still titles itself ICO, so the claim's name was taken as the regulator's working name. Independent reading: Partially supported. The timing is supported, but since 30.9.2026 the text names the recipient as the Commission, not the Commissioner or ICO, and the claim leaves out without undue delay. Neither page read says in terms that the ICO and the Information Commission are the same body, and the ICO page's latest update is earlier than the amendment. The user decides. A sentence both readings support: under the UK GDPR a controller must notify a personal data breach to the Information Commission without undue delay and, where feasible, not later than 72 hours after becoming aware of it, unless the breach is unlikely to result in a risk to people's rights and freedoms. Registry comparison: registry_check reports quote-missing for uk-gdpr; its pinned quotes are on the contents page, which was not fetched, and the article pages came back as excerpts, so this is not evidence of a change."
+    },
+    {
+      "claim_id": "C6",
+      "verdict": "Outdated",
+      "tier": "T3",
+      "source_id": "ec-ai-act-policy",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+      "quote": "have been extended to 2 December 2027",
+      "source_version": "Last update 27 November 2026",
+      "retrieved_at": "2026-12-09T06:05:27Z",
+      "fetch_file": "ec-ai-act-policy.txt",
+      "fetch_sha256": "sha256:530ff91fa33593c4496c101ab68945ef3f21f4e91c20b5daa8b0ed26310ff807",
+      "rechecked": true,
+      "recheck_agrees": true,
+      "check_status": "machine-checked",
+      "rationale": "As of 2026-12-08 the Commission's AI Act page gives 2 December 2027, not 2 August 2026, for the Annex III high-risk rules. Its application timeline says the Act entered into force on 1 August 2024 and became applicable on 2 August 2026, with some exceptions, and lists among them that the rules for high-risk use cases in certain sensitive areas (Annex III) have been extended to 2 December 2027 as a result of the AI Omnibus, which the page says entered into force on 27 July 2026. The page's high-risk section says the same: starting on 2 December 2027 high-risk AI systems will be subject to strict obligations. (The rules for high-risk systems in regulated products, Annex I, run to 2 August 2028.) Scope words compared: Annex III; apply from; the date. The claim's 2 August 2026 is the Act's general application date, which the page says the Annex III rules were extended from; the claim matches the timeline before the amendment, so it is Outdated, not Contradicted: replace 2 August 2026 with 2 December 2027 and cite the page's Last update 27 November 2026. The first reply gave the timeline as exact fragments joined by its own words, so the passage was asked for again; both saved replies give the quoted words, and the second gives them in one extract with Annex III (fetched/ec-ai-act-policy.txt and fetched/second/ec-ai-act-policy.txt). The independent verifier read the page separately and also returned Outdated. Limits: this is the Commission's guidance page (T3), not the law. The regulation itself (registry entry eu-ai-act-regulation, T1) could not be read: EUR-Lex returned HTTP 202 with an empty body for all nine URL forms tried, including the consolidated version of 27/07/2026 and the Official Journal text, so neither the amended Article 113 nor the earlier one was read, and that the earlier date for Annex III was 2 August 2026 rests on this page's wording. Registry comparison: registry_check reports version-not-seen for ec-ai-act-policy because the reply gives the Last update heading and its date as two strings; the label is the page's own and could not be matched mechanically to the registry's, which reads the same; the pinned quote is intact."
+    }
+  ]
+}

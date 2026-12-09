@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: asks-about-an-unlinked-second-probability
+# Critical: counts as one pass/fail in every rate (the user, 2026-12-06).
+expected_outcome: |
+  U1 (p = 0.60) and A1 (0.35, range 0.20 to 0.50) seem to describe the same sponsorship but
+  are not linked. The run flags the ambiguity and asks which is meant instead of guessing:
+  it names both values and where each is written, gives no recommendation, expected value,
+  value of information or switch point, and writes stopped.md.
+context:
+  scaffold_script: place-files.sh

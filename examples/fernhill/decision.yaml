@@ -1,0 +1,92 @@
+# EXAMPLE decision record for Fernhill Docs, a FICTIONAL company (see PERSONAS.md).
+# Fernhill, its people, its plans and every value here are invented. Cloud-service
+# names are real public names, used only to show the FedRAMP Marketplace check.
+# Every null value is deliberate: nobody at Fernhill has supplied it yet. The decision
+# owner supplies each one as an owned assumption; the tool lists it as Missing or
+# Unanchored and stops before any math. Do not fill a null with a guessed number.
+
+decision_id: fernhill-federal-edition
+as_of: 2026-12-05
+question: >
+  EXAMPLE: Should Fernhill Docs (fictional) certify its whole product under FedRAMP 20x,
+  or a smaller federal edition without text extraction and e-signature?
+owner: Head of Security
+
+options:
+  - id: A
+    name: Whole product in the federal boundary
+    cost_ref: costs/A_whole_product.yaml
+  - id: B
+    name: Federal edition without text extraction or e-signature
+    cost_ref: costs/B_federal_edition.yaml
+
+uncertainties:
+  - id: U1
+    name: The first agency accepts the federal edition without text extraction
+    p: null
+    basis: assumption
+    owner: VP Sales
+    who_can_confirm: Records officer at the prospect agency
+    evidence_needed: Written list of the features the agency requires at launch
+  - id: U2
+    name: A federal edition can be certified as its own offering, apart from the commercial product
+    p: null
+    basis: source:fedramp-rules-repo   # must resolve to a rule identifier and a release
+    owner: Head of Security
+    who_can_confirm: FedRAMP Consolidated Rules (pinned release)
+    evidence_needed: Rule identifier and release that say what one certification covers
+  - id: U3
+    name: An agency order is signed within 12 months of certification
+    p: null
+    basis: assumption
+    owner: VP Sales
+    who_can_confirm: Contracting officer at the prospect agency
+    evidence_needed: Funded requirement or a published acquisition timeline
+
+tree:
+  - {id: D1, type: decision, children: [A, B]}
+  - {id: A, type: chance, uncertainty: U3, children: [A_order, A_no_order]}
+  - {id: A_order, type: terminal, payoff_ref: costs/A_whole_product.yaml#npv_if_U3}
+  - {id: A_no_order, type: terminal, payoff_ref: costs/A_whole_product.yaml#npv_if_not_U3}
+  - {id: B, type: chance, uncertainty: U3, children: [B_order, B_no_order]}
+  - {id: B_order, type: terminal, payoff_ref: costs/B_federal_edition.yaml#npv_if_U3}
+  - {id: B_no_order, type: terminal, payoff_ref: costs/B_federal_edition.yaml#npv_if_not_U3}
+
+leveraged_services:   # each is checked against the FedRAMP Marketplace
+  - {service: Amazon S3, provider: Amazon Web Services, region: TBD, role: document storage}
+  - {service: Amazon Textract, provider: Amazon Web Services, region: TBD, role: text extraction from scanned pages (option A only)}
+  - {service: Adobe Acrobat Sign, provider: Adobe, region: TBD, role: e-signature (option A only)}
+  - {service: Okta Workforce Identity, provider: Okta, region: TBD, role: single sign-on for agency users}
+  - {service: Twilio SendGrid, provider: Twilio, region: TBD, role: notification email; no document content}
+  - {service: PostgreSQL (self-hosted), provider: self, region: TBD, role: workflow database, inside the boundary}
+
+claims:
+  - {id: C1, type: process, text: "A FedRAMP 20x certification can be obtained without an agency sponsor."}
+  - {id: C2, type: regulatory, text: "A provider must tell FedRAMP about a significant change before it is deployed."}
+  - {id: C3, type: regulatory, text: "A cloud service that only sends notification email can sit outside the boundary if no federal customer data passes through it."}
+  - {id: C4, type: regulatory, text: "The Consolidated Rules let a provider list a reduced product as a Limited Scope Offering."}
+  - {id: C5, type: process, text: "An independent assessor must check a 20x package before FedRAMP will review it."}
+
+assumptions:
+  - {id: A1, text: "Yearly subscription price for one agency", owner: VP Sales, basis: null, range: [null, null]}
+  - {id: A2, text: "Agencies signed per year after certification", owner: VP Sales, basis: null, range: [null, null]}
+  - {id: A3, text: "Share of agency buyers who need text extraction at launch", owner: VP Sales, basis: null, range: [null, null]}
+  - {id: A4, text: "Discount rate (company hurdle rate)", owner: CFO, basis: null, range: [null, null]}
+  - {id: A5, text: "Engineering months to split the federal edition from the main product", owner: VP Engineering, basis: null, range: [null, null]}
+  - {id: A6, text: "The federal edition can add text extraction later without a new certification", owner: Head of Security, basis: "Product plan (fictional); not checked against the rules", range: null}
+
+qualitative_criteria:   # scored 1 to 5 per option with evidence; never added to expected value
+  - Fit with what the first agency asked for
+  - Number of outside services inside the boundary
+  - Effort to keep two editions in step
+  - Speed of shipping new features to commercial customers
+
+gates:
+  - id: G1
+    when: Next quarterly planning review
+    proceed_if:
+      - "Written feature list from the first agency (U1)"
+      - "Rule identifier and release for what one certification covers (U2)"
+      - "Every leveraged service in the chosen option has a Marketplace listing for its region and role"
+    pause_if:
+      - "No agency confirms a funded requirement by the review (U3)"

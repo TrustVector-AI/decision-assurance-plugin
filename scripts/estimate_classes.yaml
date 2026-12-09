@@ -1,0 +1,46 @@
+# Estimate-class accuracy ranges, as fractions of the point estimate.
+#
+# low:  [narrow, wide] edge below the estimate   (class 5: -20% to -50%)
+# high: [narrow, wide] edge above the estimate   (class 5: +30% to +100%)
+#
+# Each row carries its own `source` and `verified` flag. `verified: true` means the
+# figures were read on a fetched aacei.org page: Table 1 of AACE's public sample of
+# Recommended Practice 18R-97 (registry id aace-18r97, Rev. August 7, 2020), read on
+# 2026-12-05. The full practice is member-only and was not read.
+#
+# What AACE says about these figures: they are typical ranges at an 80% confidence
+# interval, and the practice is "a guideline, not a standard". It is written for
+# engineering, procurement and construction in the process industries. Using it to
+# bound an authorization program is this tool's design choice, not an AACE claim.
+registry_id: aace-18r97
+classes:
+  5:
+    stage: Concept, no boundary defined
+    low: [-0.20, -0.50]
+    high: [0.30, 1.00]
+    source: AACE RP 18R-97 (Rev. August 7, 2020), Table 1, public sample PDF
+    verified: true
+  4:
+    stage: Boundary drafted, gap list rough
+    low: [-0.15, -0.30]
+    high: [0.20, 0.50]
+    source: AACE RP 18R-97 (Rev. August 7, 2020), Table 1, public sample PDF
+    verified: true
+  3:
+    stage: Gap assessment done, quotes in hand
+    low: [-0.10, -0.20]
+    high: [0.10, 0.30]
+    source: AACE RP 18R-97 (Rev. August 7, 2020), Table 1, public sample PDF
+    verified: true
+  2:
+    stage: Detailed plan, staffing named
+    low: [-0.05, -0.15]
+    high: [0.05, 0.20]
+    source: AACE RP 18R-97 (Rev. August 7, 2020), Table 1, public sample PDF
+    verified: true
+  1:
+    stage: Contracted, in execution
+    low: [-0.03, -0.10]
+    high: [0.03, 0.15]
+    source: AACE RP 18R-97 (Rev. August 7, 2020), Table 1, public sample PDF
+    verified: true

@@ -1,0 +1,2410 @@
+{
+ "info": {
+  "title": "FedRAMP Consolidated Rules for 2026",
+  "description": "This datafile contains the Consolidated Rules for FedRAMP in structured machine-readable text. It includes definitions, requirements, recommendations, key security indicators, and control guidance. For more information about how to use this data, please check https://www.fedramp.gov/2026/sources.",
+  "version": "33",
+  "last_updated": "2026-12-03",
+  "meta": {
+   "generated": false,
+   "baseline": "CR26",
+   "source": "https://github.com/FedRAMP/rules/blob/main/fedramp-consolidated-rules.json",
+   "profiles": {
+    "20x": [
+     "a",
+     "b",
+     "c"
+    ],
+    "rev5": [
+     "b",
+     "c",
+     "d"
+    ]
+   }
+  }
+ },
+ "FRD": {
+  "info": {
+   "name": "FedRAMP Definitions",
+   "short_name": "FRD",
+   "web_name": "definitions",
+   "purpose": "FedRAMP Definitions establish a shared understanding for terms when the plain-language meaning is not precise enough to support consistent use across the rules. When a defined term appears in a rule, the definition is a critical part of that rule and must be followed precisely, even if the term is commonly used differently elsewhere; when no definition exists, the plain-language meaning is expected.",
+   "status": "stable",
+   "effective": {
+    "is": "required",
+    "current_status": "Consolidated Rules for 2026",
+    "date": {
+     "obtain": "2026-07-04",
+     "maintain": "2026-07-04",
+     "optional_adoption": "2026-07-04",
+     "grace": {
+      "default": "2026-05-04",
+      "until_next_assessment": false
+     }
+    }
+   }
+  },
+  "data": {
+   "all": {
+    "FRD-PRV": {
+     "term": "Provider",
+     "definition": "The cloud service provider responsible for a cloud service offering in the context of FedRAMP Certification.",
+     "note": "FedRAMP Consolidated Rules frequently refer to providers without using the full term \"cloud service provider\" or acronym \"CSP\".",
+     "tag": "Stakeholder",
+     "alts": [
+      "provider",
+      "providers",
+      "cloud service provider",
+      "cloud service providers"
+     ],
+     "do_not_link": true,
+     "ignore_in_terms": true,
+     "updated": [
+      {
+       "date": "2026-06-24",
+       "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+      }
+     ]
+    },
+    "FRD-MST": {
+     "term": "MUST",
+     "definition": "The rule is an absolute requirement. Parties MUST meet such rules and address them in their security documentation. Failure to follow the rule is a vulnerability likely requiring corrective action and/or the denial of initial or ongoing FedRAMP Certification.",
+     "note": "This definition only applies when the term is used in all capital letters in FedRAMP materials, otherwise the plain language meaning applies.",
+     "tag": "Force of the Rule",
+     "alts": [],
+     "do_not_link": true,
+     "ignore_in_terms": true,
+     "updated": [
+      {
+       "date": "2026-09-13",
+       "comment": "Added force to FedRAMP Definitions for clarity."
+      }
+     ]
+    },
+    "FRD-FSI": {
+     "term": "FedRAMP Security Inbox",
+     "definition": "An email address that follows the FedRAMP Security Inbox rules.",
+     "alts": [
+      "security inbox",
+      "security inboxes",
+      "FSI"
+     ],
+     "updated": [
+      {
+       "date": "2026-06-24",
+       "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+      }
+     ]
+    },
+    "FRD-AGY": {
+     "term": "Agency",
+     "definition": "Has the meaning given in 44 U.S. Code § 3502 (1), which is \"any executive department, military department, Government corporation, Government controlled corporation, or other establishment in the executive branch of the Government (including the Executive Office of the President), or any independent regulatory agency, but does not include—(A) the Government Accountability Office; (B) Federal Election Commission; (C) the governments of the District of Columbia and of the territories and possessions of the United States, and their various subdivisions; or (D) Government-owned contractor-operated facilities, including laboratories engaged in national defense research and production activities.\"",
+     "tag": "Stakeholder",
+     "alts": [
+      "agency",
+      "agencies"
+     ],
+     "do_not_link": true,
+     "ignore_in_terms": true,
+     "reference": "44 U.S. Code § 3502 (1)",
+     "reference_url": "https://www.govinfo.gov/app/details/USCODE-2023-title44/USCODE-2023-title44-chap35-subchapI-sec3502",
+     "updated": [
+      {
+       "date": "2026-06-24",
+       "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+      }
+     ]
+    }
+   }
+  }
+ },
+ "FRR": {
+  "FRC": {
+   "info": {
+    "name": "FedRAMP Certification",
+    "short_name": "FRC",
+    "web_name": "fedramp-certification",
+    "purpose": "This ruleset explains how cloud service offerings obtain and maintain FedRAMP Certification across certification classes and paths.",
+    "status": "stable",
+    "tag": "core",
+    "subsets": {
+     "CSO": {
+      "name": "General Provider Responsibilities",
+      "description": "These rules apply to cloud service providers obtaining and maintaining any FedRAMP Certification.",
+      "applicability": {
+       "types": [
+        "20x",
+        "Rev5"
+       ],
+       "paths": [
+        "Program",
+        "Agency"
+       ],
+       "classes": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "affects": [
+        "Providers"
+       ]
+      }
+     },
+     "CLA": {
+      "name": "20x Class A-Specific Provider Responsibilities",
+      "description": "These are specific rules that apply to providers seeking FedRAMP Class A Certifications.",
+      "applicability": {
+       "types": [
+        "20x"
+       ],
+       "paths": [
+        "Program"
+       ],
+       "classes": [
+        "A"
+       ],
+       "affects": [
+        "Providers"
+       ]
+      }
+     },
+     "APP": {
+      "name": "Applying for FedRAMP Certification",
+      "description": "These rules apply to cloud service providers who have met all other relevant rules and are ready to apply for any FedRAMP Certification.",
+      "applicability": {
+       "types": [
+        "20x",
+        "Rev5"
+       ],
+       "paths": [
+        "Program",
+        "Agency"
+       ],
+       "classes": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "affects": [
+        "Providers"
+       ]
+      }
+     },
+     "APS": {
+      "name": "Applying for FedRAMP Certification with an Agency Sponsor",
+      "description": "These rules apply to cloud service providers with an Agency Sponsor who have met all other relevant rules and are ready to apply for any FedRAMP Certification.",
+      "applicability": {
+       "types": [
+        "Rev5"
+       ],
+       "paths": [
+        "Agency"
+       ],
+       "classes": [
+        "B",
+        "C",
+        "D"
+       ],
+       "affects": [
+        "Providers"
+       ]
+      }
+     },
+     "CCL": {
+      "name": "Changing Certification Class",
+      "description": "These rules apply to cloud service providers when changing their FedRAMP Certification Class.",
+      "applicability": {
+       "types": [
+        "Rev5",
+        "20x"
+       ],
+       "paths": [
+        "Program",
+        "Agency"
+       ],
+       "classes": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "affects": [
+        "Providers"
+       ]
+      }
+     }
+    },
+    "20x": {
+     "effective": {
+      "is": "required",
+      "current_status": "Consolidated Rules for 2026",
+      "date": {
+       "obtain": "2026-07-04",
+       "maintain": "2027-01-01",
+       "optional_adoption": "2026-07-04",
+       "grace": {
+        "default": "2027-01-01",
+        "until_next_assessment": true
+       }
+      }
+     },
+     "subsets": {
+      "CSX": {
+       "name": "20x-Specific Provider Responsibilities",
+       "description": "These rules apply to providers for FedRAMP 20x Certifications.",
+       "applicability": {
+        "types": [
+         "20x"
+        ],
+        "paths": [
+         "Program"
+        ],
+        "classes": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ],
+        "affects": [
+         "Providers"
+        ]
+       }
+      }
+     }
+    },
+    "rev5": {
+     "effective": {
+      "is": "required",
+      "current_status": "Consolidated Rules for 2026",
+      "date": {
+       "obtain": "2027-01-01",
+       "maintain": "2027-01-01",
+       "optional_adoption": "2026-07-04",
+       "grace": {
+        "default": "2027-01-01",
+        "until_next_assessment": true
+       }
+      }
+     },
+     "subsets": {
+      "CSF": {
+       "name": "Rev5-Specific Provider Responsibilities",
+       "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
+       "applicability": {
+        "types": [
+         "Rev5"
+        ],
+        "paths": [
+         "Program",
+         "Agency"
+        ],
+        "classes": [
+         "B",
+         "C",
+         "D"
+        ],
+        "affects": [
+         "Providers"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "data": {
+    "all": {
+     "CSO": {
+      "FRC-CSO-FCP": {
+       "name": "FedRAMP Certification Profile",
+       "statement": "Providers MUST identify a target FedRAMP Certification Profile and apply all relevant FedRAMP Practices to the cloud service offering.",
+       "note": "Information resources (including third-party information resources) MAY vary by security category as appropriate to the type of information handled by or impacted by the information resource.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Certification Profile",
+        "Cloud Service Offering",
+        "FedRAMP Practices",
+        "Handle",
+        "Information Resource",
+        "Security Category",
+        "Third-Party Information Resource"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSO-PKG": {
+       "name": "FedRAMP Certification Package",
+       "statement": "Providers MUST supply a complete FedRAMP Certification Package to FedRAMP for initial certification; the FedRAMP Certification Package MUST include at least the following information:",
+       "following_information": [
+        "Information about the Cloud Service Offering following CPO-CSO-OVR (Overview of the Cloud Service Offering)",
+        "A Security Decision Record (SDR) that includes all required information for each applicable FedRAMP Practice, following the applicable rules in the SDR Ruleset",
+        "A real or example Ongoing Certification Report following CCM-OCR-AVL (Report Availability)"
+       ],
+       "related": [
+        "CPO-CSO-OVR",
+        "CCM-OCR-AVL"
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "schema": {
+        "name": "FedRAMP Certification Package Overview (FRC-CSO-PKG)",
+        "url": "https://fedramp.gov/schemas/fedramp-certification-package-overview-schema-2026-06-24.json"
+       },
+       "terms": [
+        "Certification Package",
+        "Cloud Service Offering",
+        "FedRAMP Certification Report",
+        "FedRAMP Practices",
+        "Initial Certification",
+        "Ongoing Certification",
+        "Ongoing Certification Report (OCR)",
+        "Security Decision Record (SDR)"
+       ],
+       "updated": [
+        {
+         "date": "2026-12-03",
+         "comment": "Clarified that the entire SDR Ruleset is applicable, not just a specific top-level SDR rule.",
+         "issue": "https://github.com/FedRAMP/rules/issues/62"
+        },
+        {
+         "date": "2026-06-25",
+         "comment": "Removed dangling mention of Class B from a last-minute merger of rules; apologies for confusion, this rule applies to all classes."
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSO-JSN": {
+       "name": "FedRAMP JSON Schemas",
+       "statement": "Providers MUST supply machine-readable information in JSON documents that are valid against the corresponding JSON schema when a rule contains a FedRAMP JSON schema, UNLESS otherwise specified in the rule; public JSON data MUST be supplied in a manner compatible with modern web frameworks, including:",
+       "following_information": [
+        "Cross-Origin Resource Sharing (CORS) should allow web applications running on a different domain to access the public JSON data directly.",
+        "Proper web application headers should be supplied for public JSON data, including at least setting Content-Type to application/json and X-Content-Type-Options: nosniff."
+       ],
+       "notes": [
+        "FedRAMP JSON schemas are designed to be lightweight and flexible to establish a minimum set of structured information while allowing providers to improve on the format and structure of the information as needed to meet their needs and the needs of their customers.",
+        "Public JSON data is intended to be consumed by FedRAMP, agency GRC tools, and more - it should be available in a way that enables standard web-application use following standard web frameworks. Generally, if you can't write a web app to parse this data without configuring a browser to bypass security defaults then there has likely been a problem.",
+        "The Schema Validator available at fedramp.gov will not work properly if Cross-Origin Resource Sharing is not properly configured."
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Likely",
+        "Machine-Readable"
+       ],
+       "updated": [
+        {
+         "date": "2026-10-05",
+         "comment": "Clarified expectations for public JSON data to be compatible with standard web frameworks."
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSO-MRA": {
+       "name": "Maintain Responsibility and Accountability",
+       "statement": "Providers MUST maintain responsibility and accountability for the accuracy and completeness of all information in the FedRAMP Certification Package, especially when they engage a third party (such as an independent assessor, advisory service, or external tools) to supply information on their behalf.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Certification Package"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSO-POP": {
+       "name": "Pick One Program Certification Type",
+       "statement": "Providers MUST NOT seek both FedRAMP Rev5 Program Certification and FedRAMP 20x Program Certification for the same cloud service offering; pick one type.",
+       "note": "This rule does not prevent a provider from seeking and maintaining a FedRAMP Rev5 Agency Certification and a FedRAMP 20x Program Certification for the same cloud service offering, however, doing so is strongly discouraged due to the increased complexity and risk of confusion for all parties.",
+       "force": "MUST NOT",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Cloud Service Offering"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     },
+     "CLA": {
+      "FRC-CLA-ASF": {
+       "name": "Approved Alternative Security Frameworks",
+       "statement": "Providers MUST have completed a certification or equivalent process, including an independent assessment if applicable, from one of the following alternative security frameworks within the past 12 months:",
+       "following_information": [
+        "FedRAMP Rev5 (including FedRAMP Ready) at any historical Impact Level",
+        "SOC 2 Type II",
+        "GovRAMP at any Impact Level"
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Security Category"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CLA-EAM": {
+       "name": "External Assessment Materials",
+       "statement": "Providers MUST supply the following materials from their alternative security framework assessment to all necessary parties:",
+       "following_information": [
+        "SOC 2 Type II: Complete report, bridge or gap letter (if applicable), verified audit engagement documentation, estimated schedule for upcoming report, supplemental compliance evidence (if applicable)",
+        "FedRAMP Ready: Readiness Assessment Report, Security Assessment Plan, and any other materials required by FedRAMP.",
+        "GovRAMP: Readiness Assessment Report, Security Assessment Plan, and any other materials required by GovRAMP."
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "All Necessary Parties",
+        "Verification"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CLA-KSI": {
+       "name": "Class A Key Security Indicators",
+       "statement": "Providers MUST address the 3 required Key Security Indicators along with any 5 optional Key Security Indicators of their choice in their Security Decision Record.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Security Decision Record (SDR)"
+       ],
+       "updated": [
+        {
+         "date": "2026-12-01",
+         "comment": "New rule for tuneup of Class A requirements.",
+         "issue": "https://github.com/FedRAMP/rules/issues/59"
+        }
+       ]
+      }
+     },
+     "APP": {
+      "FRC-APP-MLF": {
+       "name": "Marketplace Listing First",
+       "statement": "Providers MUST be listed in the FedRAMP Marketplace before applying for FedRAMP Certification, including:",
+       "following_information": [
+        "FedRAMP Marketplace: MKT-CSO-MLR (Marketplace Listing Requirements),",
+        "FedRAMP Marketplace: MKT-CSO-PML (Provider Marketplace Listing Requests)",
+        "FedRAMP Marketplace: MKT-IIP-AGU (Agency Use Cases)",
+        "FedRAMP Marketplace: MKT-IIP-DCP (Demonstrating Continuous Progress)"
+       ],
+       "related": [
+        "MKT-CSO-MLR",
+        "MKT-CSO-PML",
+        "MKT-IIP-AGU",
+        "MKT-IIP-DCP"
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-APP-AFC": {
+       "name": "Applying for FedRAMP Certification",
+       "statement": "Providers MUST complete the FedRAMP Certification Application Form in full to request an initial assessment by FedRAMP.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "notification": [
+        {
+         "party": "FedRAMP",
+         "method": "form",
+         "target": "https://help.fedramp.gov/hc/en-us/requests/new?ticket_form_id=51137131584283",
+         "name": "[For CSPs] FedRAMP Certification Application Form"
+        }
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-APP-FCP": {
+       "name": "Fresh FedRAMP Certification Package",
+       "statement": "Providers MUST supply a fresh initial FedRAMP Certification Package that shows the current status of the cloud service offering as verified and validated by the provider within the previous 7 days.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Certification Package",
+        "Cloud Service Offering",
+        "Validation",
+        "Verification"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-APP-FIA": {
+       "name": "Fresh Independent Assessment",
+       "varies_by_class": {
+        "a": {
+         "applicable": false
+        },
+        "b": {
+         "statement": "Providers MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+         "force": "MUST"
+        },
+        "c": {
+         "statement": "Providers MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+         "force": "MUST"
+        },
+        "d": {
+         "statement": "Providers MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+         "force": "MUST"
+        }
+       },
+       "affects": [
+        "Providers"
+       ],
+       "timeframe_type": "months",
+       "timeframe_num": 3,
+       "terms": [
+        "FedRAMP Independent Assessment",
+        "FedRAMP Recognized"
+       ],
+       "updated": [
+        {
+         "date": "2026-12-01",
+         "comment": "Clarified that initial FedRAMP independent assessment is not expected for Class A.",
+         "issue": "https://github.com/FedRAMP/rules/issues/59"
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-APP-NTP": {
+       "name": "No Third-Party Applicants",
+       "statement": "Providers MUST NOT use a third party to apply for a FedRAMP Certification on their behalf; this includes independent assessment services.",
+       "notes": [
+        "FedRAMP previously allowed independent assessment services to submit applications on behalf of providers, but this caused confusion about who was responsible for the application and the information in it. Providers should apply directly to ensure clear accountability.",
+        "Providers may use third parties to help them prepare their application and assessment materials for submission."
+       ],
+       "force": "MUST NOT",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-APP-USA": {
+       "name": "Updating Stale Assessments",
+       "statement": "Providers MAY freshen a stale initial independent verification and validation assessment by having a FedRAMP Recognized independent assessment service review any changes between the original assessment and the current status of the cloud service offering in place of a full re-assessment, UNLESS the stale assessment is more than 9 months old.",
+       "varies_by_class": {
+        "a": {
+         "applicable": false
+        }
+       },
+       "force": "MAY",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Cloud Service Offering",
+        "FedRAMP Recognized",
+        "Validation",
+        "Verification"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     },
+     "APS": {
+      "FRC-APS-ATO": {
+       "name": "Agency Authorization to Operate",
+       "statement": "Providers MUST have completed the Authorization to Operate (ATO) process with their agency sponsor for the cloud service offering, concluding with a formal signed ATO letter that the agency has sent over official government channels to FedRAMP.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Cloud Service Offering"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     },
+     "CCL": {
+      "FRC-CCL-UCC": {
+       "name": "Upgrading Certification Class",
+       "statement": "Providers MUST apply for a new FedRAMP Certification to upgrade their Certification Class; all applicable requirements to obtain the new FedRAMP Certification MUST be met in advance.",
+       "notes": [
+        "Upgrade paths include moving from A to B, C, or D; B to C or D; and C to D.",
+        "The preferred path is to incrementally update the implementation and assurance commitments within the current Certification Class until the provider has met all requirements for the target Certification Class, then apply for the new Certification Class.",
+        "All applicable CR26 requirements are based on the obtain deadlines in each CR26 ruleset when applying to obtain a new FedRAMP Certification, even if it is an upgrade. FedRAMP may make case-by-case exceptions based on individual circumstances and critical government need, however, so please contact FedRAMP for guidance when planning an upgrade in 2027."
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Certification Class"
+       ],
+       "updated": [
+        {
+         "date": "2026-10-31",
+         "comment": "Updated wording and added a note to more explicitly clarify that upgrading is obtaining a new FedRAMP Certification.",
+         "issue": "https://github.com/FedRAMP/rules/issues/46"
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CCL-DCC": {
+       "name": "Downgrading Certification Class",
+       "statement": "Providers MUST apply for a new FedRAMP Certification to downgrade their Certification Class.",
+       "varies_by_class": {
+        "a": {
+         "applicable": false
+        }
+       },
+       "notes": [
+        "Downgrade paths include moving from D to C, B, or A; C to B or A; or B to A.",
+        "FRC-CCL-DNP (Downgrade Notification Period) applies - please DO NOT downgrade Certification Class without providing advance notification to all necessary parties!"
+       ],
+       "related": [
+        "FRC-CCL-DNP"
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "All Necessary Parties",
+        "Certification Class"
+       ],
+       "updated": [
+        {
+         "date": "2026-11-02",
+         "comment": "Fixed a typo in the note to clarify that downgrade should not happen WITHOUT providing advance notification.",
+         "issue": "https://github.com/FedRAMP/rules/issues/50"
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CCL-DNP": {
+       "name": "Downgrade Notification Period",
+       "statement": "Providers SHOULD notify all necessary parties at least 120 days in advance of an intended downgrade or cancellation of FedRAMP Certification.",
+       "varies_by_class": {
+        "a": {
+         "applicable": false
+        }
+       },
+       "note": "Downgrading or canceling FedRAMP Certification will have severe negative consequences for the provider and their agency customers and should only be done after careful consideration and planning... but if it must be done, notify all necessary parties as soon as possible.",
+       "force": "SHOULD",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "All Necessary Parties"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     }
+    },
+    "20x": {
+     "CSX": {
+      "FRC-CSX-VVK": {
+       "name": "Automated Verification and Validation of Key Security Indicators",
+       "varies_by_class": {
+        "a": {
+         "applicable": false
+        },
+        "b": {
+         "statement": "Providers SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 1 automated method for each Key Security Indicator.",
+         "force": "SHOULD"
+        },
+        "c": {
+         "statement": "Providers MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 2 automated methods for each Key Security Indicator.",
+         "force": "MUST"
+        },
+        "d": {
+         "statement": "Providers MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 4 automated methods for each Key Security Indicator.",
+         "force": "MUST"
+        }
+       },
+       "affects": [
+        "Providers"
+       ],
+       "controls": [
+        "cm-2.2",
+        "si-6"
+       ],
+       "terms": [
+        "Persistently",
+        "Validation",
+        "Verification"
+       ],
+       "updated": [
+        {
+         "date": "2026-10-13",
+         "comment": "Updated control mappings: added cm-2.2, si-6."
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSX-VVR": {
+       "name": "Automated Verification and Validation of FedRAMP Rules",
+       "varies_by_class": {
+        "a": {
+         "applicable": false
+        },
+        "b": {
+         "statement": "Providers SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+         "force": "SHOULD"
+        },
+        "c": {
+         "statement": "Providers SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+         "force": "SHOULD"
+        },
+        "d": {
+         "statement": "Providers SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+         "force": "SHOULD"
+        }
+       },
+       "note": "Different rules will be easy to automate for different providers, depending on the implementation, so FedRAMP generally leaves this implementation up to providers based on what makes the most sense for their own business and approach.",
+       "affects": [
+        "Providers"
+       ],
+       "controls": [
+        "si-6"
+       ],
+       "terms": [
+        "Persistently",
+        "Security Decision Record (SDR)",
+        "Validation",
+        "Verification"
+       ],
+       "updated": [
+        {
+         "date": "2026-10-13",
+         "comment": "Updated control mappings: added si-6."
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSX-MAS": {
+       "name": "Application within MAS",
+       "statement": "Providers SHOULD apply ALL Key Security Indicators to ALL aspects of their cloud service offering that are within the FedRAMP Minimum Assessment Scope.",
+       "varies_by_class": {
+        "a": {
+         "applicable": false
+        }
+       },
+       "force": "SHOULD",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Cloud Service Offering",
+        "Minimum Assessment Scope"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     }
+    },
+    "rev5": {
+     "CSF": {
+      "FRC-CSF-BSL": {
+       "name": "FedRAMP Rev5 Baselines",
+       "varies_by_class": {
+        "b": {
+         "statement": "Providers MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:",
+         "rev5_controls_list": {
+          "AC": [
+           "AC-01",
+           "AC-02",
+           "AC-03",
+           "AC-07",
+           "AC-08",
+           "AC-14",
+           "AC-17",
+           "AC-18",
+           "AC-19",
+           "AC-20",
+           "AC-22"
+          ],
+          "AT": [
+           "AT-01",
+           "AT-02",
+           "AT-02 (02)",
+           "AT-03",
+           "AT-04"
+          ],
+          "AU": [
+           "AU-01",
+           "AU-02",
+           "AU-03",
+           "AU-04",
+           "AU-05",
+           "AU-06",
+           "AU-08",
+           "AU-09",
+           "AU-11",
+           "AU-12"
+          ],
+          "CA": [
+           "CA-01",
+           "CA-02",
+           "CA-02 (01)",
+           "CA-03",
+           "CA-06",
+           "CA-07",
+           "CA-07 (04)",
+           "CA-08",
+           "CA-09"
+          ],
+          "CM": [
+           "CM-01",
+           "CM-02",
+           "CM-04",
+           "CM-05",
+           "CM-06",
+           "CM-07",
+           "CM-08",
+           "CM-10",
+           "CM-11"
+          ],
+          "CP": [
+           "CP-01",
+           "CP-02",
+           "CP-03",
+           "CP-04",
+           "CP-09",
+           "CP-10"
+          ],
+          "IA": [
+           "IA-01",
+           "IA-02",
+           "IA-02 (01)",
+           "IA-02 (02)",
+           "IA-02 (08)",
+           "IA-02 (12)",
+           "IA-04",
+           "IA-05",
+           "IA-05 (01)",
+           "IA-06",
+           "IA-07",
+           "IA-08",
+           "IA-08 (01)",
+           "IA-08 (02)",
+           "IA-08 (04)",
+           "IA-11"
+          ],
+          "IR": [
+           "IR-01",
+           "IR-02",
+           "IR-04",
+           "IR-05",
+           "IR-06",
+           "IR-07",
+           "IR-08"
+          ],
+          "MA": [
+           "MA-01",
+           "MA-02",
+           "MA-04",
+           "MA-05"
+          ],
+          "MP": [
+           "MP-01",
+           "MP-02",
+           "MP-06",
+           "MP-07"
+          ],
+          "PE": [
+           "PE-01",
+           "PE-02",
+           "PE-03",
+           "PE-06",
+           "PE-08",
+           "PE-12",
+           "PE-13",
+           "PE-14",
+           "PE-15",
+           "PE-16"
+          ],
+          "PL": [
+           "PL-01",
+           "PL-02",
+           "PL-04",
+           "PL-04 (01)",
+           "PL-08",
+           "PL-10",
+           "PL-11"
+          ],
+          "PS": [
+           "PS-01",
+           "PS-02",
+           "PS-03",
+           "PS-04",
+           "PS-05",
+           "PS-06",
+           "PS-07",
+           "PS-08",
+           "PS-09"
+          ],
+          "RA": [
+           "RA-01",
+           "RA-02",
+           "RA-03",
+           "RA-03 (01)",
+           "RA-05",
+           "RA-05 (02)",
+           "RA-05 (11)",
+           "RA-07"
+          ],
+          "SA": [
+           "SA-01",
+           "SA-02",
+           "SA-03",
+           "SA-04",
+           "SA-04 (10)",
+           "SA-05",
+           "SA-08",
+           "SA-09",
+           "SA-22"
+          ],
+          "SC": [
+           "SC-01",
+           "SC-05",
+           "SC-07",
+           "SC-08",
+           "SC-08 (01)",
+           "SC-12",
+           "SC-13",
+           "SC-15",
+           "SC-20",
+           "SC-21",
+           "SC-22",
+           "SC-28",
+           "SC-28 (01)",
+           "SC-39"
+          ],
+          "SI": [
+           "SI-01",
+           "SI-02",
+           "SI-03",
+           "SI-04",
+           "SI-05",
+           "SI-12"
+          ],
+          "SR": [
+           "SR-01",
+           "SR-02",
+           "SR-02 (01)",
+           "SR-03",
+           "SR-05",
+           "SR-08",
+           "SR-10",
+           "SR-11",
+           "SR-11 (01)",
+           "SR-11 (02)",
+           "SR-12"
+          ]
+         }
+        },
+        "c": {
+         "statement": "Providers MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:",
+         "rev5_controls_list": {
+          "AC": [
+           "AC-01",
+           "AC-02",
+           "AC-02 (01)",
+           "AC-02 (02)",
+           "AC-02 (03)",
+           "AC-02 (04)",
+           "AC-02 (05)",
+           "AC-02 (07)",
+           "AC-02 (09)",
+           "AC-02 (12)",
+           "AC-02 (13)",
+           "AC-03",
+           "AC-04",
+           "AC-04 (21)",
+           "AC-05",
+           "AC-06",
+           "AC-06 (01)",
+           "AC-06 (02)",
+           "AC-06 (05)",
+           "AC-06 (07)",
+           "AC-06 (09)",
+           "AC-06 (10)",
+           "AC-07",
+           "AC-08",
+           "AC-11",
+           "AC-11 (01)",
+           "AC-12",
+           "AC-14",
+           "AC-17",
+           "AC-17 (01)",
+           "AC-17 (02)",
+           "AC-17 (03)",
+           "AC-17 (04)",
+           "AC-18",
+           "AC-18 (01)",
+           "AC-18 (03)",
+           "AC-19",
+           "AC-19 (05)",
+           "AC-20",
+           "AC-20 (01)",
+           "AC-20 (02)",
+           "AC-21",
+           "AC-22"
+          ],
+          "AT": [
+           "AT-01",
+           "AT-02",
+           "AT-02 (02)",
+           "AT-02 (03)",
+           "AT-03",
+           "AT-04"
+          ],
+          "AU": [
+           "AU-01",
+           "AU-02",
+           "AU-03",
+           "AU-03 (01)",
+           "AU-04",
+           "AU-05",
+           "AU-06",
+           "AU-06 (01)",
+           "AU-06 (03)",
+           "AU-07",
+           "AU-07 (01)",
+           "AU-08",
+           "AU-09",
+           "AU-09 (04)",
+           "AU-11",
+           "AU-12"
+          ],
+          "CA": [
+           "CA-01",
+           "CA-02",
+           "CA-02 (01)",
+           "CA-02 (03)",
+           "CA-03",
+           "CA-06",
+           "CA-07",
+           "CA-07 (01)",
+           "CA-07 (04)",
+           "CA-08",
+           "CA-08 (01)",
+           "CA-08 (02)",
+           "CA-09"
+          ],
+          "CM": [
+           "CM-01",
+           "CM-02",
+           "CM-02 (02)",
+           "CM-02 (03)",
+           "CM-02 (07)",
+           "CM-03",
+           "CM-03 (02)",
+           "CM-03 (04)",
+           "CM-04",
+           "CM-04 (02)",
+           "CM-05",
+           "CM-05 (01)",
+           "CM-05 (05)",
+           "CM-06",
+           "CM-06 (01)",
+           "CM-07",
+           "CM-07 (01)",
+           "CM-07 (02)",
+           "CM-07 (05)",
+           "CM-08",
+           "CM-08 (01)",
+           "CM-08 (03)",
+           "CM-09",
+           "CM-10",
+           "CM-11",
+           "CM-12",
+           "CM-12 (01)"
+          ],
+          "CP": [
+           "CP-01",
+           "CP-02",
+           "CP-02 (01)",
+           "CP-02 (03)",
+           "CP-02 (08)",
+           "CP-03",
+           "CP-04",
+           "CP-04 (01)",
+           "CP-06",
+           "CP-06 (01)",
+           "CP-06 (03)",
+           "CP-07",
+           "CP-07 (01)",
+           "CP-07 (02)",
+           "CP-07 (03)",
+           "CP-08",
+           "CP-08 (01)",
+           "CP-08 (02)",
+           "CP-09",
+           "CP-09 (01)",
+           "CP-09 (08)",
+           "CP-10",
+           "CP-10 (02)"
+          ],
+          "IA": [
+           "IA-01",
+           "IA-02",
+           "IA-02 (01)",
+           "IA-02 (02)",
+           "IA-02 (05)",
+           "IA-02 (06)",
+           "IA-02 (08)",
+           "IA-02 (12)",
+           "IA-03",
+           "IA-04",
+           "IA-04 (04)",
+           "IA-05",
+           "IA-05 (01)",
+           "IA-05 (02)",
+           "IA-05 (06)",
+           "IA-05 (07)",
+           "IA-06",
+           "IA-07",
+           "IA-08",
+           "IA-08 (01)",
+           "IA-08 (02)",
+           "IA-08 (04)",
+           "IA-11",
+           "IA-12",
+           "IA-12 (02)",
+           "IA-12 (03)",
+           "IA-12 (05)"
+          ],
+          "IR": [
+           "IR-01",
+           "IR-02",
+           "IR-03",
+           "IR-03 (02)",
+           "IR-04",
+           "IR-04 (01)",
+           "IR-05",
+           "IR-06",
+           "IR-06 (01)",
+           "IR-06 (03)",
+           "IR-07",
+           "IR-07 (01)",
+           "IR-08",
+           "IR-09",
+           "IR-09 (02)",
+           "IR-09 (03)",
+           "IR-09 (04)"
+          ],
+          "MA": [
+           "MA-01",
+           "MA-02",
+           "MA-03",
+           "MA-03 (01)",
+           "MA-03 (02)",
+           "MA-03 (03)",
+           "MA-04",
+           "MA-05",
+           "MA-05 (01)",
+           "MA-06"
+          ],
+          "MP": [
+           "MP-01",
+           "MP-02",
+           "MP-03",
+           "MP-04",
+           "MP-05",
+           "MP-06",
+           "MP-07"
+          ],
+          "PE": [
+           "PE-01",
+           "PE-02",
+           "PE-03",
+           "PE-04",
+           "PE-05",
+           "PE-06",
+           "PE-06 (01)",
+           "PE-08",
+           "PE-09",
+           "PE-10",
+           "PE-11",
+           "PE-12",
+           "PE-13",
+           "PE-13 (01)",
+           "PE-13 (02)",
+           "PE-14",
+           "PE-15",
+           "PE-16",
+           "PE-17"
+          ],
+          "PL": [
+           "PL-01",
+           "PL-02",
+           "PL-04",
+           "PL-04 (01)",
+           "PL-08",
+           "PL-10",
+           "PL-11"
+          ],
+          "PS": [
+           "PS-01",
+           "PS-02",
+           "PS-03",
+           "PS-03 (03)",
+           "PS-04",
+           "PS-05",
+           "PS-06",
+           "PS-07",
+           "PS-08",
+           "PS-09"
+          ],
+          "RA": [
+           "RA-01",
+           "RA-02",
+           "RA-03",
+           "RA-03 (01)",
+           "RA-05",
+           "RA-05 (02)",
+           "RA-05 (03)",
+           "RA-05 (05)",
+           "RA-05 (11)",
+           "RA-07",
+           "RA-09"
+          ],
+          "SA": [
+           "SA-01",
+           "SA-02",
+           "SA-03",
+           "SA-04",
+           "SA-04 (01)",
+           "SA-04 (02)",
+           "SA-04 (09)",
+           "SA-04 (10)",
+           "SA-05",
+           "SA-08",
+           "SA-09",
+           "SA-09 (01)",
+           "SA-09 (02)",
+           "SA-09 (05)",
+           "SA-10",
+           "SA-11",
+           "SA-11 (01)",
+           "SA-11 (02)",
+           "SA-15",
+           "SA-15 (03)",
+           "SA-22"
+          ],
+          "SC": [
+           "SC-01",
+           "SC-02",
+           "SC-04",
+           "SC-05",
+           "SC-07",
+           "SC-07 (03)",
+           "SC-07 (04)",
+           "SC-07 (05)",
+           "SC-07 (07)",
+           "SC-07 (08)",
+           "SC-07 (12)",
+           "SC-07 (18)",
+           "SC-08",
+           "SC-08 (01)",
+           "SC-10",
+           "SC-12",
+           "SC-13",
+           "SC-15",
+           "SC-17",
+           "SC-18",
+           "SC-20",
+           "SC-21",
+           "SC-22",
+           "SC-23",
+           "SC-28",
+           "SC-28 (01)",
+           "SC-39",
+           "SC-45",
+           "SC-45 (01)"
+          ],
+          "SI": [
+           "SI-01",
+           "SI-02",
+           "SI-02 (02)",
+           "SI-02 (03)",
+           "SI-03",
+           "SI-04",
+           "SI-04 (01)",
+           "SI-04 (02)",
+           "SI-04 (04)",
+           "SI-04 (05)",
+           "SI-04 (16)",
+           "SI-04 (18)",
+           "SI-04 (23)",
+           "SI-05",
+           "SI-06",
+           "SI-07",
+           "SI-07 (01)",
+           "SI-07 (07)",
+           "SI-08",
+           "SI-08 (02)",
+           "SI-10",
+           "SI-11",
+           "SI-12",
+           "SI-16"
+          ],
+          "SR": [
+           "SR-01",
+           "SR-02",
+           "SR-02 (01)",
+           "SR-03",
+           "SR-05",
+           "SR-06",
+           "SR-08",
+           "SR-10",
+           "SR-11",
+           "SR-11 (01)",
+           "SR-11 (02)",
+           "SR-12"
+          ]
+         }
+        },
+        "d": {
+         "statement": "Providers MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:",
+         "rev5_controls_list": {
+          "AC": [
+           "AC-01",
+           "AC-02",
+           "AC-02 (01)",
+           "AC-02 (02)",
+           "AC-02 (03)",
+           "AC-02 (04)",
+           "AC-02 (05)",
+           "AC-02 (07)",
+           "AC-02 (09)",
+           "AC-02 (11)",
+           "AC-02 (12)",
+           "AC-02 (13)",
+           "AC-03",
+           "AC-04",
+           "AC-04 (04)",
+           "AC-04 (21)",
+           "AC-05",
+           "AC-06",
+           "AC-06 (01)",
+           "AC-06 (02)",
+           "AC-06 (03)",
+           "AC-06 (05)",
+           "AC-06 (07)",
+           "AC-06 (08)",
+           "AC-06 (09)",
+           "AC-06 (10)",
+           "AC-07",
+           "AC-08",
+           "AC-10",
+           "AC-11",
+           "AC-11 (01)",
+           "AC-12",
+           "AC-14",
+           "AC-17",
+           "AC-17 (01)",
+           "AC-17 (02)",
+           "AC-17 (03)",
+           "AC-17 (04)",
+           "AC-18",
+           "AC-18 (01)",
+           "AC-18 (03)",
+           "AC-18 (04)",
+           "AC-18 (05)",
+           "AC-19",
+           "AC-19 (05)",
+           "AC-20",
+           "AC-20 (01)",
+           "AC-20 (02)",
+           "AC-21",
+           "AC-22"
+          ],
+          "AT": [
+           "AT-01",
+           "AT-02",
+           "AT-02 (02)",
+           "AT-02 (03)",
+           "AT-03",
+           "AT-04"
+          ],
+          "AU": [
+           "AU-01",
+           "AU-02",
+           "AU-03",
+           "AU-03 (01)",
+           "AU-04",
+           "AU-05",
+           "AU-05 (01)",
+           "AU-05 (02)",
+           "AU-06",
+           "AU-06 (01)",
+           "AU-06 (03)",
+           "AU-06 (04)",
+           "AU-06 (05)",
+           "AU-06 (06)",
+           "AU-06 (07)",
+           "AU-07",
+           "AU-07 (01)",
+           "AU-08",
+           "AU-09",
+           "AU-09 (02)",
+           "AU-09 (03)",
+           "AU-09 (04)",
+           "AU-10",
+           "AU-11",
+           "AU-12",
+           "AU-12 (01)",
+           "AU-12 (03)"
+          ],
+          "CA": [
+           "CA-01",
+           "CA-02",
+           "CA-02 (01)",
+           "CA-02 (02)",
+           "CA-02 (03)",
+           "CA-03",
+           "CA-03 (06)",
+           "CA-06",
+           "CA-07",
+           "CA-07 (01)",
+           "CA-07 (04)",
+           "CA-08",
+           "CA-08 (01)",
+           "CA-08 (02)",
+           "CA-09"
+          ],
+          "CM": [
+           "CM-01",
+           "CM-02",
+           "CM-02 (02)",
+           "CM-02 (03)",
+           "CM-02 (07)",
+           "CM-03",
+           "CM-03 (01)",
+           "CM-03 (02)",
+           "CM-03 (04)",
+           "CM-03 (06)",
+           "CM-04",
+           "CM-04 (01)",
+           "CM-04 (02)",
+           "CM-05",
+           "CM-05 (01)",
+           "CM-05 (05)",
+           "CM-06",
+           "CM-06 (01)",
+           "CM-06 (02)",
+           "CM-07",
+           "CM-07 (01)",
+           "CM-07 (02)",
+           "CM-07 (05)",
+           "CM-08",
+           "CM-08 (01)",
+           "CM-08 (02)",
+           "CM-08 (03)",
+           "CM-08 (04)",
+           "CM-09",
+           "CM-10",
+           "CM-11",
+           "CM-12",
+           "CM-12 (01)",
+           "CM-14"
+          ],
+          "CP": [
+           "CP-01",
+           "CP-02",
+           "CP-02 (01)",
+           "CP-02 (02)",
+           "CP-02 (03)",
+           "CP-02 (05)",
+           "CP-02 (08)",
+           "CP-03",
+           "CP-03 (01)",
+           "CP-04",
+           "CP-04 (01)",
+           "CP-04 (02)",
+           "CP-06",
+           "CP-06 (01)",
+           "CP-06 (02)",
+           "CP-06 (03)",
+           "CP-07",
+           "CP-07 (01)",
+           "CP-07 (02)",
+           "CP-07 (03)",
+           "CP-07 (04)",
+           "CP-08",
+           "CP-08 (01)",
+           "CP-08 (02)",
+           "CP-08 (03)",
+           "CP-08 (04)",
+           "CP-09",
+           "CP-09 (01)",
+           "CP-09 (02)",
+           "CP-09 (03)",
+           "CP-09 (05)",
+           "CP-09 (08)",
+           "CP-10",
+           "CP-10 (02)",
+           "CP-10 (04)"
+          ],
+          "IA": [
+           "IA-01",
+           "IA-02",
+           "IA-02 (01)",
+           "IA-02 (02)",
+           "IA-02 (05)",
+           "IA-02 (06)",
+           "IA-02 (08)",
+           "IA-02 (12)",
+           "IA-03",
+           "IA-04",
+           "IA-04 (04)",
+           "IA-05",
+           "IA-05 (01)",
+           "IA-05 (02)",
+           "IA-05 (06)",
+           "IA-05 (07)",
+           "IA-05 (08)",
+           "IA-05 (13)",
+           "IA-06",
+           "IA-07",
+           "IA-08",
+           "IA-08 (01)",
+           "IA-08 (02)",
+           "IA-08 (04)",
+           "IA-11",
+           "IA-12",
+           "IA-12 (02)",
+           "IA-12 (03)",
+           "IA-12 (04)",
+           "IA-12 (05)"
+          ],
+          "IR": [
+           "IR-01",
+           "IR-02",
+           "IR-02 (01)",
+           "IR-02 (02)",
+           "IR-03",
+           "IR-03 (02)",
+           "IR-04",
+           "IR-04 (01)",
+           "IR-04 (02)",
+           "IR-04 (04)",
+           "IR-04 (06)",
+           "IR-04 (11)",
+           "IR-05",
+           "IR-05 (01)",
+           "IR-06",
+           "IR-06 (01)",
+           "IR-06 (03)",
+           "IR-07",
+           "IR-07 (01)",
+           "IR-08",
+           "IR-09",
+           "IR-09 (02)",
+           "IR-09 (03)",
+           "IR-09 (04)"
+          ],
+          "MA": [
+           "MA-01",
+           "MA-02",
+           "MA-02 (02)",
+           "MA-03",
+           "MA-03 (01)",
+           "MA-03 (02)",
+           "MA-03 (03)",
+           "MA-04",
+           "MA-04 (03)",
+           "MA-05",
+           "MA-05 (01)",
+           "MA-06"
+          ],
+          "MP": [
+           "MP-01",
+           "MP-02",
+           "MP-03",
+           "MP-04",
+           "MP-05",
+           "MP-06",
+           "MP-06 (01)",
+           "MP-06 (02)",
+           "MP-06 (03)",
+           "MP-07"
+          ],
+          "PE": [
+           "PE-01",
+           "PE-02",
+           "PE-03",
+           "PE-03 (01)",
+           "PE-04",
+           "PE-05",
+           "PE-06",
+           "PE-06 (01)",
+           "PE-06 (04)",
+           "PE-08",
+           "PE-08 (01)",
+           "PE-09",
+           "PE-10",
+           "PE-11",
+           "PE-11 (01)",
+           "PE-12",
+           "PE-13",
+           "PE-13 (01)",
+           "PE-13 (02)",
+           "PE-14",
+           "PE-14 (02)",
+           "PE-15",
+           "PE-15 (01)",
+           "PE-16",
+           "PE-17",
+           "PE-18"
+          ],
+          "PL": [
+           "PL-01",
+           "PL-02",
+           "PL-04",
+           "PL-04 (01)",
+           "PL-08",
+           "PL-10",
+           "PL-11"
+          ],
+          "PS": [
+           "PS-01",
+           "PS-02",
+           "PS-03",
+           "PS-03 (03)",
+           "PS-04",
+           "PS-04 (02)",
+           "PS-05",
+           "PS-06",
+           "PS-07",
+           "PS-08",
+           "PS-09"
+          ],
+          "RA": [
+           "RA-01",
+           "RA-02",
+           "RA-03",
+           "RA-03 (01)",
+           "RA-05",
+           "RA-05 (02)",
+           "RA-05 (03)",
+           "RA-05 (04)",
+           "RA-05 (05)",
+           "RA-05 (08)",
+           "RA-05 (11)",
+           "RA-07",
+           "RA-09"
+          ],
+          "SA": [
+           "SA-01",
+           "SA-02",
+           "SA-03",
+           "SA-04",
+           "SA-04 (01)",
+           "SA-04 (02)",
+           "SA-04 (05)",
+           "SA-04 (09)",
+           "SA-04 (10)",
+           "SA-05",
+           "SA-08",
+           "SA-09",
+           "SA-09 (01)",
+           "SA-09 (02)",
+           "SA-09 (05)",
+           "SA-10",
+           "SA-11",
+           "SA-11 (01)",
+           "SA-11 (02)",
+           "SA-15",
+           "SA-15 (03)",
+           "SA-16",
+           "SA-17",
+           "SA-21",
+           "SA-22"
+          ],
+          "SC": [
+           "SC-01",
+           "SC-02",
+           "SC-03",
+           "SC-04",
+           "SC-05",
+           "SC-07",
+           "SC-07 (03)",
+           "SC-07 (04)",
+           "SC-07 (05)",
+           "SC-07 (07)",
+           "SC-07 (08)",
+           "SC-07 (10)",
+           "SC-07 (12)",
+           "SC-07 (18)",
+           "SC-07 (20)",
+           "SC-07 (21)",
+           "SC-08",
+           "SC-08 (01)",
+           "SC-10",
+           "SC-12",
+           "SC-12 (01)",
+           "SC-13",
+           "SC-15",
+           "SC-17",
+           "SC-18",
+           "SC-20",
+           "SC-21",
+           "SC-22",
+           "SC-23",
+           "SC-24",
+           "SC-28",
+           "SC-28 (01)",
+           "SC-39",
+           "SC-45",
+           "SC-45 (01)"
+          ],
+          "SI": [
+           "SI-01",
+           "SI-02",
+           "SI-02 (02)",
+           "SI-02 (03)",
+           "SI-03",
+           "SI-04",
+           "SI-04 (01)",
+           "SI-04 (02)",
+           "SI-04 (04)",
+           "SI-04 (05)",
+           "SI-04 (10)",
+           "SI-04 (11)",
+           "SI-04 (12)",
+           "SI-04 (14)",
+           "SI-04 (16)",
+           "SI-04 (18)",
+           "SI-04 (19)",
+           "SI-04 (20)",
+           "SI-04 (22)",
+           "SI-04 (23)",
+           "SI-05",
+           "SI-05 (01)",
+           "SI-06",
+           "SI-07",
+           "SI-07 (01)",
+           "SI-07 (02)",
+           "SI-07 (05)",
+           "SI-07 (07)",
+           "SI-07 (15)",
+           "SI-08",
+           "SI-08 (02)",
+           "SI-10",
+           "SI-11",
+           "SI-12",
+           "SI-16"
+          ],
+          "SR": [
+           "SR-01",
+           "SR-02",
+           "SR-02 (01)",
+           "SR-03",
+           "SR-05",
+           "SR-06",
+           "SR-08",
+           "SR-09",
+           "SR-09 (01)",
+           "SR-10",
+           "SR-11",
+           "SR-11 (01)",
+           "SR-11 (02)",
+           "SR-12"
+          ]
+         }
+        }
+       },
+       "reference": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations",
+       "reference_url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Security Decision Record (SDR)"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSF-ACP": {
+       "name": "Assign Control Parameters",
+       "statement": "Providers MUST assign all organization-defined control parameters, following FedRAMP Rev5 Controls Guidance, and ensure that all control parameter assignments are documented in the Security Decision Record (SDR).",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Security Decision Record (SDR)"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSF-FFG": {
+       "name": "Follow FedRAMP Rev5 Controls Guidance",
+       "statement": "Providers MUST follow FedRAMP Rev5 Controls Guidance for the implementation and documentation of all applicable controls.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "FRC-CSF-RDY": {
+       "name": "FedRAMP Ready Conversion",
+       "statement": "Providers with FedRAMP Rev5 Ready status MUST convert to a FedRAMP Certification by whichever of the following dates is later: the expiration of their annual assessment or November 17, 2026 (the legacy FedRAMP Ready status will be entirely removed on December 31, 2027).",
+       "notes": [
+        "The simplest conversion in most cases would be to a FedRAMP 20x Class A Certification.",
+        "Cloud services that do not wish to convert or do not meet conversion criteria will be renamed Legacy FedRAMP Ready and otherwise retired from FedRAMP Ready."
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-10-05",
+         "comment": "Adding a missing ing (follow -> following)."
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "AFC": {
+   "info": {
+    "name": "Addressing FedRAMP Communication",
+    "short_name": "AFC",
+    "web_name": "addressing-fedramp-communication",
+    "purpose": "The Addressing FedRAMP Communication rules (formerly FedRAMP Security Inbox) ensure FedRAMP can reliably contact the security and compliance staff responsible for every FedRAMP-authorized cloud service offering. These rules also set expectations for urgent communications, response time testing, and routing important messages separately from general support or customer service channels.",
+    "status": "stable",
+    "tag": "assurance",
+    "effective": {
+     "is": "required",
+     "current_status": "Consolidated Rules for 2026",
+     "date": {
+      "obtain": "2026-01-05",
+      "maintain": "2026-01-05",
+      "grace": {
+       "default": "2026-07-01",
+       "until_next_assessment": false
+      }
+     }
+    },
+    "subsets": {
+     "FRP": {
+      "name": "FedRAMP Responsibilities",
+      "description": "These rules apply to FedRAMP when communicating with cloud service providers.",
+      "applicability": {
+       "types": [
+        "20x",
+        "Rev5"
+       ],
+       "paths": [
+        "Program",
+        "Agency"
+       ],
+       "classes": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "affects": [
+        "FedRAMP"
+       ]
+      }
+     },
+     "CSO": {
+      "name": "General Provider Responsibilities",
+      "description": "These rules apply to providers with any type of FedRAMP Certification.",
+      "applicability": {
+       "types": [
+        "20x",
+        "Rev5"
+       ],
+       "paths": [
+        "Program",
+        "Agency"
+       ],
+       "classes": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "affects": [
+        "Providers"
+       ]
+      }
+     }
+    }
+   },
+   "data": {
+    "all": {
+     "FRP": {
+      "AFC-FRP-VRE": {
+       "name": "Verified Emails",
+       "statement": "FedRAMP MUST send messages to cloud service providers using an official @fedramp.gov or @gsa.gov email address with properly configured Sender Policy Framework (SPF), DomainKeys Identified Mail (DKIM), and Domain-based Message Authentication Reporting and Conformance (DMARC) email authentication.",
+       "note": "Anyone at GSA can send email from @fedramp.gov or @gsa.gov - FedRAMP team members will typically have \"FedRAMP\" or \"F20B\" in their name but this is not universal or enforceable. The nature of government enterprise IT services makes it difficult for FedRAMP to isolate FedRAMP-specific team members with enforceable identifiers.",
+       "force": "MUST",
+       "affects": [
+        "FedRAMP"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-FRP-CDS": {
+       "name": "Criticality Designators",
+       "statement": "FedRAMP MUST convey the criticality of the message in the subject line, IF the message requires an elevated reaction, using one of the following designators:",
+       "following_information": [
+        "**Emergency:** There is a potential incident or crisis such that FedRAMP requires an extremely urgent reaction; emergency messages will contain aggressive timeframes for reaction and failure to meet these timeframes will result in corrective action.",
+        "**Emergency Test:** FedRAMP requires an extremely urgent reaction to confirm the functionality and effectiveness of the FedRAMP Security Inbox; emergency test messages will contain aggressive timeframes for reaction and failure to meet these timeframes will result in corrective action.",
+        "**Important:** There is an important issue that FedRAMP requires the cloud service provider to address; important messages will contain reasonable timeframes for reaction and failure to meet these timeframes may result in corrective action."
+       ],
+       "note": "Messages sent by FedRAMP without one of these designators are considered general communications and do not require an elevated reaction; these may be resolved in the normal course of business by the cloud service provider.",
+       "force": "MUST",
+       "affects": [
+        "FedRAMP"
+       ],
+       "terms": [
+        "FedRAMP Security Inbox",
+        "Incident"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-FRP-UFS": {
+       "name": "Use FedRAMP_Security Email in Emergencies",
+       "statement": "FedRAMP MUST send Emergency and Emergency Test designated messages from fedramp_security@gsa.gov OR fedramp_security@fedramp.gov.",
+       "force": "MUST",
+       "affects": [
+        "FedRAMP"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-FRP-PNT": {
+       "name": "Public Notice of Emergency Tests",
+       "statement": "FedRAMP MUST post a public notice at least 10 business days in advance of sending an Emergency Test message; such notices MUST include explanation of the likely expected actions and timeframes for the Emergency Test message.",
+       "notes": [
+        "Public notice may include blog posts, social media posts, announcements during Community Updates, or e-blasts.",
+        "As this process matures, additional confirmed options may become available."
+       ],
+       "force": "MUST",
+       "affects": [
+        "FedRAMP"
+       ],
+       "timeframe_type": "bizdays",
+       "timeframe_num": 10,
+       "notification": [
+        {
+         "party": "Everyone",
+         "method": "web",
+         "target": "https://www.fedramp.gov/notices",
+         "name": "FedRAMP Public Notices"
+        }
+       ],
+       "terms": [
+        "Likely"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-FRP-RQA": {
+       "name": "Required Actions",
+       "statement": "FedRAMP MUST clearly specify the required actions in the body of messages that require an elevated reaction.",
+       "force": "MUST",
+       "affects": [
+        "FedRAMP"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-FRP-ERT": {
+       "name": "Elevated Reaction Timeframes",
+       "statement": "FedRAMP MUST clearly specify the expected timeframe for completing required actions in the body of messages that require an elevated reaction; timeframes for actions will vary depending on the situation but the default timeframes to provide an estimated resolution time for Emergency and Emergency Test designated messages will be as follows:",
+       "following_information": [
+        "**Class D:** within 12 hours",
+        "**Class C:** by 3:00 p.m. Eastern Time on the 2nd business day",
+        "**Class B:** by 3:00 p.m. Eastern Time on the 3rd business day",
+        "**Class A:** by 3:00 p.m. Eastern Time on the 5th business day"
+       ],
+       "note": "FedRAMP Class D Certified cloud service providers are expected to address Emergency messages (including tests) from FedRAMP with a reaction time appropriate to operating a service where failure to react rapidly might have a severe or debilitating customer effect on the U.S. Government; some Emergency messages may require faster reaction and all such messages should be addressed as quickly as possible.",
+       "force": "MUST",
+       "affects": [
+        "FedRAMP"
+       ],
+       "terms": [
+        "Debilitating Customer Effect",
+        "FedRAMP Certified"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-FRP-COR": {
+       "name": "Explain Corrective Actions",
+       "statement": "FedRAMP MUST clearly specify the corrective actions that will result from failure to complete the required actions in the body of messages that require an elevated reaction; such actions may vary from negative ratings in the FedRAMP Marketplace to suspension of FedRAMP Certification depending on the severity of the event.",
+       "force": "MUST",
+       "affects": [
+        "FedRAMP"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-FRP-RPM": {
+       "name": "Reaction Metrics",
+       "statement": "FedRAMP MAY track and publicly share the time required by cloud service providers to take the actions specified in messages that require an elevated reaction.",
+       "force": "MAY",
+       "affects": [
+        "FedRAMP"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     },
+     "CSO": {
+      "AFC-CSO-INB": {
+       "name": "Maintain a FedRAMP Security Inbox",
+       "statement": "Providers MUST establish and maintain an email address to receive messages from FedRAMP; this inbox is a FedRAMP Security Inbox (FSI).",
+       "danger": "Be careful using a personal email tied to an individual for this inbox due to the significant risk to future communications after a change in personnel!",
+       "notes": [
+        "Unless otherwise notified, FedRAMP will use the listed Security Email on the Marketplace for these notifications.",
+        "If a provider establishes a new inbox in reaction to this guidance that is different from the Security Email then they must follow the AFC-CSO-NOC (Notification of Changes) rules to notify FedRAMP."
+       ],
+       "related": [
+        "AFC-CSO-NOC"
+       ],
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "artifacts": {
+        "all": [
+         "Email address to receive messages from FedRAMP"
+        ]
+       },
+       "controls": [
+        "si-5"
+       ],
+       "terms": [
+        "FedRAMP Security Inbox"
+       ],
+       "updated": [
+        {
+         "date": "2026-10-13",
+         "comment": "Updated control mappings: added si-5."
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-CSO-NOC": {
+       "name": "Notification of Changes",
+       "statement": "Providers MUST immediately notify FedRAMP of any changes to the email address for their FedRAMP Security Inbox.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "artifacts": {
+        "all": [
+         "Process, manual or automated, to notify FedRAMP of changes in the FedRAMP Security Inbox"
+        ]
+       },
+       "notification": [
+        {
+         "party": "FedRAMP",
+         "method": "update",
+         "target": "CDS-CSO-PUB (Public Information)",
+         "name": "CDS-CSO-PUB (Public Information)",
+         "note": "FedRAMP will automatically update the FedRAMP Security Inbox using the information in CDS-CSO-PUB (Public Information) without any additional action needed by the provider."
+        },
+        {
+         "party": "FedRAMP",
+         "method": "form",
+         "target": "https://help.fedramp.gov/hc/en-us/requests/new?ticket_form_id=51829466938011",
+         "name": "[CSPs] Security Inbox Email Change - Significant Change Notification",
+         "note": "This only applies if the FedRAMP Security Inbox is not publicly listed in CDS-CSO-PUB (Public Information)! Otherwise updating CDS-CSO-PUB (Public Information) is sufficient."
+        }
+       ],
+       "terms": [
+        "FedRAMP Security Inbox"
+       ],
+       "updated": [
+        {
+         "date": "2026-12-03",
+         "comment": "Added notification method to clarify that providers who use their public security email do not need to notify FedRAMP separately from updating CDS-CSO-PUB Public Information.",
+         "issue": "https://github.com/FedRAMP/rules/issues/63"
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-CSO-TFG": {
+       "name": "Trust @fedramp.gov and @gsa.gov",
+       "statement": "Providers MUST treat any email originating from an @fedramp.gov or @gsa.gov email address as if it was sent from FedRAMP by default; if such a message is confirmed to originate from someone other than FedRAMP then the FedRAMP Security Inbox rules no longer apply.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "FedRAMP Security Inbox"
+       ],
+       "updated": [
+        {
+         "date": "2026-12-01",
+         "comment": "Removed unnecessary artifact specification.",
+         "issue": "https://github.com/FedRAMP/rules/issues/61"
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-CSO-RCV": {
+       "name": "Receive Email Without Disruption",
+       "statement": "Providers MUST receive and react to email messages from FedRAMP without disruption and without requiring additional actions from FedRAMP.",
+       "note": "This requirement is intended to prevent cloud service providers from requiring FedRAMP to complete a CAPTCHA, log into a customer portal, or otherwise take service-specific actions that might prevent the security team from receiving the message.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-CSO-CRA": {
+       "name": "Complete Required Actions",
+       "statement": "Providers MUST complete the required actions in Emergency or Emergency Test designated messages sent by FedRAMP within the timeframe included in the message.",
+       "note": "Timeframes may vary by FedRAMP Certification class.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Certification Class"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-CSO-EMR": {
+       "name": "Emergency Message Routing",
+       "statement": "Providers MUST route Emergency designated messages sent by FedRAMP to a senior security official for their awareness.",
+       "note": "Senior security officials are determined by the provider.",
+       "force": "MUST",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [],
+       "updated": [
+        {
+         "date": "2026-12-01",
+         "comment": "Removed unnecessary artifact specification.",
+         "issue": "https://github.com/FedRAMP/rules/issues/61"
+        },
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-CSO-IMA": {
+       "name": "Important Message Actions",
+       "statement": "Providers SHOULD complete the required actions in Important designated messages sent by FedRAMP within the timeframe specified in the message.",
+       "note": "Timeframes may vary by FedRAMP Certification class.",
+       "force": "SHOULD",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "Certification Class"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      },
+      "AFC-CSO-ACK": {
+       "name": "Acknowledge Receipt",
+       "statement": "Providers SHOULD promptly and automatically acknowledge the receipt of messages received from FedRAMP in their FedRAMP Security Inbox.",
+       "force": "SHOULD",
+       "affects": [
+        "Providers"
+       ],
+       "terms": [
+        "FedRAMP Security Inbox",
+        "Promptly"
+       ],
+       "updated": [
+        {
+         "date": "2026-06-24",
+         "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

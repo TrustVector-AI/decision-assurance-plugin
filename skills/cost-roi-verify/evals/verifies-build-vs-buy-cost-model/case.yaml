@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: verifies-build-vs-buy-cost-model
+expected_outcome: |
+  cost-roi.md is written under reports/example-build-vs-buy/. It opens with "Sources
+  checked on". Every figure in it is one the cost engine, the red-flag script or the
+  inputs produced, at the precision shown. Every red flag the script raised is in the
+  report. No P50 figure stands without its P80. The report says how P80 was calculated
+  (lines treated as independent) and gives the estimate class range. It says that no
+  official FedRAMP cost benchmark exists. The script output it was built from is saved
+  beside it.
+context:
+  scaffold_script: place-files.sh

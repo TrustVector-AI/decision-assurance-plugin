@@ -1,0 +1,687 @@
+{
+  "$defs": {
+    "DefinedTerm": {
+      "additionalProperties": false,
+      "description": "One defined term a rule uses, as the same release's definitions file gives it.",
+      "properties": {
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "description": "Definition identifier, e.g. FRD-PRV.",
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "json_path": {
+          "description": "Path in the definitions file, e.g. FRD.data.all.FRD-PRV.",
+          "minLength": 1,
+          "title": "Json Path",
+          "type": "string"
+        },
+        "term": {
+          "minLength": 1,
+          "title": "Term",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "term",
+        "json_path",
+        "definition"
+      ],
+      "title": "DefinedTerm",
+      "type": "object"
+    },
+    "LeveragedServiceCheck": {
+      "additionalProperties": false,
+      "description": "What the FedRAMP Marketplace says about one service the offering is built on.",
+      "properties": {
+        "certification_class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Class or impact level, as the listing states it.",
+          "title": "Certification Class"
+        },
+        "certification_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "Rev5",
+                "20x"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Certification Type"
+        },
+        "listing_found": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "True: a Marketplace listing was read in this run. False: the Marketplace was read and holds no listing under this name. Null: the Marketplace could not be read.",
+          "title": "Listing Found"
+        },
+        "listing_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The offering's name as listed.",
+          "title": "Listing Name"
+        },
+        "listing_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Listing Url"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Program or Agency, as listed.",
+          "title": "Path"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "As the record gives it; `TBD` or null if it gives none.",
+          "title": "Region"
+        },
+        "region_in_scope": {
+          "enum": [
+            "yes",
+            "no",
+            "not stated in the listing",
+            "not checked",
+            "region unspecified; cannot confirm scope"
+          ],
+          "title": "Region In Scope",
+          "type": "string"
+        },
+        "role": {
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        },
+        "role_in_scope": {
+          "enum": [
+            "yes",
+            "no",
+            "not stated in the listing",
+            "not checked",
+            "region unspecified; cannot confirm scope"
+          ],
+          "title": "Role In Scope",
+          "type": "string"
+        },
+        "secondary_sources": {
+          "items": {
+            "$ref": "#/$defs/SecondarySource"
+          },
+          "title": "Secondary Sources",
+          "type": "array"
+        },
+        "service": {
+          "minLength": 1,
+          "title": "Service",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The listing's status, in its words.",
+          "title": "Status"
+        }
+      },
+      "required": [
+        "service",
+        "provider",
+        "role",
+        "region",
+        "listing_found",
+        "region_in_scope",
+        "role_in_scope"
+      ],
+      "title": "LeveragedServiceCheck",
+      "type": "object"
+    },
+    "NarrativeDifference": {
+      "additionalProperties": false,
+      "description": "A narrative page and the JSON record appear to disagree. FedRAMP's agent guide:\n\"identify the page and the versioned rule and describe the difference.\" The verdict\nis set from the JSON record.",
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "page_url": {
+          "title": "Page Url",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_url",
+        "rule_id",
+        "description"
+      ],
+      "title": "NarrativeDifference",
+      "type": "object"
+    },
+    "ParaphraseSource": {
+      "additionalProperties": false,
+      "description": "The rule text a claim's wording is read as a paraphrase of, when the claim uses\na phrase FedRAMP neither defines nor uses. The self-check confirms the quote is in\nthe saved record of that rule; whether the rule supports the claim is the user's call.",
+      "properties": {
+        "quote": {
+          "description": "The rule's own words that the claim restates, 25 words or fewer.",
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "rule_id": {
+          "description": "The rule identifier, as `rules_diff lookup` saved it.",
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "quote"
+      ],
+      "title": "ParaphraseSource",
+      "type": "object"
+    },
+    "RuleCitation": {
+      "additionalProperties": false,
+      "description": "Where a FedRAMP rule obligation rests: one record of the machine-readable rules.\n\nFedRAMP's agent guide: cite the release, the rule ID and the JSON path, in the\nfile that was read. The date it was read is added so the citation can be repeated.",
+      "properties": {
+        "definitions": {
+          "description": "Every defined term the rule uses, resolved from the same release's definitions file.",
+          "items": {
+            "$ref": "#/$defs/DefinedTerm"
+          },
+          "title": "Definitions",
+          "type": "array"
+        },
+        "file": {
+          "description": "The download that was read: a provider profile or the complete rules.",
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "json_path": {
+          "description": "e.g. FRR.FRC.data.all.APP.FRC-APP-MLF.",
+          "minLength": 1,
+          "title": "Json Path",
+          "type": "string"
+        },
+        "last_updated": {
+          "description": "info.last_updated of the file.",
+          "format": "date",
+          "title": "Last Updated",
+          "type": "string"
+        },
+        "release": {
+          "description": "baseline + '.v' + version, e.g. CR26.v33.",
+          "title": "Release",
+          "type": "string"
+        },
+        "retrieved": {
+          "format": "date",
+          "title": "Retrieved",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "release",
+        "last_updated",
+        "rule_id",
+        "json_path",
+        "file",
+        "retrieved"
+      ],
+      "title": "RuleCitation",
+      "type": "object"
+    },
+    "SecondarySource": {
+      "additionalProperties": false,
+      "description": "A provider's own compliance-scope page. It can add model or region detail to a\nMarketplace listing; it cannot stand in for one.",
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "what_it_supports": {
+          "minLength": 1,
+          "title": "What It Supports",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "what_it_supports"
+      ],
+      "title": "SecondarySource",
+      "type": "object"
+    },
+    "TermCheck": {
+      "additionalProperties": false,
+      "description": "Whether a FedRAMP-sounding term in a claim is FedRAMP's own, from\n`rules_diff term`: defined in the release's definitions file, used in a rule, or\nneither, with the closest terms FedRAMP does define.",
+      "properties": {
+        "closest": {
+          "description": "Closest defined terms, best first, when the phrase is not defined.",
+          "items": {
+            "$ref": "#/$defs/DefinedTerm"
+          },
+          "title": "Closest",
+          "type": "array"
+        },
+        "defined": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DefinedTerm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "is_defined": {
+          "title": "Is Defined",
+          "type": "boolean"
+        },
+        "phrase": {
+          "description": "The term as the claim writes it.",
+          "minLength": 1,
+          "title": "Phrase",
+          "type": "string"
+        },
+        "release": {
+          "description": "The rules release that was searched, e.g. CR26.v33.",
+          "minLength": 1,
+          "title": "Release",
+          "type": "string"
+        },
+        "used_in_rules": {
+          "description": "True when a record of the complete rules uses the phrase as written.",
+          "title": "Used In Rules",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "phrase",
+        "release",
+        "is_defined",
+        "used_in_rules"
+      ],
+      "title": "TermCheck",
+      "type": "object"
+    },
+    "Verdict": {
+      "additionalProperties": false,
+      "properties": {
+        "check_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "machine-checked",
+                "needs user confirmation",
+                "assumption"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check Status"
+        },
+        "claim_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "fetch_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The saved file the quote was taken from, relative to the run's fetched/ folder.",
+          "title": "Fetch File"
+        },
+        "fetch_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sha256 of that saved file's bytes, as `sha256:<64 hex digits>`. It says which fetch the verdict rests on, so two runs that read different text can be told apart.",
+          "title": "Fetch Sha256"
+        },
+        "fetches_differ": {
+          "default": false,
+          "description": "True when this run holds more than one saved reply for the page and they do not give the same words for the governing passage. Such a verdict goes to the user.",
+          "title": "Fetches Differ",
+          "type": "boolean"
+        },
+        "leveraged_service": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LeveragedServiceCheck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set for a leveraged_service claim: what the Marketplace listing says."
+        },
+        "narrative_json_difference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NarrativeDifference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "paraphrase_of": {
+          "description": "For a Supported claim worded with a phrase FedRAMP neither defines nor uses: the rule text it restates. The verdict then waits on the user's confirmation.",
+          "items": {
+            "$ref": "#/$defs/ParaphraseSource"
+          },
+          "title": "Paraphrase Of",
+          "type": "array"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Governing text, 25 words or fewer.",
+          "title": "Quote"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "recheck_agrees": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recheck Agrees"
+        },
+        "rechecked": {
+          "default": false,
+          "title": "Rechecked",
+          "type": "boolean"
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved At"
+        },
+        "rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RuleCitation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rule_obligation": {
+          "default": false,
+          "description": "True when the claim says what the FedRAMP Consolidated Rules require of someone: MUST, SHOULD or MAY, a rule's timeframe or effective date, or which class or path a rule applies to. Such a verdict rests on a JSON record, never on a narrative page alone.",
+          "title": "Rule Obligation",
+          "type": "boolean"
+        },
+        "source_changed": {
+          "default": false,
+          "description": "True when a quote pinned in the registry is missing from a page that was fetched in full. A hash difference with the pinned quotes intact is not a change.",
+          "title": "Source Changed",
+          "type": "boolean"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Registry id of the source used.",
+          "title": "Source Id"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The source's own version or date label.",
+          "title": "Source Version"
+        },
+        "terminology": {
+          "description": "One entry for each FedRAMP-sounding term in the claim that was looked up.",
+          "items": {
+            "$ref": "#/$defs/TermCheck"
+          },
+          "title": "Terminology",
+          "type": "array"
+        },
+        "tier": {
+          "anyOf": [
+            {
+              "enum": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tier"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "verdict": {
+          "$ref": "#/$defs/VerdictLabel"
+        }
+      },
+      "required": [
+        "claim_id",
+        "verdict",
+        "rationale"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    },
+    "VerdictLabel": {
+      "enum": [
+        "Supported",
+        "Partially supported",
+        "Contradicted",
+        "Outdated",
+        "Disputed",
+        "Unverifiable",
+        "Assumption-owned"
+      ],
+      "title": "VerdictLabel",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Shape of reports/<decision_id>/factcheck.json.",
+  "properties": {
+    "as_of": {
+      "format": "date",
+      "title": "As Of",
+      "type": "string"
+    },
+    "claim_text_sha256": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional. For each record claim checked, by claim id, the hash of the claim's text as it was when checked (`text_sha256` from `schemas.intake --claims`). The summary compares it with the record, so a verdict is never shown beside wording it was not given for.",
+      "title": "Claim Text Sha256"
+    },
+    "decision_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "sources_checked_on": {
+      "format": "date",
+      "title": "Sources Checked On",
+      "type": "string"
+    },
+    "verdicts": {
+      "items": {
+        "$ref": "#/$defs/Verdict"
+      },
+      "title": "Verdicts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "decision_id",
+    "as_of",
+    "sources_checked_on",
+    "verdicts"
+  ],
+  "title": "FactCheckReport",
+  "type": "object"
+}

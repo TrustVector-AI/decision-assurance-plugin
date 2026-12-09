@@ -1,0 +1,100 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+# Every entry was fetched on its last_verified date; nothing here comes from memory.
+library: gdpr
+title: GDPR across the EU, the UK and Switzerland
+publisher: legislation.gov.uk, ICO, Swiss Confederation (Fedlex, FDPIC)
+description: >-
+  The UK GDPR and the laws around it (Data Protection Act 2018, Data (Use and Access)
+  Act 2025, the 2019 EU Exit regulations), the ICO's guidance, and Switzerland's Federal
+  Act on Data Protection with its regulator. The EU GDPR itself is in the core registry
+  (eu-gdpr). Fedlex renders the Swiss act only in a browser, so its text rests on a copy
+  you save from fedlex.admin.ch (uv run python -m scripts.libraries copies gdpr).
+covers: [eu-gdpr, uk-gdpr, swiss-fadp]
+entries:
+- id: uk-gdpr
+  title: Regulation (EU) 2016/679 of the European Parliament and of the Council (United Kingdom General Data Protection Regulation)
+  tier: T1
+  url: https://www.legislation.gov.uk/eur/2016/679/contents
+  topics: [gdpr, uk-gdpr, uk, privacy, data-protection, personal-data]
+  doc_version: Latest available (Revised)
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016
+  - There are currently no known outstanding effects by UK legislation for Regulation (EU) 2016/679 of the European Parliament and of the Council.
+  notes: >-
+    The contents page was read on 2026-12-07; article text is on the /eur/2016/679/
+    article pages. Cite the "Latest available (Revised)" version and the article URL.
+- id: uk-dpa-2018
+  title: Data Protection Act 2018
+  tier: T1
+  url: https://www.legislation.gov.uk/ukpga/2018/12/contents
+  topics: [uk-gdpr, uk, data-protection, privacy]
+  doc_version: Data Protection Act 2018 is up to date with all changes known to be in force on or before 06 December 2026.
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - Data Protection Act 2018 is up to date with all changes known to be in force on or before 06 December 2026.
+  notes: The page also says there are changes that may be brought into force at a future date.
+- id: uk-duaa-2025
+  title: Data (Use and Access) Act 2025
+  tier: T1
+  url: https://www.legislation.gov.uk/ukpga/2025/18/contents
+  topics: [uk-gdpr, uk, data-protection, privacy, amendment]
+  doc_version: Latest available (Revised)
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - There are currently no known outstanding effects for the Data (Use and Access) Act 2025.
+  notes: Amends the UK GDPR and the Data Protection Act 2018. Read the commencement provisions before saying a change is in force.
+- id: uk-dppec-eu-exit-2019
+  title: The Data Protection, Privacy and Electronic Communications (Amendments etc) (EU Exit) Regulations 2019
+  tier: T1
+  url: https://www.legislation.gov.uk/uksi/2019/419/contents
+  topics: [uk-gdpr, uk, data-protection, eu-exit]
+  doc_version: Latest available (Revised)
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - There are currently no known outstanding effects for The Data Protection, Privacy and Electronic Communications (Amendments etc) (EU Exit) Regulations 2019.
+  notes: The regulations that created the UK GDPR from the EU text.
+- id: ico-uk-gdpr-guidance
+  title: UK GDPR guidance and resources
+  tier: T3
+  url: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/
+  topics: [uk-gdpr, uk, privacy, regulator-guidance]
+  doc_version: null
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - UK GDPR guidance and resources
+  notes: >-
+    The ICO's index page; the guidance itself is on its sub-pages. Guidance explains the
+    law; a claim about what the law requires rests on legislation.gov.uk.
+- id: ch-fadp
+  title: Federal Act on Data Protection (FADP)
+  tier: T1
+  url: https://www.fedlex.admin.ch/eli/cc/2022/491/en
+  other_urls:
+  - https://www.fedlex.admin.ch/eli/cc/2022/491/de
+  topics: [swiss-fadp, switzerland, data-protection, privacy, gdpr]
+  doc_version: null
+  last_verified: null
+  access: restricted
+  user_copy: true
+  notes: >-
+    Fedlex is a JavaScript application: on 2026-12-07 a fetch returned only its "requires
+    JavaScript" notice, in English and German. The act is public: save the text or PDF
+    from the page in a browser as ch-fadp.pdf in the copies folder, and note the
+    "in force" date Fedlex shows. Verdicts on it wait on your confirmation.
+- id: ch-fdpic
+  title: Federal Data Protection and Information Commissioner (FDPIC)
+  tier: T3
+  url: https://www.edoeb.admin.ch/en
+  topics: [swiss-fadp, switzerland, privacy, regulator-guidance]
+  doc_version: null
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - Federal Data Protection and Information Commissioner (FDPIC)
+  notes: The Swiss regulator's landing page (news and links); its guidance is on sub-pages.

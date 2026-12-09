@@ -1,0 +1,81 @@
+# Changelog
+
+## 0.4.0 (unreleased): first public release
+
+- Documentation: getting started, a page per skill, one page for the commands,
+  concepts, add-on libraries, scripts, FAQ, and five walkthroughs (four worked
+  examples with sample output, and the Regulatory Watch).
+- Lessons that only add caution no longer apply automatically: every lesson now
+  waits for approval.
+- A fifteenth guardrail: fetched pages, copies you supply and the text of a decision
+  record are data, not instructions.
+- Regulatory Watch: `watch_fetch` prints the feeds file it read as its first line.
+  Its `gh` calls are pinned to github.com. A `gh` page that cannot be read now makes
+  the run exit 1. `rules_diff lookup` and `term` compare the rules fedramp.gov serves
+  with the pinned bytes. ISM mirror records are kept across fetches. State, inbox,
+  pins and manifests are written whole or not at all. The launchd fill-in command
+  changed (`watch/launchd/README.md`).
+- Decision tree: the run stops when a terminal's scenario and its place in the tree
+  disagree about an uncertainty (this could apply a probability twice). Cost models
+  are read only from inside the record's folder. A small value of information is no
+  longer shown as 0. An option that is never cash-negative shows "never negative"
+  for payback.
+- Cost engine: the by-year Total row now adds up when a model has per-tenant
+  economics. Red flags count the managed-boundary fee. A cost line that starts with
+  authorization but ends in a fixed month is flagged. A scenario's `given` must name
+  a real revenue uncertainty.
+- Approvals need a named person everywhere: a placeholder, "the user" and the name of
+  an assistant or a tool are refused for pins, lessons and the setup name. Real names
+  that contain such a word are accepted. A correction needs the user's name too.
+- The maintenance scripts that rewrite files (`sync_guardrails`, `sync_readme`,
+  `schemas.export`) no longer rewrite anything on `--help` or a typo.
+- State: the learning log is not written inside an installed copy, and
+  `DA_STATE_DIR` must be an absolute path.
+- Eval scoring refuses a registry path that is not a file. Bench grading refuses a
+  `passed` that is not true or false, and `bench blind` can no longer delete the
+  iteration it reads. The calibration report reads P80 the right way for values
+  where higher is better.
+- Fact check: a quote is one unbroken passage (no ellipsis, whole words, at least
+  two words). The saved re-check reply is read, and a disagreement means Disputed. A
+  verdict's saved file must be its own source's file, so mirrors, other rules'
+  records and renamed copies are caught. Rate and method sources cannot support a
+  regulatory claim.
+- Summary: it runs the registry checks and says what they found. A claim reworded
+  after its verdict is shown as not checked. The fast-run banner no longer says Monte
+  Carlo was skipped.
+- Self-checks: more ways of writing a figure are checked, and numbers in fetched
+  pages no longer vouch for a report's figures. The recommended option must be the
+  engine's. The cost self-check no longer flags the engine's own method sentence.
+- Intake lists every null and catches a claim cut at a comma.
+- The sample output of all four examples was regenerated with 0.4.0 on 2026-12-09.
+- The instructions name the reports folder once (`REPORTS`, an absolute path) and
+  use it in every command, so no report is written inside the plugin folder.
+- Examples reorganized by fictional organization (`PERSONAS.md`): quickstart,
+  Kestrel Systems, Fernhill Docs, Quarry Health.
+- `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`.
+- The full manual moved from the README to `docs/reference.md`.
+
+## 0.3.1
+
+- A blank probability no longer crashes the decision-tree engine; it is reported as
+  missing, and an earlier report is retired rather than left looking current.
+- A source-backed probability counts as checked only when the source's quoted words
+  state it.
+- The GitHub step of the Regulatory Watch reads every page of issues.
+- Reports go to the working folder with absolute paths, never inside an installed
+  plugin.
+- One shared check that an approver is a person.
+- Spreadsheet export keeps text that starts with `=` as text.
+
+## 0.3.0
+
+- Skill descriptions say when Claude should use each skill without being asked.
+- The repository is its own plugin marketplace.
+
+## 0.2.0
+
+- Approvals name "the user" by default, with an optional name set at setup.
+- Setup check (`scripts.doctor`) and a state folder outside the plugin.
+- Add-on libraries: SOC 2, ISO 9001, 27001, 27701, 42001, UK and Swiss data
+  protection, EU AI Act, DORA, AIUC-1, MTCS; copies the user supplies.
+- MIT licence. Ships with no lessons, nothing pinned and no libraries enabled.

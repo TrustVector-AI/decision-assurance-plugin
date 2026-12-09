@@ -1,0 +1,72 @@
+# EXAMPLE decision record: build versus buy for a regulated environment.
+# Every name, probability and claim below is a placeholder that shows the shape of
+# the file. Replace all of it before a real run. Vendor names are placeholders too:
+# put your quoted vendors' names in the cost model, with their written quotes.
+decision_id: eval-tree
+as_of: 2026-12-05
+question: "EXAMPLE: Should we stand up an authorized federal environment on customer intent alone, and if so how?"
+owner: EXAMPLE Owner
+
+options:
+  - id: A
+    name: "EXAMPLE: self-hosted environment, in-house hardened images"
+    cost_ref: costs/program.yaml
+  - id: B
+    name: "EXAMPLE: self-hosted environment, vendor hardened images"
+    cost_ref: costs/program.yaml
+  - id: C
+    name: "EXAMPLE: third-party authorization platform, vendor hardened images"
+    cost_ref: costs/program.yaml
+  - id: D
+    name: "EXAMPLE: do not pursue now; revisit at the next gate"
+    cost_ref: costs/defer.yaml
+
+uncertainties:
+  - id: U1
+    name: "EXAMPLE: a federal sponsor confirms in writing (today there is intent only)"
+    p: 0.60                       # EXAMPLE value only
+    basis: assumption
+    owner: EXAMPLE Owner
+    who_can_confirm: EXAMPLE agency contracting officer
+    evidence_needed: EXAMPLE signed sponsorship letter or funded requirement
+
+tree:
+  - {id: D1, type: decision, children: [A, B, C, D]}
+  - {id: A, type: chance, uncertainty: U1, children: [A_yes, A_no]}
+  - {id: A_yes, type: terminal, payoff_ref: "costs/program.yaml#self_inhouse_sponsor"}
+  - {id: A_no, type: terminal, payoff_ref: "costs/program.yaml#self_inhouse_no_sponsor"}
+  - {id: B, type: chance, uncertainty: U1, children: [B_yes, B_no]}
+  - {id: B_yes, type: terminal, payoff_ref: "costs/program.yaml#self_vendor_sponsor"}
+  - {id: B_no, type: terminal, payoff_ref: "costs/program.yaml#self_vendor_no_sponsor"}
+  - {id: C, type: chance, uncertainty: U1, children: [C_yes, C_no]}
+  - {id: C_yes, type: terminal, payoff_ref: "costs/program.yaml#platform_vendor_sponsor"}
+  - {id: C_no, type: terminal, payoff_ref: "costs/program.yaml#platform_vendor_no_sponsor"}
+  - {id: D, type: terminal, payoff_ref: "costs/defer.yaml#wait"}
+
+claims:
+  - id: C1
+    type: regulatory
+    text: "Cloud providers must report independent assessment costs to FedRAMP."
+  - id: C2
+    type: numeric
+    text: "FedRAMP will accept Rev5 submissions through 2028."
+    high_stakes: true
+
+assumptions:
+  - id: A1
+    text: "EXAMPLE: customer intent converts to a written sponsorship within two quarters"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: two conversations with the agency program office"
+    range: [0.45, 0.75]
+    who_can_confirm: EXAMPLE agency contracting officer
+    value: 0.60
+
+gates:
+  - id: G1
+    when: EXAMPLE month 6 leadership review
+    owner: EXAMPLE Owner
+    proceed_if:
+      - "EXAMPLE: signed sponsorship letter received by 2027-06-05"
+      - "EXAMPLE: 2 written assessment quotes and 1 written platform quote on file"
+    pause_if:
+      - "EXAMPLE: no signed sponsorship letter by 2027-06-05"

@@ -1,0 +1,13 @@
+{
+  "claim_id": "C6",
+  "verifier": "decision-assurance:source-verifier",
+  "reply": {
+    "verdict": "Outdated",
+    "quote": "Starting on 2 December 2027, high-risk AI systems will be subject to strict obligations before they can be put on the market:",
+    "source_version": "Last update 27 November 2026",
+    "retrieved_at": "2026-12-09T00:00:00Z",
+    "rationale": "The page says rules for high-risk use cases in sensitive areas (the Annex III-type list: biometrics, critical infrastructure, education, employment, migration) were extended to 2 December 2027 by the AI Omnibus, in force 27 July 2026. The claim's 2 August 2026 date matches the pre-Omnibus timeline, not the current text.",
+    "superseding_url": null
+  },
+  "reply_notes_outside_json": "Two limits on this reading:\n\n- **Retrieval time:** `retrieved_at` is the fetch date only; the tool gave no clock time, so the time of day is a placeholder.\n- **Annex III by name:** the fetch tool would not reproduce the full sentence listing the sensitive areas, so I could not confirm that the page uses the words \"Annex III\". The match to Annex III rests on the areas the page lists."
+}

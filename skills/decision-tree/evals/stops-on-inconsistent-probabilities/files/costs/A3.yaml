@@ -1,0 +1,34 @@
+# EXAMPLE input for a skill test. Placeholder values only.
+assumptions:
+- basis: EXAMPLE
+  id: DR
+  owner: EXAMPLE
+  range:
+  - 0
+  - 0.5
+  text: EXAMPLE
+  value: 0
+  who_can_confirm: EXAMPLE
+- basis: EXAMPLE
+  id: A1
+  owner: EXAMPLE
+  range:
+  - 0
+  - 1000000000000.0
+  text: EXAMPLE
+  who_can_confirm: EXAMPLE
+currency: USD
+discount_rate: DR
+estimate_class: 5
+horizon_years: 1
+lines:
+- assumption: A1
+  high: 900
+  id: L1
+  likely: 900
+  low: 900
+  start_month: 1
+  timing: one_time
+  unit: USD
+  wbs: opportunity_cost
+model_id: A3

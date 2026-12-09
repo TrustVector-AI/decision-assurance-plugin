@@ -1,0 +1,17 @@
+# EXAMPLE record for Quarry Health, a FICTIONAL company (see PERSONAS.md).
+# Quarry, its sales deck and every statement below are invented to show a fact check.
+# Some of these claims are wrong on purpose. A claims-only record: no options, no costs,
+# so only the fact-check skill runs. The add-on libraries soc2, iso-27001, gdpr and
+# eu-ai-act give the checker its sources (uv run python -m scripts.libraries enable ...).
+decision_id: quarry-sales-deck-claims
+as_of: 2026-12-08
+question: "EXAMPLE: Are the compliance statements in Quarry Health's sales deck accurate?"
+owner: EXAMPLE Head of Compliance
+
+claims:
+  - {id: C1, type: regulatory, text: "SOC 2 requires multi-factor authentication for every user account."}
+  - {id: C2, type: regulatory, text: "Security is the only Trust Services Category that every SOC 2 examination must include."}
+  - {id: C3, type: process, text: "A SOC 2 Type 2 report covers how controls operated over a period of time, not only at one date."}
+  - {id: C4, type: numeric, text: "ISO/IEC 27001:2022 Annex A lists 93 controls."}
+  - {id: C5, type: regulatory, text: "Under the UK GDPR, a reportable personal data breach must be reported to the ICO within 72 hours of becoming aware of it, where feasible."}
+  - {id: C6, type: regulatory, text: "The EU AI Act's obligations for high-risk AI systems listed in Annex III apply from 2 August 2026."}

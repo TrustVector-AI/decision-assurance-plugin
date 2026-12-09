@@ -1,0 +1,37 @@
+# EXAMPLE cost model for "do not pursue now". Placeholder values only.
+model_id: defer
+currency: USD
+as_of: 2026-12-05
+horizon_years: 5
+estimate_class: 5
+discount_rate: D-DR
+lines:
+  - id: L01
+    wbs: opportunity_cost
+    description: "EXAMPLE: cost of waiting, stated even though it is zero here"
+    low: 0
+    likely: 0
+    high: 0
+    unit: USD
+    timing: one_time
+    start_month: 1
+    assumption: D-OPP
+assumptions:
+  - id: D-DR
+    text: "EXAMPLE: company hurdle rate used as the discount rate"
+    owner: EXAMPLE CFO
+    basis: "EXAMPLE: finance policy"
+    range: [0.08, 0.12]
+    who_can_confirm: EXAMPLE CFO
+    value: 0.10
+  - id: D-OPP
+    text: "EXAMPLE: waiting costs nothing beyond the revenue not pursued"
+    owner: EXAMPLE Owner
+    basis: "EXAMPLE: no committed federal pipeline today"
+    range: [0, 0]
+    who_can_confirm: EXAMPLE sales lead
+    value: 0
+scenarios:
+  - id: wait
+    description: "EXAMPLE: no program spend; revisit at the next gate"
+    revenue: none

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EXAMPLE schema for the test fixture",
+  "type": "object",
+  "required": [
+    "info",
+    "FRD",
+    "FRR",
+    "KSI"
+  ],
+  "properties": {
+    "info": {
+      "type": "object",
+      "required": [
+        "version",
+        "last_updated"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "last_updated": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "FRR": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/process"
+      }
+    }
+  },
+  "$defs": {
+    "process": {
+      "type": "object",
+      "required": [
+        "info",
+        "data"
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "name",
+        "updated"
+      ],
+      "properties": {
+        "force": {
+          "enum": [
+            "MUST",
+            "MUST NOT",
+            "SHOULD",
+            "SHOULD NOT",
+            "MAY"
+          ]
+        }
+      }
+    }
+  }
+}

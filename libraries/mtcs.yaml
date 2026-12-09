@@ -1,0 +1,26 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+library: mtcs
+title: Singapore Multi-Tier Cloud Security (MTCS) SS 584
+publisher: IMDA (Infocomm Media Development Authority, Singapore)
+description: >-
+  Singapore's Multi-Tier Cloud Security standard, SS 584. IMDA's MTCS pages did not
+  render their content to a fetch on 2026-12-07, and the standard's text was not found
+  publicly, so claims rest on a copy you supply (uv run python -m scripts.libraries copies mtcs).
+covers: [mtcs]
+entries:
+- id: imda-mtcs-ss584
+  title: Multi-Tier Cloud Security (MTCS) SS 584
+  tier: T2
+  url: https://www.imda.gov.sg/regulations-and-licensing-listing/ict-standards-and-quality-of-service/it-standards-and-frameworks/mtcs-ss-584
+  other_urls:
+  - https://www.imda.gov.sg/how-we-can-help/multi-tier-cloud-security-mtcs-ss-584
+  topics: [mtcs, ss-584, singapore, cloud-security, certification]
+  doc_version: null
+  last_verified: null
+  access: restricted
+  user_copy: true
+  notes: >-
+    On 2026-12-07 both IMDA URLs returned only site navigation (the main content did not
+    render), so no edition, tier definitions or purchase route were read. Put your copy of
+    SS 584 in the copies folder as imda-mtcs-ss584.pdf; the verdict names its edition and
+    waits on your confirmation. T2 here means binding on MTCS certification; it is not law.

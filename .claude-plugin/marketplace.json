@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "decision-assurance",
+  "description": "Decision assurance for GRC work: live fact-checks, cost/ROI checks and decision analysis.",
+  "owner": {
+    "name": "Ed Mayberry"
+  },
+  "plugins": [
+    {
+      "name": "decision-assurance",
+      "description": "Fact-checks GRC and compliance claims against official sources fetched live, verifies cost/ROI estimates, and evaluates decisions. Add-on libraries: SOC 2, ISO, GDPR, EU AI Act, DORA, AIUC-1, MTCS.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

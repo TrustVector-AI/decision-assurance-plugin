@@ -1,0 +1,41 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+# Every entry was fetched on its last_verified date; nothing here comes from memory.
+library: eu-ai-act
+title: EU Artificial Intelligence Act
+publisher: European Union (EUR-Lex; European Commission)
+description: >-
+  Regulation (EU) 2024/1689 as consolidated on EUR-Lex, and the Commission's AI Act page
+  with the application dates. The Act has been amended (the page names an AI Omnibus in
+  force from 27 July 2026), so cite the consolidated version and its date.
+covers: [eu-ai-act]
+entries:
+- id: eu-ai-act-regulation
+  title: Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)
+  tier: T1
+  url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  other_urls:
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689
+  topics: [eu-ai-act, artificial-intelligence, high-risk-ai, general-purpose-ai, eu]
+  doc_version: "Current consolidated version: 27/07/2026"
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024
+  - "In force: This act has been changed."
+  notes: >-
+    OJ L, 2024/1689, 12.7.2024. Consolidated versions listed on 2026-12-07: 27/07/2026
+    and 12/07/2024. Read an article in the consolidated version, and say which.
+- id: ec-ai-act-policy
+  title: AI Act | Shaping Europe's digital future
+  tier: T3
+  url: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+  topics: [eu-ai-act, artificial-intelligence, timeline, eu]
+  doc_version: Last update 27 November 2026
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - The AI Act entered into force on 1 August 2024 and became applicable on 2 August 2026, with some exceptions
+  notes: >-
+    On 2026-12-07 the page gave later dates for some parts (Annex III high-risk rules,
+    Annex I, one prohibition) and said the AI Omnibus entered into force on 27 July 2026.
+    A date claim rests on the page as fetched in the run, never on this note.

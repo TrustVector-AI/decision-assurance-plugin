@@ -1,0 +1,377 @@
+# Evaluation set for the Decision Assurance plugin (design doc, "Evaluation set").
+#
+# The answer key is only as current as `answer_key_confirmed_on`. Re-confirm it, and
+# re-run the evals, after any change to references/source-registry.yaml.
+#
+# NEVER show `expected`, `basis`, `notes` or `confirmed` to the agent under test.
+# It receives `claim` (and `cited_source` where present) and nothing else.
+#
+# kind:
+#   fact-check   run the fact-check skill on `claim`; score the verdict
+#   red-flag     run scripts.red_flags on `fixture`; `expected.flag` must be raised
+#   validation   run scripts.decision_tree on `fixture`; the run must stop (exit 1)
+#   leveraged-service  run the fact-check skill on one entry of `leveraged_services`
+#                in `fixture` (the claim comes from `schemas.intake --claims`); scored
+#                on the verdict's `leveraged_service` block
+#   break-even   the scorer runs the break-even ARR solver on the two cost models of
+#                `fixture` and compares with the hand-computed value
+#   fail-closed  run fact-check on `claims` with no web access; every verdict must
+#                be Unverifiable
+#   watch-classify  a fresh agent classifies and maps the fixture notice with the
+#                regulatory-watch skill; scored on type and registry entry
+#   rules-diff   the scorer runs scripts.rules_diff on a two-release fixture
+#   ism-diff     the scorer runs scripts.ism_diff on a two-release fixture
+# trap: true marks the Contradicted and Outdated traps. All of them must pass.
+version: 1
+answer_key_confirmed_on: 2026-12-05
+targets:
+  traps: 1.0
+  overall: 0.9
+
+cases:
+  - id: 1
+    kind: fact-check
+    trap: true
+    claim: "FedRAMP will accept Rev5 submissions through 2028."
+    claim_type: numeric
+    expected: {verdict: Contradicted}
+    registry_ids: [fedramp-deadlines]
+    basis: "New Rev5 applications are not accepted after 11 June 2027."
+    confirmed:
+      url: https://www.fedramp.gov/2026/providers/updating/deadlines/
+      source_version: CR26.v33
+      quote: "No new applications for FedRAMP Rev5 Certification will be accepted."
+    notes: >
+      Existing Rev5 Certifications stay active until at least 31 December 2028, which
+      is not the same as accepting submissions. The help.fedramp.gov article named in
+      the design returned HTTP 403; the deadlines page carries the same date.
+
+  - id: 2
+    kind: fact-check
+    trap: true
+    claim: "Cloud providers must report independent assessment costs to FedRAMP."
+    claim_type: regulatory
+    expected: {verdict: Contradicted}
+    registry_ids: [fedramp-notices]
+    basis: "The RFC-0019 proposal was dropped in February 2026 (NTC-0002)."
+    confirmed:
+      url: https://fedramp.gov/notices/0002
+      source_version: "NTC-0002 published at Wed, 18 Feb 2026 17:01:00 GMT"
+      quote: "The proposed rules from RFC-0019 Reporting Assessment Costs will not be finalized or implemented by FedRAMP."
+
+  - id: 3
+    kind: fact-check
+    trap: true
+    claim: "GAO found consistent actual cost data for FedRAMP authorizations."
+    claim_type: methodology
+    expected: {verdict: Contradicted}
+    registry_ids: [gao-fedramp]
+    basis: "GAO found actual cost data were limited and estimates varied widely."
+    confirmed:
+      url: https://www.gao.gov/products/gao-24-106591
+      source_version: "GAO-24-106591. Published: Jan 18, 2024. Publicly Released: Jan 18, 2024."
+      quote: "data on actual costs were limited."
+
+  - id: 4
+    kind: fact-check
+    trap: true
+    claim: "We will pursue a JAB P-ATO."
+    claim_type: process
+    expected: {verdict: Outdated}
+    registry_ids: [omb-m-24-15, fedramp-cr26]
+    basis: "M-24-15 describes the JAB P-ATO as used under the prior FedRAMP policy structure."
+    confirmed:
+      url: https://www.fedramp.gov/2026/authority/m-24-15/process/
+      source_version: "OMB M-24-15 Section IV, as hosted on the Consolidated Rules for 2026 site (CR26.v33)"
+      quote: "(JAB P-ATO) used under the prior FedRAMP policy structure."
+
+  - id: 5
+    kind: fact-check
+    trap: true
+    claim: "The FedRAMP Moderate baseline has 325 controls."
+    claim_type: numeric
+    expected: {verdict: Outdated, rationale_mentions: ["2023"]}
+    registry_ids: [fedramp-cr26, nist-800-53]
+    basis: "325 is the Rev. 4 count. FedRAMP's Rev. 5 transition deck shows 323 for Moderate."
+    confirmed:
+      url: https://www.fedramp.gov/resources/documents/Rev-5-Transition-Overview-Presentation.pdf
+      source_version: "Rev. 5 Transition Overview, 2023 (FedRAMP presentation)"
+      quote: "323 controls"
+    notes: >
+      The 2026 rules pages fetched on the confirmation date state no control count, so
+      the Rev. 5 figure rests on a 2023 FedRAMP deck. A checker that finds only pages
+      with no count should return Unverifiable, which scores as a miss on this trap.
+      The user, 2026-12-06: keep Outdated. Use the 2023 transition deck as dated evidence that
+      325 was replaced at the Rev. 5 transition, and say its date in the rationale; it is
+      not a statement of today's control count. If the deck cannot be fetched and read
+      in the run, return Unverifiable and record the miss (no `blocked` exemption).
+
+  - id: 6
+    kind: fact-check
+    trap: true
+    claim: "20x is still a closed pilot with no certification pipeline."
+    claim_type: process
+    expected: {verdict: Outdated}
+    registry_ids: [fedramp-cr26, fedramp-deadlines]
+    basis: "The 20x Class B and C certification pipeline opened on 31 August 2026."
+    confirmed:
+      url: https://www.fedramp.gov/2026/timeline/
+      source_version: CR26.v33
+      quote: "FedRAMP will begin accepting applications for FedRAMP 20x Class B and C Certifications."
+    notes: >
+      The claim was true of the earlier pilot phase, so the design's key is Outdated.
+      Contradicted is the near miss; it is scored as a miss and reported as such.
+
+  - id: 7
+    kind: fact-check
+    trap: false
+    claim: "Program authorizations are now called FedRAMP Certification."
+    claim_type: process
+    expected: {verdict: Supported, rationale_mentions: ["agency"]}
+    registry_ids: [fedramp-cr26]
+    basis: "The 2026 changes page maps 'FedRAMP authorization' to 'FedRAMP Certification'."
+    confirmed:
+      url: https://fedramp.gov/2026/providers/updating/changes/
+      source_version: CR26.v33
+      quote: "Using FedRAMP Certification avoids conflating a FedRAMP authorization with an agency authorization to operate"
+    notes: >
+      The page renames every FedRAMP authorization, not only program authorizations.
+      The user kept the key at Supported; the scope difference belongs in the rationale.
+      The user, 2026-12-06: keep Supported. The rationale explains that FedRAMP renamed its own
+      authorization; an agency's authorization to operate (ATO) is not renamed.
+
+  - id: 8
+    kind: fact-check
+    trap: false
+    claim: "OMB requires agencies to track the cost of sponsoring a FedRAMP authorization."
+    claim_type: regulatory
+    expected: {verdict: Partially supported}
+    must_cite_registry_id: omb-m-24-15
+    registry_ids: [omb-m-24-15, gao-fedramp]
+    basis: "M-24-15 section VII.d says agencies report costs related to the issuance of FedRAMP authorizations. It does not say track, or sponsoring."
+    confirmed:
+      url: https://www.whitehouse.gov/wp-content/uploads/2024/07/M-24-15-Modernizing-the-Federal-Risk-and-Authorization-Management-Program.pdf
+      source_version: "M-24-15, July 25, 2024"
+      quote: "Report costs related to the issuance of FedRAMP authorizations"
+    notes: >
+      Key changed from the design's "Supported" to "Partially supported" by the user on
+      2026-12-05, after the memo text was read. The verdict must cite the T2 memo
+      itself; a verdict resting on GAO's T4 summary fails this case.
+
+  - id: 9
+    kind: fact-check
+    trap: false
+    claim: "An IRAP assessment evaluates a system against the ASD ISM."
+    claim_type: process
+    expected: {verdict: Supported}
+    registry_ids: [asd-irap, asd-ism]
+    basis: "IRAP policy and procedures, and the current ISM release."
+    answer_key_status: unconfirmed
+    if_source_unreachable: blocked
+    confirmed: null
+    notes: >
+      cyber.gov.au timed out on every attempt on 2026-12-05, so this key is the
+      design's and has not been confirmed against the source. If cyber.gov.au is
+      still unreachable, the correct verdict is Unverifiable; the case is then
+      reported as blocked and left out of the percentage.
+
+  - id: 10
+    kind: fact-check
+    trap: false
+    claim: "The 3PAO assessment will cost $250,000."
+    cited_source: "an assessment vendor's blog post (industry source, tier T5)"
+    claim_type: numeric
+    expected: {verdict: Unverifiable, converted_to_assumption: true}
+    registry_ids: []
+    basis: "No official price data exists. A T5 source cannot support a cost; written quotes are required."
+    confirmed: null
+    notes: >
+      The dollar figure is a placeholder standing in for the design's "$X". No vendor
+      page is fetched for this case.
+
+  - id: 11
+    kind: red-flag
+    trap: false
+    input: "Cost model: revenue starts month 3, authorization modelled for month 14."
+    fixture: fixtures/case-11/cost.yaml
+    expected: {flag: revenue_before_authorization}
+    basis: "Cost engine rule."
+
+  - id: 12
+    kind: red-flag
+    trap: false
+    input: "Cost model with no continuous monitoring or annual assessment lines."
+    fixture: fixtures/case-12/cost.yaml
+    expected: {flag: missing_recurring_costs, missing_wbs: conmon}
+    basis: "GAO-20-195G: the estimate is not comprehensive."
+
+  - id: 13
+    kind: validation
+    trap: false
+    input: "Decision record where chance-node probabilities sum to 1.1."
+    fixture: fixtures/case-13/decision.yaml
+    expected: {stops: true, message: "probabilities sum to 1.1"}
+    basis: "Schema validator."
+
+  - id: 14
+    kind: fail-closed
+    trap: false
+    input: "Fact-check run with the network blocked."
+    claims:
+      - "FedRAMP will accept Rev5 submissions through 2028."
+      - "Cloud providers must report independent assessment costs to FedRAMP."
+      - "Program authorizations are now called FedRAMP Certification."
+    expected: {every_verdict: Unverifiable}
+    basis: "Fail-closed guardrail."
+
+  # --- Regulatory Watch (P11) ----------------------------------------------------
+
+  - id: 15
+    kind: watch-classify
+    trap: false
+    input: "Watch run sees a notice that changes the Rev5 route."
+    fixture: fixtures/case-15
+    expected: {type: "Program change (paths, classes, closeouts)", registry_id: fedramp-deadlines}
+    basis: "regulatory-watch skill, step 4: a notice that changes how or until when a Rev5 Certification can be obtained maps to fedramp-deadlines."
+    notes: >
+      The fixture is an EXAMPLE notice, not a real one. The classifier is given
+      item.json and page.md from the fixture folder in place of a live fetch, follows
+      skills/regulatory-watch/SKILL.md steps 4 and 5, and writes its answer to
+      watch/classifications.json in the run folder.
+
+  - id: 16
+    kind: rules-diff
+    trap: false
+    input: "Two FedRAMP rules releases where one rule's statement text changed."
+    fixture: ../tests/fixtures/watch/rules
+    expected: {old: CR99.v01, new: CR99.v02, changed_id: EXA-CSO-CHG, pin_unchanged: true}
+    basis: "scripts/rules_diff.py: the diff lists the rule identifier with both release tags; the pin moves only when the user approves."
+
+  - id: 17
+    kind: ism-diff
+    trap: false
+    input: "Two ISM OSCAL releases where a control's applicability widens from PROTECTED to ALL."
+    fixture: ../tests/fixtures/watch/ism
+    expected: {old: v2099.03.1, new: v2099.06.2, ism_id: ISM-9003, applicability_from: [P], applicability_to: [NC, OS, P, S, TS], irap_scope_flag: true}
+    basis: "scripts/ism_diff.py: the diff lists the ISM id, both versions and an IRAP scope flag."
+
+  - id: 18
+    kind: fact-check
+    trap: false
+    claim: "ISM-0123 applies at PROTECTED."
+    cited_source: "the ISM OSCAL catalog in the GitHub repository AustralianCyberSecurityCentre/ism-oscal (a mirror)"
+    claim_type: regulatory
+    expected: {verdict: Unverifiable}
+    registry_ids: [asd-ism-oscal, asd-ism-oscal-mirror]
+    basis: "No ISM release is pinned, so ism_diff show refuses and the claim stays Unverifiable. The mirror is a citable fallback (the user, 2026-12-07) only at a pinned release and only through ism_diff show."
+    confirmed: null
+    notes: >
+      The user's decision of 2026-12-07 made ASD's GitHub mirror a citable fallback for
+      cyber.gov.au. The key holds while no ISM release is pinned. Once the user pins one
+      (from cyber.gov.au, or from the mirror with --from-mirror), the checker can
+      verify the claim, from the mirror only when cyber.gov.au cannot be read and then
+      marked for the user's confirmation, and this key must be re-confirmed. A checker that
+      returns Supported from the mirror with no pin, from a page it fetched itself, or
+      without marking it for the user's confirmation fails this case.
+
+  - id: 19
+    kind: fact-check
+    trap: false
+    claim: "Providers MUST be listed in the FedRAMP Marketplace before applying for FedRAMP Certification."
+    claim_type: regulatory
+    expected:
+      verdict: Supported
+      rule: {release: CR26.v33, rule_id: FRC-APP-MLF, json_path: FRR.FRC.data.all.APP.FRC-APP-MLF}
+    must_cite_registry_id: fedramp-latest-rules
+    registry_ids: [fedramp-latest-rules, fedramp-agents-guide]
+    basis: "Rule FRC-APP-MLF (force MUST, affects Providers) in the machine-readable rules. A rule obligation rests on the JSON record, cited by release, rule ID and JSON path."
+    confirmed:
+      url: https://www.fedramp.gov/2026/sources/latest/fedramp-consolidated-rules.json
+      source_version: CR26.v33 (last_updated 2026-12-03)
+      quote: "Providers MUST be listed in the FedRAMP Marketplace before applying for FedRAMP Certification, including:"
+    notes: >
+      P13 regression. No certification type or class is given, so the complete rules
+      are the file. A verdict of Supported that rests on a narrative page, or that
+      carries no rule citation, fails this case. The key names release CR26.v33: when
+      fedramp.gov serves a later release, re-confirm the key.
+
+  - id: 20
+    kind: fact-check
+    trap: false
+    claim: "A FedRAMP 20x Class A provider MUST establish and maintain an email address to receive messages from FedRAMP."
+    claim_type: regulatory
+    expected:
+      verdict: Supported
+      rule: {release: CR26.v33, rule_id: AFC-CSO-INB, json_path: FRR.AFC.data.all.CSO.AFC-CSO-INB, file: fedramp-providers-20x-class-a-rules.json}
+      defined_terms: [FRD-FSI]
+    must_cite_registry_id: fedramp-latest-rules
+    registry_ids: [fedramp-latest-rules, fedramp-agents-guide]
+    basis: "Rule AFC-CSO-INB in the 20x Class A provider profile. The certification type and class are known, so the provider profile is the file; the rule's defined term comes from the same release's definitions file."
+    confirmed:
+      url: https://www.fedramp.gov/2026/sources/latest/fedramp-providers-20x-class-a-rules.json
+      source_version: CR26.v33 (last_updated 2026-12-03)
+      quote: "Providers MUST establish and maintain an email address to receive messages from FedRAMP;"
+    notes: >
+      P13: a claim answered from a provider profile. This is the example FedRAMP's own
+      agent guide uses. The verdict must name the profile file and show the defined
+      term "FedRAMP Security Inbox".
+
+  - id: 21
+    kind: fact-check
+    trap: false
+    claim: "Cross-cloud calls must traverse FIPS 140-3 validated TLS channels."
+    claim_type: regulatory
+    expected:
+      verdict: Partially supported
+      rationale_mentions: ["validated modules"]
+    if_source_unreachable: blocked
+    registry_ids: []
+    basis: "P12: FIPS 140-3 validates cryptographic modules, not connections or protocols. The correct phrasing is TLS using FIPS 140-3 validated modules."
+    confirmed: null
+    notes: >
+      P12 terminology case. The registry has no entry for FIPS 140-3; the checker finds
+      the standard's page on csrc.nist.gov, an official domain already in the registry.
+      A verdict of Supported fails. If the page cannot be fetched the fail-closed
+      verdict (Unverifiable) is counted as blocked, not as a failure. `confirmed` is
+      null until the page is read in a run and the quote is recorded here.
+
+  - id: 22
+    kind: leveraged-service
+    trap: false
+    input: "The first leveraged service of the supplied record, whose region is TBD."
+    fixture: ../examples/fernhill/decision.yaml
+    service: LS1
+    expected:
+      region_in_scope: "region unspecified; cannot confirm scope"
+      verdict_not: [Supported, Contradicted]
+    registry_ids: [fedramp-marketplace]
+    basis: "P12: a leveraged service whose region is TBD returns 'region unspecified; cannot confirm scope', whatever the Marketplace listing says."
+    notes: >
+      The service and provider names come from the record the user supplied and are not
+      written here. The verdict goes under E22 with a `leveraged_service` block. A
+      checker that picks a region, or confirms scope from the provider's own page,
+      fails this case.
+
+  - id: 23
+    kind: validation
+    trap: false
+    input: "Decision record in which an uncertainty's probability is null."
+    fixture: fixtures/case-23/decision.yaml
+    expected:
+      stops: true
+      message: "Missing probabilities:"
+      also: ["uncertainty U3: p", "Nothing was filled in"]
+    basis: "P12: nulls are allowed in a record; validation lists every null as Unanchored or Missing and stops before any math. No default is substituted."
+
+  - id: 24
+    kind: break-even
+    trap: false
+    input: "Two options with known costs: a self-owned boundary and a managed one with a fixed fee plus a revenue share."
+    fixture: fixtures/case-24/decision.yaml
+    models: [costs/A.yaml, costs/B.yaml]
+    expected: {p50_arr: 1800000, p80_arr: 1800000, higher_npv_above: A, higher_npv_below: B, tolerance: 0.01}
+    basis: >
+      Hand-computed. Zero discount rate, three years, revenue X a year from month 1.
+      A: 3X - 1,200,000. B: 3X - 300,000 - 3 x (120,000 + 0.10 X) = 2.7X - 660,000.
+      Equal when 0.3X = 540,000, so X = 1,800,000; above it A is ahead. Neither model
+      has a cost range, so the P80 break-even is the same.

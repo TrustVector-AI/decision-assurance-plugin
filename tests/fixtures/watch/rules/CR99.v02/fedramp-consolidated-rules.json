@@ -1,0 +1,162 @@
+{
+  "info": {
+    "title": "EXAMPLE consolidated rules (test fixture)",
+    "version": "02",
+    "last_updated": "2099-02-01",
+    "meta": {
+      "baseline": "CR99"
+    }
+  },
+  "FRD": {
+    "info": {
+      "name": "EXAMPLE Definitions",
+      "effective": {
+        "is": "required",
+        "date": {
+          "obtain": "2099-01-05"
+        }
+      }
+    },
+    "data": {
+      "all": {
+        "FRD-EXA": {
+          "term": "Example Term",
+          "definition": "EXAMPLE definition.",
+          "alts": [
+            "example term"
+          ],
+          "updated": [
+            {
+              "date": "2099-01-05",
+              "comment": "EXAMPLE launch."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "FRR": {
+    "EXA": {
+      "info": {
+        "name": "EXAMPLE Process",
+        "short_name": "EXA",
+        "effective": {
+          "is": "required",
+          "date": {
+            "obtain": "2099-01-05",
+            "grace": {
+              "default": "2099-09-01"
+            }
+          }
+        },
+        "subsets": {
+          "CSO": {
+            "name": "EXAMPLE provider responsibilities",
+            "description": "EXAMPLE",
+            "applicability": {
+              "types": [
+                "20x",
+                "Rev5"
+              ],
+              "paths": [
+                "Program"
+              ],
+              "classes": [
+                "A",
+                "B",
+                "C"
+              ],
+              "affects": [
+                "Providers"
+              ]
+            }
+          }
+        }
+      },
+      "data": {
+        "all": {
+          "CSO": {
+            "EXA-CSO-KEP": {
+              "name": "Kept rule",
+              "statement": "EXAMPLE: Providers MUST keep this rule unchanged.",
+              "force": "MUST",
+              "affects": [
+                "Providers"
+              ],
+              "updated": [
+                {
+                  "date": "2099-01-05",
+                  "comment": "EXAMPLE launch."
+                }
+              ]
+            },
+            "EXA-CSO-CHG": {
+              "name": "Changed rule",
+              "statement": "EXAMPLE: Providers MUST review the example every month.",
+              "force": "MUST",
+              "affects": [
+                "Providers"
+              ],
+              "timeframe_type": "months",
+              "timeframe_num": 1,
+              "updated": [
+                {
+                  "date": "2099-02-01",
+                  "comment": "EXAMPLE: raised from SHOULD to MUST and shortened to one month."
+                },
+                {
+                  "date": "2099-01-05",
+                  "comment": "EXAMPLE launch."
+                }
+              ]
+            },
+            "EXA-CSO-ADD": {
+              "name": "Added rule",
+              "statement": "EXAMPLE: Providers MUST do the newly added thing.",
+              "force": "MUST",
+              "affects": [
+                "Providers"
+              ],
+              "updated": [
+                {
+                  "date": "2099-02-01",
+                  "comment": "EXAMPLE: new rule."
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "KSI": {
+    "EXA": {
+      "id": "KSI-EXA",
+      "name": "EXAMPLE theme",
+      "indicators": {
+        "KSI-EXA-ONE": {
+          "name": "EXAMPLE indicator",
+          "statement": "EXAMPLE indicator statement.",
+          "controls": [
+            "ac-2"
+          ],
+          "updated": [
+            {
+              "date": "2099-01-05",
+              "comment": "EXAMPLE launch."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "CTL": {
+    "AC": {
+      "AC-02": {
+        "guidance": [
+          "EXAMPLE guidance."
+        ]
+      }
+    }
+  }
+}

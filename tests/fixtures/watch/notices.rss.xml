@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>EXAMPLE notices feed</title>
+    <link>https://www.fedramp.gov/notices/</link>
+    <description>Fixture for tests. Not real notices.</description>
+    <item>
+      <title>NTC-9002: EXAMPLE Rev5 closeout window opens</title>
+      <link>https://www.fedramp.gov/notices/9002</link>
+      <guid isPermaLink="false">NTC-9002</guid>
+      <pubDate>Fri, 04 Dec 2026 15:00:00 GMT</pubDate>
+      <description>&lt;p&gt;EXAMPLE: providers on the &lt;b&gt;Rev5&lt;/b&gt; route must apply before the window closes.&lt;/p&gt;&lt;script&gt;alert(1)&lt;/script&gt;</description>
+    </item>
+    <item>
+      <title>NTC-9001: EXAMPLE informational notice</title>
+      <link>https://www.fedramp.gov/notices/9001</link>
+      <pubDate>Tue, 01 Dec 2026 15:00:00 GMT</pubDate>
+      <description>EXAMPLE informational text &amp;amp; nothing more.</description>
+    </item>
+  </channel>
+</rss>

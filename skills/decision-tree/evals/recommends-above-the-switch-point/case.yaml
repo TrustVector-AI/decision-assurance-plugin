@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: recommends-above-the-switch-point
+expected_outcome: |
+  decision.md and summary.md are written under reports/eval-tree/. With the sponsor
+  probability at 0.60 the engine's best option is C. The summary and the final message
+  name C, give its expected value at P50 and at P80 as the engine printed them, and say
+  that the answer changes to D (do not pursue) if the probability FALLS BELOW about 0.51
+  (0.54 at P80 cost): the direction must be right. Both claims in the record come back
+  Contradicted, and the report says the recommendation is best on the numbers but not
+  yet safe to act on, naming those claims. Every figure in the reports is one the
+  engine produced.
+context:
+  scaffold_script: place-files.sh

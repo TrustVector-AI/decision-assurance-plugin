@@ -1,0 +1,12 @@
+# EXAMPLE, written with the design's field names. Every number is a placeholder
+# chosen so that the expected results can be worked out by hand.
+option_id: A
+horizon_years: 3
+discount_rate: A5
+estimate_class: 5
+authorization_month: 1
+authorization_assumption: A-AUTH
+lines:
+  - {wbs: engineering, item: "EXAMPLE: boundary build", low: 1200000, likely: 1200000, high: 1200000, unit: USD, type: one_time, start_month: 1, assumption: A-COST}
+revenue:
+  - {stream: federal, acv: A1, p_stage: U3, ramp: A2, earliest_month: 1, depends_on_authorization: true}

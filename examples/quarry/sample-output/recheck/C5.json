@@ -1,0 +1,12 @@
+{
+  "claim_id": "C5",
+  "verifier": "decision-assurance:source-verifier",
+  "reply": {
+    "verdict": "Partially supported",
+    "quote": "not later than 72 hours after having become aware of it, notify the personal data breach to the Commission",
+    "source_version": "Latest available (Revised); Art. 33(1) last amended 30.9.2026 by S.I. 2026/386",
+    "retrieved_at": "2026-12-09",
+    "rationale": "The 72-hour, where-feasible limit after becoming aware matches, with the exception for breaches unlikely to risk individuals' rights. But since 30.9.2026 the text names the recipient as \"the Commission\", not the Commissioner/ICO as the claim says. The claim also omits \"without undue delay\". Timing supported; regulator wording differs at the as-of date.",
+    "superseding_url": null
+  }
+}

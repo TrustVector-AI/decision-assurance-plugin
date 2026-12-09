@@ -1,0 +1,22 @@
+{
+  "name": "decision-assurance",
+  "version": "0.4.0",
+  "description": "Fact-checks GRC and compliance claims against official sources fetched live, verifies cost/ROI estimates, and evaluates decisions. Add-on libraries: SOC 2, ISO, GDPR, EU AI Act, DORA, AIUC-1, MTCS.",
+  "license": "MIT",
+  "keywords": [
+    "grc",
+    "compliance",
+    "fact-check",
+    "fedramp",
+    "irap",
+    "soc2",
+    "iso27001",
+    "gdpr",
+    "eu-ai-act",
+    "dora",
+    "decision-analysis"
+  ],
+  "author": {
+    "name": "Ed Mayberry"
+  }
+}

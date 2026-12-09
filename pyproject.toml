@@ -1,0 +1,24 @@
+[project]
+name = "decision-assurance"
+version = "0.4.0"
+description = "Claude Code plugin that fact-checks GRC decisions against official sources, verifies cost/ROI estimates, and evaluates decision trees."
+license = "MIT"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pydantic>=2,<3",
+    "PyYAML>=6",
+    "openpyxl>=3.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

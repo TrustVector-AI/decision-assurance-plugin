@@ -1,0 +1,82 @@
+# Regulatory Watch sources. Read by scripts/watch_fetch.py (standard library only,
+# so keep to this simple layout: top-level keys holding lists; values are scalars or
+# inline lists).
+#
+# allowed_hosts is the ONLY set of hosts scripts/watch_fetch.py, scripts/rules_diff.py
+# and scripts/ism_diff.py may contact, by HTTPS GET. Adding a host here widens what
+# those scripts can reach: do it deliberately.
+allowed_hosts:
+  - www.fedramp.gov
+  - fedramp.gov
+  - github.com
+  - raw.githubusercontent.com
+  - fedramp.github.io
+  - www.cyber.gov.au
+  - cyber.gov.au
+
+feeds:
+  - id: fedramp-notices                 # formal public notices (NTC-xxxx)
+    url: https://www.fedramp.gov/notices/rss.xml
+    tier: T3
+    registry_id: fedramp-notices-rss
+  - id: fedramp-changelog               # blog posts, RFCs, site and rules updates
+    url: https://www.fedramp.gov/changelog/rss.xml
+    tier: T3
+    registry_id: fedramp-changelog-rss
+  - id: fedramp-rules-releases          # formal Consolidated Rules releases
+    url: https://github.com/FedRAMP/rules/releases.atom
+    tier: T2
+    registry_id: fedramp-rules-repo
+  - id: fedramp-rules-tags
+    url: https://github.com/FedRAMP/rules/tags.atom
+    tier: T2
+    registry_id: fedramp-rules-repo
+  - id: fedramp-markdown-releases       # generated markdown companion
+    url: https://github.com/FedRAMP/2026-markdown/releases.atom
+    tier: T2-derived
+    registry_id: fedramp-2026-markdown
+  - id: asd-ism-oscal-releases          # GitHub MIRROR, used only to detect releases
+    url: https://github.com/AustralianCyberSecurityCentre/ism-oscal/releases.atom
+    tier: detection-only
+    registry_id: asd-ism-oscal-mirror
+
+# pages_to_poll: pages with no feed, watched by content hash.
+#
+# DROPPED on 2026-12-05 because it does not respond to scripts from this machine
+# (connection accepted, then a timeout or reset; WebFetch times out too):
+#
+#   - id: asd-ism-oscal-index           # authoritative ISM OSCAL release list
+#     url: https://www.cyber.gov.au/ism/oscal
+#     tier: T2
+#     registry_id: asd-ism-oscal
+#
+# Until it answers, a new ISM release is noticed only through the mirror's feed
+# above (detection only). To restore it, move the four lines under `pages_to_poll:`
+# and run `python3 scripts/watch_fetch.py --check`.
+pages_to_poll:
+  # FedRAMP's instructions for agents and the pages they rest on. A change in any of
+  # them shows in the digest: the fact checker's method follows this guidance.
+  - id: fedramp-agents-guide            # Source Data page; the AGENTS section is on it
+    url: https://www.fedramp.gov/2026/sources/
+    tier: T3
+    registry_id: fedramp-agents-guide
+  - id: fedramp-latest-rules            # the download list and the release it names
+    url: https://www.fedramp.gov/2026/sources/rules/
+    tier: T2
+    registry_id: fedramp-latest-rules
+  - id: fedramp-llms-index              # page index for agents
+    url: https://www.fedramp.gov/2026/llms.txt
+    tier: T3
+    registry_id: fedramp-llms
+  - id: fedramp-llms-full               # full narrative text for agents
+    url: https://www.fedramp.gov/2026/llms-full.txt
+    tier: T3
+    registry_id: fedramp-llms
+
+optional_gh:                            # only if `gh auth status` succeeds; read-only
+  - repo: FedRAMP/rules
+    kinds: [issues]
+  - repo: FedRAMP/2026
+    kinds: [issues, discussions]
+  - repo: FedRAMP/community
+    kinds: [discussions]

@@ -1,0 +1,91 @@
+{
+ "catalog": {
+  "uuid": "00000000-0000-4000-8000-000002099062",
+  "metadata": {
+   "title": "EXAMPLE E8_ML1 baseline",
+   "version": "2099.06.2",
+   "oscal-version": "1.1.2"
+  },
+  "groups": [
+   {
+    "title": "Guidelines for examples",
+    "props": [
+     {
+      "name": "sort-id",
+      "value": "catalog[1].group[01]"
+     }
+    ],
+    "groups": [
+     {
+      "title": "Example section",
+      "groups": [
+       {
+        "title": "Example topic",
+        "controls": [
+         {
+          "id": "ism-9005",
+          "class": "ISM-control",
+          "title": "Control: ism-9005",
+          "props": [
+           {
+            "name": "sort-id",
+            "value": "catalog[1].group[01].group[1].group[01].control[9005]"
+           },
+           {
+            "name": "revision",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "0"
+           },
+           {
+            "name": "updated",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "Jun-99"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "P"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "S"
+           },
+           {
+            "name": "applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "TS"
+           },
+           {
+            "name": "essential-eight-applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "ML1"
+           },
+           {
+            "name": "essential-eight-applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "ML2"
+           },
+           {
+            "name": "essential-eight-applicability",
+            "ns": "https://cyber.gov.au/ns/ism/oscal/3.0",
+            "value": "ML3"
+           }
+          ],
+          "parts": [
+           {
+            "id": "ism-9005_smt",
+            "name": "statement",
+            "prose": "EXAMPLE: Example phishing-resistant authentication is used."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

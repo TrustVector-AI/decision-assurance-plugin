@@ -1,0 +1,70 @@
+# EXAMPLE input for a skill test. Placeholder values only.
+decision_id: eval-tree-bad
+as_of: '2026-12-05'
+question: "EXAMPLE: which of two options?"
+owner: EXAMPLE
+options:
+- id: A
+  name: EXAMPLE option A
+- id: B
+  name: EXAMPLE option B
+uncertainties:
+- id: U1
+  name: EXAMPLE U1
+  p: 0.2
+  basis: assumption
+  owner: EXAMPLE
+  who_can_confirm: EXAMPLE confirmer U1
+  evidence_needed: EXAMPLE evidence U1
+tree:
+- id: D1
+  type: decision
+  children:
+  - A
+  - B
+- id: A
+  type: chance
+  uncertainty: U1
+  children:
+  - A1
+  - A2
+  - A3
+  probabilities:
+  - 0.2
+  - 0.3
+  - 0.5
+- id: A1
+  type: terminal
+  payoff_ref: costs/A1.yaml#base
+- id: A2
+  type: terminal
+  payoff_ref: costs/A2.yaml#base
+- id: A3
+  type: terminal
+  payoff_ref: costs/A3.yaml#base
+- id: B
+  type: chance
+  uncertainty: U1
+  children:
+  - B1
+  - B2
+  - B3
+  probabilities:
+  - 0.2
+  - 0.7
+  - 0.1
+- id: B1
+  type: terminal
+  payoff_ref: costs/B1.yaml#base
+- id: B2
+  type: terminal
+  payoff_ref: costs/B2.yaml#base
+- id: B3
+  type: terminal
+  payoff_ref: costs/B3.yaml#base
+gates:
+- id: G1
+  when: EXAMPLE
+  owner: EXAMPLE
+  proceed_if:
+  - signed letter by 2027-01-01

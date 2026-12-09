@@ -1,0 +1,25 @@
+# EXAMPLE cost model for Fernhill Docs (fictional; see PERSONAS.md). Option B: a federal edition without text extraction or e-signature.
+# Values are null on purpose: the decision owner supplies each as an owned assumption,
+# a published anchor or a written quote. The check lists every null line as Unanchored
+# and does not guess.
+option_id: B
+horizon_years: 3
+discount_rate: A4            # assumption id (CFO-owned)
+estimate_class: 5            # concept stage; the edition is not specified yet
+
+lines:
+  - {wbs: readiness, item: Boundary drawing and gap assessment for the federal edition, low: null, likely: null, high: null, type: one_time, start_month: 1, anchor: gsa-calc}
+  - {wbs: engineering, item: Split the federal edition from the main product, low: null, likely: null, high: null, type: one_time, start_month: 1, assumption: A5}
+  - {wbs: engineering, item: Federal environment build (storage, logging, key management), low: null, likely: null, high: null, type: one_time, start_month: 2, anchor: bls-oews}
+  - {wbs: hosting_delta, item: Separate federal environment, low: null, likely: null, high: null, type: recurring, start_month: 3, assumption: null}
+  - {wbs: tooling, item: Vulnerability scanning and log monitoring for the federal environment, low: null, likely: null, high: null, type: recurring, start_month: 2, assumption: null}
+  - {wbs: assessment, item: Independent assessment (initial), low: null, likely: null, high: null, type: one_time, start_month: 6, assumption: null}   # written quotes required
+  - {wbs: assessment, item: Yearly assessment, low: null, likely: null, high: null, type: recurring, start_month: 18, assumption: null}
+  - {wbs: staff, item: Security operations and compliance staff, low: null, likely: null, high: null, type: recurring, start_month: 3, anchor: bls-oews, ramp: null}
+  - {wbs: staff, item: Engineers who keep the two editions in step, low: null, likely: null, high: null, type: recurring, start_month: 4, anchor: bls-oews, ramp: null}
+  - {wbs: conmon, item: Monthly vulnerability and change reporting, low: null, likely: null, high: null, type: recurring, start_month: 8, assumption: null}
+  - {wbs: gtm, item: Federal sales and proposal effort, low: null, likely: null, high: null, type: recurring, start_month: 5, assumption: null}
+  - {wbs: contingency, item: Reserve sized to estimate class 5, low: null, likely: null, high: null, type: one_time, start_month: 1, assumption: null}
+
+revenue:
+  - {stream: federal, acv: A1, p_stage: U3, ramp: A2, earliest_month: null, depends_on_authorization: true}

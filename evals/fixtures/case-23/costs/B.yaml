@@ -1,0 +1,14 @@
+# EXAMPLE, written with the design's field names. Every number is a placeholder
+# chosen so that the expected results can be worked out by hand.
+option_id: B
+horizon_years: 3
+discount_rate: A5
+estimate_class: 5
+authorization_month: 1
+authorization_assumption: A-AUTH
+lines:
+  - {wbs: engineering, item: "EXAMPLE: re-platform", low: 300000, likely: 300000, high: 300000, unit: USD, type: one_time, start_month: 1, assumption: A-COST}
+  - {wbs: managed_boundary_fee, item: "EXAMPLE: provider platform fee", fixed_annual: {low: 120000, likely: 120000, high: 120000}, revenue_share_pct: {low: 0.10, likely: 0.10, high: 0.10}, annual_minimum: 0, type: recurring, start_month: 1, assumption: A-COST}
+  - {wbs: exit_cost, item: "EXAMPLE: cost to move off the provider", low: 200000, likely: 300000, high: 400000, unit: USD, type: contingent, start_month: null, assumption: A-COST}
+revenue:
+  - {stream: federal, acv: A1, p_stage: U3, ramp: A2, earliest_month: 1, depends_on_authorization: true}

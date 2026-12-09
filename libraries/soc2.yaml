@@ -1,0 +1,96 @@
+# Add-on library. Format: references/REGISTRY_FORMAT.md, "Add-on libraries".
+# Every entry was fetched on its last_verified date; nothing here comes from memory.
+library: soc2
+title: SOC 2 Type 2 and the five Trust Services Criteria
+publisher: AICPA & CIMA (Assurance Services Executive Committee)
+description: >-
+  The criteria a SOC 2 examination reports against (security, availability, processing
+  integrity, confidentiality, privacy), the AICPA guide that governs SOC 2 Type 1 and
+  Type 2 examinations, and the proposed 2027 revision. The criteria are a free download
+  that may need a free AICPA account; the SOC 2 guide is sold. Put copies you are
+  entitled to in the library's copies folder (uv run python -m scripts.libraries copies soc2).
+covers: [security, availability, processing-integrity, confidentiality, privacy, soc2-type-2]
+guidance:
+- >-
+  SOC 2 has no prescribed set of controls. The Trust Services Criteria set out what the
+  system must achieve; each service organization writes its own controls to meet them,
+  and its auditor tests those. Judge "SOC 2 requires <a control>" (MFA, a penetration
+  test, an uptime figure, a password length) against the criterion text in the user's
+  copy of the criteria (aicpa-tsc-2017). If the criterion does not name that control,
+  the claim is not Supported: say which criterion the control could serve, and that the
+  choice of control is the organization's.
+- >-
+  A vendor's or consultant's SOC 2 control library (a compliance platform's templates, a
+  readiness firm's list) is that firm's way of meeting the criteria. It is T5: it can
+  show which criterion a control maps to, never what SOC 2 requires.
+- >-
+  Which categories a report covers (security always, others by choice), how many
+  criteria there are, and the criterion ids (CC1.1 to CC9.2, A1, PI1, C1, P1 to P8) are
+  checked against the user's copy of the criteria. What a Type 1 or a Type 2 report
+  covers, and the examination period, rest on the SOC 2 guide (aicpa-soc2-guide).
+- >-
+  A claim about one organization's SOC 2 (that it holds a Type 2 report, its period, its
+  categories, any exceptions) rests on that report or its bridge letter, supplied by the
+  user. A trust page or a sales answer is the organization's own statement.
+entries:
+- id: aicpa-tsc-2017
+  title: 2017 Trust Services Criteria (With Revised Points of Focus – 2022)
+  tier: T2
+  url: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  topics: [soc2, trust-services-criteria, tsc, common-criteria, security, availability, processing-integrity, confidentiality, privacy]
+  doc_version: "2017 Trust Services Criteria (With Revised Points of Focus – 2022)"
+  last_verified: '2026-12-07'
+  access: restricted
+  user_copy: true
+  pinned_quotes:
+  - "2017 Trust Services Criteria (With Revised Points of Focus – 2022)"
+  - Download the Trust Services Criteria with Copyright Information
+  notes: >-
+    Read 2026-12-07: the download page (dated Sep 30, 2023; Trust-services-criteria.pdf,
+    554.3 KB) names the five categories. The PDF itself was not read: the page offers it
+    behind a free AICPA account. A claim about what a criterion says rests on the user's
+    copy of the PDF (copies folder, aicpa-tsc-2017.pdf). T2 here means binding on a SOC 2
+    examination; the criteria are not law.
+- id: aicpa-tsc-2027-exposure-draft
+  title: "AICPA Exposure Drafts: Proposed 2027 SOC 2® Trust Services Criteria and Description Criteria"
+  tier: T3
+  url: https://www.aicpa-cima.com/resources/download/aicpa-exposure-drafts-proposed-2027-soc-2-trust-services-criteria-and-description-criteria
+  topics: [soc2, trust-services-criteria, tsc, proposed-revision]
+  doc_version: "Nov 16, 2026"
+  last_verified: '2026-12-07'
+  access: restricted
+  user_copy: true
+  pinned_quotes:
+  - "AICPA Exposure Drafts: Proposed 2027 SOC 2® Trust Services Criteria and Description Criteria"
+  - The AICPA Assurance Services Executive Committee (ASEC) has issued exposure drafts of proposed revisions
+  notes: >-
+    Proposed, not in force. A claim about the criteria in force never rests on this
+    entry; a claim that the criteria are changing may. The draft PDFs were not read on 2026-12-07
+    (the page asks for a free account); no comment deadline was shown.
+- id: aicpa-soc2-guide
+  title: SOC 2® Reporting on an Examination of Controls at a Service Organization Relevant to Security, Availability, Processing Integrity, Confidentiality, or Privacy
+  tier: T3
+  url: https://www.aicpa-cima.com/cpe-learning/publication/soc-2-reporting-on-an-examination-of-controls-at-a-service-organization-relevant-to-security-availability-processing-integrity-confidentiality-or-privacy
+  topics: [soc2, soc2-type-1, soc2-type-2, examination, attestation, description-criteria]
+  doc_version: "Updated as of October 15, 2022"
+  last_verified: '2026-12-07'
+  access: restricted
+  user_copy: true
+  pinned_quotes:
+  - Updated as of October 15, 2022, this authoritative guide is the most important resource
+  notes: >-
+    Sold (e-book, product number AAGSOP22E, read 2026-12-07). What a Type 2 report
+    covers, and how a period of examination works, rests on the user's licensed copy.
+- id: aicpa-soc-suite
+  title: "System and Organization Controls: SOC Suite of Services"
+  tier: T3
+  url: https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
+  topics: [soc2, soc-reports, overview]
+  doc_version: null
+  last_verified: '2026-12-07'
+  access: ok
+  pinned_quotes:
+  - "System and Organization Controls: SOC Suite of Services"
+  notes: >-
+    AICPA's SOC overview page. It holds no criteria text; use it to find current documents
+    (on 2026-12-07 it listed the proposed 2027 criteria).

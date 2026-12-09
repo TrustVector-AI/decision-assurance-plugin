@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.decision-assurance.regulatory-watch</string>
+
+    <!-- Runs the Regulatory Watch fetcher once a day. Standard library only, so the
+         system Python is enough. It makes HTTPS GET requests only to the hosts in
+         watch/feeds.yaml (the first line of its output names the feeds file it read).
+         It writes its inbox and state to the state folder (scripts/state.py); the two
+         log files named below go to watch/logs/ in the plugin folder.
+         A template: the README in this folder gives the command that fills in the
+         plugin folder. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>__PLUGIN_ROOT__/scripts/watch_fetch.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__PLUGIN_ROOT__</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>6</integer>
+        <key>Minute</key>
+        <integer>47</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__PLUGIN_ROOT__/watch/logs/watch.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__PLUGIN_ROOT__/watch/logs/watch.err.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>
