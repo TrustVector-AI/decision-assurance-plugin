@@ -11,10 +11,12 @@ import http.client
 import importlib.util
 import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
+import zlib
 from pathlib import Path
 
 import pytest
@@ -140,6 +142,57 @@ def test_a_word_ending_in_a_pattern_and_a_user_name_in_a_url_are_not_personal_da
     assert pp.text_problems(f"needs_{two}") == ["a first name on its own"]
     assert any("email" in item for item in pp.text_problems(f"mail jane.doe{at}fedramp.gov"))
     assert any("email" in item for item in pp.text_problems(f"see https://x.gov/ and jane{at}agency.gov"))
+
+
+def png(width: int = 512, height: int = 512, extra: tuple[tuple[bytes, bytes], ...] = (),
+        tail: bytes = b"") -> bytes:
+    """A small valid PNG of one grey level, with any extra chunks before the image data."""
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    rows = (b"\x00" + b"\x80" * width) * height
+    parts = [chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))]
+    parts += [chunk(kind, body) for kind, body in extra]
+    parts += [chunk(b"IDAT", zlib.compress(rows, 9)), chunk(b"IEND", b"")]
+    return b"\x89PNG\r\n\x1a\n" + b"".join(parts) + tail
+
+
+ICON_PATH = ".claude-plugin/icon.png"
+
+
+def test_the_plugin_icon_is_the_one_file_that_ships_without_being_text(pp, tmp_path):
+    tree = write_tree(tmp_path / "tree", {**tree_files(pp), ICON_PATH: png()})
+    assert pp.problems(tree) == []
+    elsewhere = write_tree(tmp_path / "other", {**tree_files(pp), "docs/icon.png": png()})
+    assert any("docs/icon.png: not UTF-8 text" in item for item in pp.problems(elsewhere))
+
+
+BAD_ICONS = {
+    "not a PNG": (lambda: b"\x00\x01 not an image", "not a PNG"),
+    "text that is named icon.png": (lambda: b"just words\n", "not a PNG"),
+    "a text chunk": (lambda: png(extra=((b"tEXt", b"Author\x00someone"),)), "tEXt"),
+    "an international text chunk": (lambda: png(extra=((b"iTXt", b"Comment\x00\x00\x00\x00\x00words"),)), "iTXt"),
+    "camera data": (lambda: png(extra=((b"eXIf", b"MM\x00*\x00\x00\x00\x08"),)), "eXIf"),
+    "bytes after the image": (lambda: png(tail=b"notes kept after the end"), "after the end"),
+    "not square": (lambda: png(600, 512), "square"),
+    "too small": (lambda: png(256, 256), "512"),
+    "too large": (lambda: png(2049, 2049), "2048"),
+    "a broken checksum": (lambda: png()[:-5] + b"\x00" + png()[-4:], "checksum"),
+    "cut short": (lambda: png()[:60], "cut short"),
+}
+
+
+@pytest.mark.parametrize("what", sorted(BAD_ICONS))
+def test_an_icon_the_scan_cannot_vouch_for_is_refused(pp, tmp_path, what):
+    make, word = BAD_ICONS[what]
+    tree = write_tree(tmp_path / "tree", {**tree_files(pp), ICON_PATH: make()})
+    found = pp.problems(tree)
+    assert found and all(item.startswith(ICON_PATH) for item in found), found
+    assert any(word in item for item in found), found
+
+
+def test_an_icon_over_two_megabytes_is_refused(pp, monkeypatch):
+    monkeypatch.setattr(pp, "ICON_MAX_BYTES", 100)
+    assert any("too big" in item for item in pp.icon_problems(png()))
 
 
 @pytest.mark.parametrize("what", PLANTED)

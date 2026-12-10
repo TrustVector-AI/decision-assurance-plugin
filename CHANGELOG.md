@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.4.0 (unreleased): first public release
+## 0.4.1 (2026-12-10)
+
+- A plugin icon (`.claude-plugin/icon.png`): a decision with two branches, one of them
+  checked. No skill, command, script or check changed.
+
+## 0.4.0 (2026-12-09): first public release
 
 - Documentation: getting started, a page per skill, one page for the commands,
   concepts, add-on libraries, scripts, FAQ, and five walkthroughs (four worked

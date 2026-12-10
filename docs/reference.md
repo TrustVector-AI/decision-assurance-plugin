@@ -21,7 +21,7 @@ the decision, its claims and its assumptions. The plugin:
 It never supplies a number. A gap stays a gap: unverified claims are *Unverifiable*,
 unbacked costs are *Unanchored*, and judgments stay *assumptions* with an owner.
 
-Version 0.4.0. Runs locally.
+Version 0.4.1. Runs locally.
 
 ## What it will not do
 
