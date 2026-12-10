@@ -21,7 +21,7 @@ the decision, its claims and its assumptions. The plugin:
 It never supplies a number. A gap stays a gap: unverified claims are *Unverifiable*,
 unbacked costs are *Unanchored*, and judgments stay *assumptions* with an owner.
 
-Version 0.4.1. Runs locally.
+Version 0.4.2. Runs locally.
 
 ## What it will not do
 
@@ -623,6 +623,7 @@ plugin copies under `<root>/_templates` on every invocation.
 
 ```
 .claude-plugin/plugin.json   manifest
+robots.md                    for bots and agents: how to install and use the plugin
 skills/                      fact-check, cost-roi-verify, decision-tree, regulatory-watch
 agents/source-verifier.md    independent re-check; sees only a claim and a URL
 commands/                    /setup, /assure, /registry-refresh, /regulatory-watch, /learn-review

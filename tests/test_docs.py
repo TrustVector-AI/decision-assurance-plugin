@@ -147,3 +147,26 @@ def test_the_readme_names_the_version_that_ships():
 
     version = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())["version"]
     assert f"early release ({version})" in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_the_page_for_agents_says_how_to_install_and_use_the_plugin():
+    page = (ROOT / "robots.md").read_text(encoding="utf-8")
+    flat = " ".join(page.split())
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for line in ("/plugin marketplace add TrustVector-AI/decision-assurance-plugin",
+                 "/plugin install decision-assurance@decision-assurance"):
+        assert line in readme and line in page
+    assert "claude plugin marketplace add TrustVector-AI/decision-assurance-plugin" in page
+    assert "claude plugin install decision-assurance@decision-assurance" in page
+    assert "/decision-assurance:setup" in page and "Restart Claude Code" in flat
+    for skill in (ROOT / "skills").glob("*/SKILL.md"):
+        assert f"`{skill.parent.name}`" in page, skill.parent.name
+    for command in (ROOT / "commands").glob("*.md"):
+        assert f"/decision-assurance:{command.stem}" in page, command.stem
+    # what an agent must not do for the person
+    assert "Never approve" in flat and "only when the person asks" in flat
+    assert "can be wrong" in flat
+    # the pages a reader starts from point to it
+    assert "(robots.md)" in readme
+    assert "(robots.md)" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+

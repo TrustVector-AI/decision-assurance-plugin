@@ -1,5 +1,8 @@
 # Repository guide for agents
 
+This page is for an agent that is changing this repository. To install or use the
+plugin, read [robots.md](robots.md).
+
 ## Purpose
 
 This repository is **decision-assurance**, a Claude Code plugin for governance, risk and
@@ -26,7 +29,9 @@ expected value. The plugin's behaviour lives in `skills/*/SKILL.md`,
 
 | Location | Purpose |
 | --- | --- |
-| `.claude-plugin/` | Plugin manifest and marketplace file |
+| `.claude-plugin/` | Plugin manifest, marketplace file and icon |
+| `.claude/CLAUDE.md` | Project context Claude Code loads for work in this repository |
+| `robots.md` | How an agent installs and uses the plugin |
 | `skills/` | The four skills: fact-check, cost-roi-verify, decision-tree, regulatory-watch |
 | `commands/` | Slash commands: assure, setup, registry-refresh, regulatory-watch, learn-review |
 | `agents/` | The source-verifier subagent used for independent re-checks |

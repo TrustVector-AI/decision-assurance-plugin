@@ -17,7 +17,7 @@ It never supplies a number or a fact from memory. A claim it cannot check is
 *Unverifiable*, a cost without a source is *Unanchored*, and a judgment stays an
 *assumption* with an owner.
 
-> **Status:** early release (0.4.1). Free and open source under the [MIT licence](LICENSE).
+> **Status:** early release (0.4.2). Free and open source under the [MIT licence](LICENSE).
 > It is a checking aid, not legal, audit or financial advice.
 
 The tool can be wrong. A *Supported* verdict means the quoted source said so on the
@@ -89,6 +89,7 @@ own settings and history are kept.
 | [Scripts](docs/scripts.md) | The command-line tools behind the skills |
 | [Full reference](docs/reference.md) | Every field, rule and guardrail in one page |
 | [FAQ](docs/faq.md) | Common questions |
+| [For bots and agents](robots.md) | How an AI agent installs and uses the plugin |
 
 ## What it will not do
 

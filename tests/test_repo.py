@@ -5,8 +5,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_claude_md_exists():
-    assert (ROOT / "CLAUDE.md").is_file()
+def test_the_project_context_is_not_at_the_plugin_root():
+    # Claude Code reads .claude/CLAUDE.md as project context for work in this repository.
+    # A CLAUDE.md at a plugin's root is not loaded with the plugin, and plugin validation
+    # warns about one.
+    assert (ROOT / ".claude" / "CLAUDE.md").is_file()
+    assert not (ROOT / "CLAUDE.md").exists()
 
 
 def test_reports_are_gitignored():

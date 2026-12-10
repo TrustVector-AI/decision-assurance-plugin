@@ -6,7 +6,7 @@
     python3 scripts/watch_fetch.py --check         # only report whether each URL responds
     python3 scripts/watch_fetch.py --baseline      # mark everything seen; write no inbox
 
-NETWORK: this is one of three scripts allowed to make network calls (see CLAUDE.md).
+NETWORK: this is one of three scripts allowed to make network calls (see .claude/CLAUDE.md).
 Its own requests are HTTPS GETs ONLY to hosts listed under `allowed_hosts` in
 watch/feeds.yaml. No POSTs, no credentials, no cookies, no proxies, no other hosts. A
 redirect to a host that is not on the list is refused. Nothing from this machine is

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 (2026-12-10)
+
+- `robots.md`: instructions for bots and agents on what the plugin is, how to install
+  it and how to use it, with the rules an agent must follow.
+- The project context for work in this repository moved from `CLAUDE.md` to
+  `.claude/CLAUDE.md`, so the plugin passes `claude plugin validate --strict` with no
+  warnings. No skill, command, script or check changed.
+
 ## 0.4.1 (2026-12-10)
 
 - A plugin icon (`.claude-plugin/icon.png`): a decision with two branches, one of them
