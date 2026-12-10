@@ -16,3 +16,18 @@ Verdict labels unchanged. What counts as a pass changed for two cases:
 
 Earlier runs (`evals/results/2026-12-05*.md`, entries in `evals/history.jsonl` without
 a `scoring_version`) were scored without these checks.
+
+## 2026-12-09 (maintainer), written down on 2026-12-10
+
+Version 0.4.0 added six evidence findings that fail a case whatever its verdict:
+`recheck-disagrees`, `quote-has-ellipsis`, `quote-too-short`, `fetch-file-mismatch`,
+`url-of-another-entry` and `rate-or-method-source`. The scoring version was left at
+2026-12-06 and no line was added here at the time. No run was recorded between the two
+changes, so every recorded run that says "scoring version 2026-12-06" was scored with
+these six checks.
+
+Effect seen: in the first run of 2026-12-10, eight cases with the expected verdict
+failed on `fetch-file-mismatch` alone, because each checker had been told to treat its
+own subfolder as the fetched folder. `evals/run_evals.md` now says how the folders are
+laid out.
+

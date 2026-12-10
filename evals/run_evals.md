@@ -43,9 +43,16 @@ behind a case changed, re-confirm that case's key with the user before trusting 
    several; `decision_id` can be `evals`). Validate each:
    `uv run python -m schemas.validate factcheck <file>`.
    If several checkers run at once, each saves fetched text in its own subfolder
-   (`fetched/<checker>/`) so none overwrites another's. The scorer reads every
+   (`fetched/<checker>/`) so none overwrites another's. The run's fetched folder is
+   still `fetched/`: each checker gives that folder to the self-check
+   (`--fetched <run folder>/fetched`) and writes every `fetch_file` as the path under
+   it (`<checker>/<file name>`). A report that names a bare file name fails with
+   `fetch-file-mismatch`, whatever its verdict. The scorer reads every
    `.json` file at the top of the run folder as a report, so keep anything else
    (re-check replies, briefs) in a subfolder or as a non-JSON file.
+   A session started with `claude -p` may be refused writes outside its working
+   folder. Let each checker write the same layout inside its own working folder, then
+   copy the folders into the run folder unchanged.
 
 3. **Independent re-check.** For every numeric or deadline claim that got a verdict
    resting on a fetched page, dispatch `source-verifier` with only the claim

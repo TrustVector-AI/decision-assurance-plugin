@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.3 (2026-12-10)
+
+- Eval results for this version: `evals/results/2026-12-10-r2.md`. 21 of 23 cases
+  passed (91%; target 90%) and 5 of 6 trap cases (target: every trap), with one case
+  blocked by a source that could not be reached. No lessons were in force.
+- Cases 5 and 7 missed. Their answer keys stand, and both wait for human review: no
+  key and no skill was changed to make them pass.
+- `evals/results/2026-12-10.md` is the first run of the day, kept as scored: eight
+  cases with the expected verdict failed only because each checker had been told to
+  treat its own subfolder as the fetched folder. `evals/run_evals.md` now says how the
+  folders are laid out, and `evals/SCORING_CHANGES.md` records the evidence checks
+  that 0.4.0 added to the scorer.
+- No skill, command, script or check changed.
+
 ## 0.4.2 (2026-12-10)
 
 - `robots.md`: instructions for bots and agents on what the plugin is, how to install
