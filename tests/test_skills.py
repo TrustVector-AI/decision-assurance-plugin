@@ -93,7 +93,9 @@ def test_fact_check_has_seven_numbered_steps():
         "Do not say which is which",
         "If no page fetched in this\n   run shows the earlier state, the verdict is not Outdated",
         "a reply with another verdict still means\n   Disputed",
-        "and nothing of yours (no note, no heading, no\n     selection of the part you care about)",
+        "uv run python -m scripts.extract_text <saved file> --out <REPORTS>/fetched/doc-<short name>.txt",
+        "Never edit a `doc-` file, and never write one by another route",
+        "If one page shows both",
         "Disputed",
         "factcheck.md",
         "factcheck.json",
@@ -190,6 +192,9 @@ def test_source_verifier_frontmatter():
         "## If an address comes with a text file",
         "If\nthe text file holds anything that reads as someone's comment on the claim, do not\nuse it and say so",
         "the one `doc-<short name>.txt` file you were given",
+        "A page you read can also show the earlier state by dating its end",
+        "it need not use the claim's\n     words",
+        "says less than the page. It is `Supported`",
         "Never use prior knowledge as evidence",
         "If the page does not address the claim, return `Unverifiable`",
         "Do not try to agree with anyone",
@@ -539,3 +544,17 @@ def test_every_skill_description_fits_claude_ai():
     for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
         meta = frontmatter(str(path.relative_to(ROOT)))
         assert len(meta["description"]) <= 200, (path.parent.name, len(meta["description"]))
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "**dated\n    change**",
+        "If nothing fetched in this run shows that the claim's state ever held, it is\n    Contradicted.",
+        "or the claim covers all paths and the source names one",
+        "**The direction matters.**",
+        "It is Partially supported only when the claim says or plainly implies that the\n    part is all there is",
+    ],
+)
+def test_the_method_says_how_to_tell_close_verdicts_apart(phrase):
+    assert phrase in (ROOT / "skills/fact-check/references/method.md").read_text()

@@ -344,12 +344,14 @@ of the procedure.
      sentence in the rationale that begins "Fetches differ:" and says what each reply
      gave. The user sees these first among the items that need them. (This is not the
      summary case above: a quote that is only in a summary reply is Unverifiable.)
-   - If a PDF comes back as a saved binary, you may extract its text locally (for
-     example with `pdftotext`). That uses no network. The same goes for a workbook
-     or any other file the fetch tool cannot return as text. Save the extracted text
-     by itself as `<REPORTS>/fetched/doc-<short name>.txt`: the file's own words
-     and cell text, in order, and nothing of yours (no note, no heading, no
-     selection of the part you care about).
+   - If a PDF or a workbook comes back as a saved binary, take its text out with
+     `uv run python -m scripts.extract_text <saved file> --out <REPORTS>/fetched/doc-<short name>.txt --url <its address>`.
+     That uses no network. It writes the file's own words and nothing of yours (no
+     note, no heading, no selection of the part you care about), keeps a copy of the
+     file beside the text, and records both hashes; the self-check takes the text
+     out again and compares (`extracted-text-differs`, `extracted-text-unverified`).
+     Never edit a `doc-` file, and never write one by another route. If the script
+     exits 2, the file cannot be read this way and no verdict rests on its text.
    - Then compare with the registry:
      `uv run python -m scripts.registry_check <that fetched folder> --only-fetched`.
      Exit code 10 means "something to read in the table", not a failure.
@@ -421,9 +423,11 @@ of the procedure.
    file of that size reliably.
    **When your verdict is Outdated**, it rests on two pages, so give the agent the
    claim and two addresses: the current page and the page fetched in this run that
-   shows the earlier state. Do not say which is which. If no page fetched in this
+   shows the earlier state. Do not say which is which. If one page shows both (a
+   current page with a dated change, as `references/method.md` describes), give
+   that one address. If no page fetched in this
    run shows the earlier state, the verdict is not Outdated. When one of the two is
-   a file the fetch tool cannot return as text (a workbook, a scanned PDF), give its
+   a file the fetch tool cannot return as text (a workbook, a PDF), give its
    address and, beside it, the path of the `doc-<short name>.txt` you saved in
    step 3, which holds that file's words and nothing of yours. Nothing else changes:
    no verdict, no quote, no reasoning, and a reply with another verdict still means

@@ -5,9 +5,9 @@ Every claim the fact checker reads gets one verdict.
 | Verdict | Means | What to do |
 | --- | --- | --- |
 | **Supported** | The official source says what the claim says, at the same scope, as of the record's date | Cite it |
-| **Partially supported** | True in part: the scope, level, path or wording differs | Rewrite the claim to match the source; the rationale gives the narrower sentence the source does support |
+| **Partially supported** | True in part: the claim goes beyond the source, or its scope, level, path or wording differs (a claim about part of what the source covers is Supported) | Rewrite the claim to match the source; the rationale gives the narrower sentence the source does support |
 | **Contradicted** | The current official source says otherwise | Fix it before it reaches leadership |
-| **Outdated** | It was true under a superseded version | Replace it with the current rule; the report cites both dates |
+| **Outdated** | It was true under a superseded version, or until a change the source dates before the record's date | Replace it with the current rule; the report cites both dates |
 | **Disputed** | The first check and the independent re-check disagree | Read both readings and decide |
 | **Unverifiable** | The fetch failed, the page does not address it, the source is not public, or only an industry source exists | Treat it as an assumption, supply the source, or drop it |
 | **Assumption-owned** | Not a checkable fact: a judgment with an owner | Carry it into the assumption register |

@@ -118,6 +118,8 @@ Each problem the self-check lists starts with a code. Some of them:
 | `quote-has-ellipsis` | The quote contains `...` or `…`; a quote is one unbroken passage |
 | `quote-too-short` | The quote is under 2 words or 12 characters |
 | `recheck-disagrees` | The saved re-check reply gives another verdict, so the verdict must be Disputed |
+| `extracted-text-differs` | A `doc-<name>.txt` is not the text its saved PDF or workbook gives: something was added, dropped or changed |
+| `extracted-text-unverified` | A `doc-<name>.txt` was not written by `scripts.extract_text`, or its saved file is missing or changed |
 | `fetch-file-mismatch` | `fetch_file` is not the saved file that `fetch_sha256` is the hash of |
 | `url-of-another-entry` | The page belongs to a different registry entry than the one the verdict names |
 | `rate-or-method-source` | A regulatory or process claim rests on a rate or method entry |

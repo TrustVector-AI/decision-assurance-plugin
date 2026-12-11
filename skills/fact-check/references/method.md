@@ -92,10 +92,27 @@ In `factcheck.json` the last verdict is written `Assumption-owned`.
   (a superseded page, a retired path, an older revision's count), it is Outdated:
   cite the current text and say what it replaced. If it was never what the source
   said, it is Contradicted.
+  - The earlier state must be shown by a page fetched in this run. Either an older
+    page or document says what the claim says, or a current page gives a **dated
+    change** (a timeline row, a notice, a changelog entry) that says when the state
+    the claim describes ended, on a date before the as-of date: "pipeline opens" on
+    31 August shows that until then there was no pipeline.
+  - Judge the earlier state as you judge scope: the page must show the state the
+    claim describes, not repeat the claim's words.
+  - A claim worded "still", "not yet" or "no longer" says that a state continues. When
+    a fetched page dates its end before the as-of date, the claim is Outdated.
+  - If nothing fetched in this run shows that the claim's state ever held, it is
+    Contradicted.
 - **Supported or Partially supported?** Compare scope words one by one. If the claim
   says "must" and the source says "should", or the claim says "track" and the source
-  says "report", or the claim names one path and the source covers all paths, it is
+  says "report", or the claim covers all paths and the source names one, it is
   Partially supported. Say exactly which word differs.
+  - **The direction matters.** A claim about part of what the source covers (one
+    path, where the source says all paths) says less than the source, not something
+    else. It is Supported when the source's statement holds for that part, and the
+    rationale says that the source covers more.
+  - It is Partially supported only when the claim says or plainly implies that the
+    part is all there is ("only", "just", "unlike the others", "specific to").
 - **Unverifiable or Contradicted?** A page that does not address the claim is
   Unverifiable. Silence is not contradiction.
 

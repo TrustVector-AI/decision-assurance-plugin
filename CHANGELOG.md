@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.5 (2026-12-11)
+
+- **Text taken out of a PDF or a workbook is checked.** `scripts.extract_text` writes
+  it, keeps a copy of the file beside it and records both hashes. The self-check takes
+  the text out again and compares (`extracted-text-differs`,
+  `extracted-text-unverified`), so the text the independent re-check reads is shown to
+  be the file's own. The scorer is unchanged: these are findings about a file, not a
+  verdict.
+- **Outdated, when a page dates the change.** The method now says that a current page
+  can show the earlier state by dating its end ("pipeline opens" on a date before the
+  as-of date), and that it must show the state the claim describes, not repeat its
+  words. The re-checker's instructions say the same.
+- **A claim about part of what a source covers is Supported.** The method said a claim
+  that names one path, where the source covers all paths, is Partially supported. It
+  now says the direction matters: that claim says less than the source and is
+  Supported, with the wider scope in the rationale, unless it says the part is all
+  there is. A claim broader than its source is still Partially supported.
+- The self-check finds a term lookup saved in a subfolder of `fetched/`, as an eval run
+  saves them (`term-check-not-saved` was reported for a lookup that had been made).
+- Eval results for this version: `evals/results/2026-12-11.md`. All 23 cases passed
+  and all 6 trap cases, with one case blocked by a source that could not be reached.
+  Five more sessions of the groups that hold cases 5, 6 and 7 gave the same verdicts.
+
 ## 0.4.4 (2026-12-10)
 
 - **The independent re-check of an Outdated verdict sees both pages.** Outdated rests

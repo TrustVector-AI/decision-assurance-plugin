@@ -1,6 +1,6 @@
 [project]
 name = "decision-assurance"
-version = "0.4.4"
+version = "0.4.5"
 description = "Claude Code plugin that fact-checks GRC decisions against official sources, verifies cost/ROI estimates, and evaluates decision trees."
 license = "MIT"
 requires-python = ">=3.13,<3.14"

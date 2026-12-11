@@ -373,6 +373,25 @@ fact check). Other options: `--registry PATH`, `--json`, `--print-hashes`.
 Exit codes: 0 nothing to review; 10 something needs review (a result, not a failure);
 1 error.
 
+## scripts.extract_text
+
+Takes the text out of a PDF or a workbook that a fetch saved as a binary. It never
+fetches. The fact check uses it so that the independent re-check of an *Outdated*
+verdict can read a file it cannot fetch as text.
+
+```bash
+uv run python -m scripts.extract_text /full/path/to/download.xlsx \
+    --out /full/path/to/reports/d1/fetched/doc-moderate-controls.txt --url https://...
+```
+
+It writes three files side by side: `doc-<name>.txt` (the file's own words, nothing
+added), a copy of the file as `doc-<name>.<ext>`, and `doc-<name>.extract.json` (the
+address, both hashes and the extractor). The self-check takes the text out of the copy
+again and compares: `extracted-text-differs` when the text was changed,
+`extracted-text-unverified` when it cannot be checked. PDFs need `pdftotext` (poppler);
+workbooks use openpyxl. Exit codes: 0 written; 2 the file cannot be read this way (a
+scanned image, a damaged file), so no verdict rests on its text; 1 error.
+
 ## scripts.rate_check
 
 Compares one of your rates with a figure fetched from a rate source, so that the

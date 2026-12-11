@@ -17,7 +17,7 @@ It never supplies a number or a fact from memory. A claim it cannot check is
 *Unverifiable*, a cost without a source is *Unanchored*, and a judgment stays an
 *assumption* with an owner.
 
-> **Status:** early release (0.4.4). Free and open source under the [MIT licence](LICENSE).
+> **Status:** early release (0.4.5). Free and open source under the [MIT licence](LICENSE).
 > It is a checking aid, not legal, audit or financial advice.
 
 The tool can be wrong. A *Supported* verdict means the quoted source said so on the

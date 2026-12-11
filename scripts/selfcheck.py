@@ -48,7 +48,7 @@ from pydantic import ValidationError
 from schemas.registry import DEFAULT_REGISTRY, SourceRegistry, load_registry
 from schemas.report_checks import host, registry_hosts, report_problems
 from schemas.verdict import EVIDENCE_VERDICTS, FactCheckReport, VerdictLabel, url_host, word_count
-from scripts import learn
+from scripts import extract_text, learn
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_OF = {"factcheck": "fact-check", "cost": "cost-roi-verify", "decision": "decision-tree",
@@ -588,6 +588,9 @@ def check_terminology(verdict, folder: Path) -> list[dict]:
     for check in verdict.terminology:
         where = f"claim {verdict.claim_id}, term '{check.phrase}'"
         path = folder / f"fedramp-terms-{term_slug(check.phrase)}.json"
+        if not path.is_file() and folder.is_dir():
+            # A run whose checkers each save into their own subfolder of fetched/.
+            path = next(iter(sorted(folder.rglob(path.name))), path)
         try:
             saved = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -687,6 +690,13 @@ def check_factcheck(report_path: Path, decision_path: Path | None = None,
     folder = fetched if fetched is not None else report_path.parent / "fetched"
     pages = read_pages(folder) if folder.is_dir() else []
     now = now or datetime.datetime.now(datetime.timezone.utc)
+
+    # Text taken out of a PDF or a workbook goes to the independent re-check, so it must
+    # be the file's own: scripts.extract_text takes it out again and compares.
+    if folder.is_dir():
+        for text_path in sorted(folder.rglob("doc-*.txt")):
+            for code, message in extract_text.verify(text_path):
+                found.append(problem(code, f"file {text_path.relative_to(folder)}", message))
 
     evidence = [v for v in report.verdicts if v.verdict in EVIDENCE_VERDICTS]
     if evidence and not pages:

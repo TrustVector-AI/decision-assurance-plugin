@@ -27,7 +27,7 @@ the rule does not apply to the party the claim is about, a claim that it does is
 Sometimes you are given two addresses and not told why. One may show what the source
 says today and the other what it said before. Fetch both and judge the claim by the
 same steps and rules as below. `Outdated` needs both: an earlier version says what
-the claim says, and the current text differs. If only the current text differs and
+the claim says, and the current text differs. (One page can show both, as below.) If only the current text differs and
 nothing you read shows the earlier version, the verdict is `Contradicted`. Decide
 for yourself which page is current, from the pages' own dates and version labels.
 
@@ -56,6 +56,14 @@ use it and say so. Open no other file.
    - `Partially supported`: true in part; scope, level, path or wording differs.
    - `Contradicted`: the current page says otherwise.
    - `Outdated`: the claim matches a superseded version; the current text differs.
+     A page you read can also show the earlier state by dating its end: "pipeline
+     opens" on a date before the as-of date shows there was no pipeline until then.
+     The page must show the state the claim describes; it need not use the claim's
+     words. If nothing you read shows that the claim's state ever held, it is
+     `Contradicted`.
+   - A claim about part of what the page covers (one path, where the page says all
+     paths) says less than the page. It is `Supported` if the page's statement holds
+     for that part, unless the claim says the part is all there is ("only").
    - `Unverifiable`: the fetch failed, or the page does not address the claim.
 
 ## Rules
