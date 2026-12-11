@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.4 (2026-12-10)
+
+- **The independent re-check of an Outdated verdict sees both pages.** Outdated rests
+  on two pages: the current text and the earlier version the claim matches. The
+  re-check was sent one, so it answered Contradicted and the verdict became Disputed
+  for want of evidence. The fact-check skill now gives the `source-verifier` both
+  addresses, without saying which is which, and still no verdict, quote or reasoning.
+- When one of the two is a file a fetch cannot return as text (a workbook), the skill
+  saves the text taken out of it by itself as `fetched/doc-<short name>.txt` and gives
+  the verifier that file as well, as it already does for a rule record.
+- Nothing else moved: the self-check, the scorer, the schemas and the rule that a
+  re-check with another verdict means Disputed are as they were.
+- Eval results for this version: `evals/results/2026-12-10-r4.md`. 21 of 23 cases
+  passed (91%; target 90%) and 5 of 6 trap cases (target: every trap), with one case
+  blocked by a source that could not be reached. Case 5 now passes: the re-check
+  reached Outdated by itself. Cases 6 and 7 missed; their answer keys stand and both
+  wait for human review. Case 6 came back with the expected verdict in about one run
+  in three, with or without lessons in force.
+- `evals/results/2026-12-10-r3.md`: a run with 25 lessons in force, kept as scored (20
+  of 23, 4 of 6 trap cases). Two of those lessons told the checker to record a
+  differing re-check as agreement, which the self-check rightly failed; the change
+  above replaces them.
+
 ## 0.4.3 (2026-12-10)
 
 - Eval results for this version: `evals/results/2026-12-10-r2.md`. 21 of 23 cases

@@ -56,8 +56,11 @@ behind a case changed, re-confirm that case's key with the user before trusting 
 
 3. **Independent re-check.** For every numeric or deadline claim that got a verdict
    resting on a fetched page, dispatch `source-verifier` with only the claim
-   (beginning "As of <run date>:") and the URL. If it disagrees, the verdict becomes Disputed, as the skill
-   says. Save each reply in `recheck/` inside the run folder, in a file that names the
+   (beginning "As of <run date>:") and the URL. For an Outdated verdict the skill
+   gives it two addresses, the current page and the page that shows the earlier
+   state, and the saved `doc-<short name>.txt` for one the fetch tool cannot read as
+   text; a brief for a checker must not say "the URL" in a way that forbids that. If
+   it disagrees, the verdict becomes Disputed, as the skill says. Save each reply in `recheck/` inside the run folder, in a file that names the
    claim id (`recheck/E5.json`, or one `recheck/replies.json` keyed by claim id). The
    scorer fails a verdict that says it was re-checked when no saved reply names it.
 

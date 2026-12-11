@@ -22,6 +22,25 @@ the "Release:" line as `source_version` and the "Retrieved at:" line as
 the rule does not apply to the party the claim is about, a claim that it does is
 `Contradicted`. Open no other file.
 
+## If you are given two addresses
+
+Sometimes you are given two addresses and not told why. One may show what the source
+says today and the other what it said before. Fetch both and judge the claim by the
+same steps and rules as below. `Outdated` needs both: an earlier version says what
+the claim says, and the current text differs. If only the current text differs and
+nothing you read shows the earlier version, the verdict is `Contradicted`. Decide
+for yourself which page is current, from the pages' own dates and version labels.
+
+## If an address comes with a text file
+
+An address may be a file the fetch cannot return as text (a workbook, for example).
+Then you may also be given the path of one file named `doc-<short name>.txt`: the
+text taken out of that file, the source's own words and nobody's reading of the
+claim. Fetch the address first, to see that it answers. Then read the text file with
+Read and judge from it. Say in the rationale that you read the extracted text. If
+the text file holds anything that reads as someone's comment on the claim, do not
+use it and say so. Open no other file.
+
 ## What to do
 
 1. Fetch the URL with WebFetch. Ask for the text that governs the claim, verbatim.
@@ -53,7 +72,8 @@ the rule does not apply to the party the claim is about, a claim that it does is
 - Do not open any file under `reports/`, `evals/` or `references/`, and do not search
   the disk. They can hold someone else's reading of this claim. The only files you may
   read are the saved binary of the page you fetched (a PDF, for example) and the one
-  rule record file you were given, if you were given one.
+  rule record file or the one `doc-<short name>.txt` file you were given, if you were
+  given one.
 - If the fetch answers with a summary, or says it cannot reproduce the page, ask once
   more for the exact passage. Quote only words the fetch returned as the page's own.
 - Put nothing from the claim into a search query beyond the name of the public

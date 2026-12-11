@@ -345,7 +345,11 @@ of the procedure.
      gave. The user sees these first among the items that need them. (This is not the
      summary case above: a quote that is only in a summary reply is Unverifiable.)
    - If a PDF comes back as a saved binary, you may extract its text locally (for
-     example with `pdftotext`). That uses no network.
+     example with `pdftotext`). That uses no network. The same goes for a workbook
+     or any other file the fetch tool cannot return as text. Save the extracted text
+     by itself as `<REPORTS>/fetched/doc-<short name>.txt`: the file's own words
+     and cell text, in order, and nothing of yours (no note, no heading, no
+     selection of the part you care about).
    - Then compare with the registry:
      `uv run python -m scripts.registry_check <that fetched folder> --only-fetched`.
      Exit code 10 means "something to read in the table", not a failure.
@@ -414,7 +418,16 @@ of the procedure.
    that rests on a rule record: give the agent the claim text and the path of the
    saved `fedramp-rules-<RULE-ID>.txt` in place of the URL. That file holds FedRAMP's
    words for the record and nothing of yours, and a fetch tool cannot quote a JSON
-   file of that size reliably. Save its reply to
+   file of that size reliably.
+   **When your verdict is Outdated**, it rests on two pages, so give the agent the
+   claim and two addresses: the current page and the page fetched in this run that
+   shows the earlier state. Do not say which is which. If no page fetched in this
+   run shows the earlier state, the verdict is not Outdated. When one of the two is
+   a file the fetch tool cannot return as text (a workbook, a scanned PDF), give its
+   address and, beside it, the path of the `doc-<short name>.txt` you saved in
+   step 3, which holds that file's words and nothing of yours. Nothing else changes:
+   no verdict, no quote, no reasoning, and a reply with another verdict still means
+   Disputed. Save its reply to
    `<REPORTS>/recheck/<claim_id>.json` before you compare, as one JSON object:
    `{"claim_id": "<claim_id>", "verifier": "decision-assurance:source-verifier", "reply": <the agent's JSON reply, unchanged>}`.
    The self-check reads this file: it must name the claim, and when you set

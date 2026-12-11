@@ -91,8 +91,9 @@ the top of `factcheck.md` under **Self-check problems**.
 8. It assigns one verdict and records the source id, tier, URL, version label,
    retrieval time, saved file and its hash.
 9. For each numeric, date or high-stakes claim, it sends only the claim and the URL to
-   the `source-verifier` agent and saves the reply. A different answer makes the
-   verdict *Disputed*. `/assure --fast` skips this step.
+   the `source-verifier` agent and saves the reply. For an *Outdated* verdict it
+   sends both addresses the verdict rests on: the current page and the page that
+   shows the earlier state. A different answer makes the verdict *Disputed*. `/assure --fast` skips this step.
 10. It writes `factcheck.json` and `factcheck.md` and validates the JSON. The report
     records a hash of each claim's text, so a claim reworded later is shown as not
     checked.

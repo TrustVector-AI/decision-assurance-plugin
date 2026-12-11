@@ -1,6 +1,6 @@
 {
   "name": "decision-assurance",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Fact-checks GRC and compliance claims against official sources fetched live, verifies cost/ROI estimates, and evaluates decisions. Add-on libraries: SOC 2, ISO, GDPR, EU AI Act, DORA, AIUC-1, MTCS.",
   "license": "MIT",
   "keywords": [

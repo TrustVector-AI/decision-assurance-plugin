@@ -54,7 +54,10 @@ not show the old verdict: check it again.
 
 For high-stakes claims, a separate subagent (`source-verifier`) re-checks the claim
 against one official URL. It sees only the claim and the URL, never the first
-checker's reasoning. If the two disagree, the verdict becomes *Disputed* and goes to
+checker's reasoning. An *Outdated* verdict rests on two pages, the current one and
+the one that shows the earlier state, so the subagent is given both addresses (and,
+for a workbook or other file it cannot fetch as text, the text taken out of that
+file). It is still told nothing of the first reading. If the two disagree, the verdict becomes *Disputed* and goes to
 you. `/assure --fast` skips the re-check: the summary and the brief open with a
 banner saying so, and the fact-check report says the re-check was skipped. High-stakes
 means a numeric claim, a claim about a date or deadline, or a claim marked
