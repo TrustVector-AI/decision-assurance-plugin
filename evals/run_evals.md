@@ -11,6 +11,37 @@ Re-run after any change to `references/source-registry.yaml`, to a SKILL.md, or 
 `answer_key_confirmed_on` in `cases.yaml`: if `registry_check` reports that a source
 behind a case changed, re-confirm that case's key with the user before trusting the score.
 
+## The official run: isolated, three trials, one pinned model
+
+From scoring version S5 an official result comes from the isolated runner, not from
+checkers started inside one session:
+
+```
+uv run python -m scripts.eval_run --model <model id> --root <folder outside the project> \
+    --out reports/evals/<run> --trials 3 [--forbid <your reports folder>]
+uv run python -m scripts.eval_trials reports/evals/<run> --out evals/results/<run>.md
+```
+
+Each case and trial is its own `claude -p` process with no settings, no CLAUDE.md, a
+plugin copy without `evals/`, the plugin's own hook in eval mode (the answer key and
+the project are out of reach; WebFetch is refused on allowed hosts, so every model
+reads evidence through `scripts.fetch_page`) and the model pinned. `eval_trials`
+reports pass@1 with a 95% Wilson interval, pass^k, traps passed in every trial, and
+each case as stable pass, stable fail, flaky, blocked or incomplete. Infra errors and
+contaminated trials are not scored; over 10% of them makes the run incomplete.
+
+- **Comparing models:** run each model the same way on the same commit, then
+  `eval_trials matrix <run-a> <run-b> ...` (per-model figures and exact McNemar tests)
+  and `eval_agree <run-a> <run-b> ...` (where verdicts part, with each run's
+  self-agreement as the noise baseline). With 24 cases, fewer than six one-way flips
+  is "no detectable difference at this suite size".
+- **Measuring a lesson:** `eval_run --ablate L-xxx` on the same model, then
+  `eval_trials ablation <baseline> <ablated> --record`.
+- **Replay:** a case with an approved snapshot under `evals/snapshots/case-<id>/` is
+  served from it; the user approves every snapshot (it is key evidence).
+
+The steps below are the manual form, kept for a single check of one case.
+
 ## Rules for a fair run
 
 - The agent that checks a claim must not see `expected`, `basis`, `notes` or

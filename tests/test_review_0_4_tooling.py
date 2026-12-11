@@ -252,6 +252,9 @@ def world(pp, tmp_path, monkeypatch):
     monkeypatch.setattr(tempfile, "tempdir", str(scratch))
     for name in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"):
         monkeypatch.delenv(name, raising=False)
+    # The snapshot's tests and the plugin validation, as stand-ins that pass.
+    monkeypatch.setattr(pp, "TEST_COMMAND", [sys.executable, "-c", "pass"])
+    monkeypatch.setattr(pp, "VALIDATE_COMMAND", [sys.executable, "-c", "pass"])
 
     class World:
         pass
@@ -351,18 +354,32 @@ def test_the_public_commit_carries_the_public_author_whatever_the_environment_sa
     assert shown[4].endswith("+0000") and shown[5].endswith("+0000")
 
 
+def bump(world, version: str) -> None:
+    """A second release in the private repository: a changed README under a new version."""
+    (world.private / "README.md").write_text(f"# EXAMPLE plugin, release {version}\n")
+    (world.private / ".claude-plugin" / "plugin.json").write_text(
+        (world.private / ".claude-plugin" / "plugin.json").read_text().replace("0.0.1", version))
+    (world.private / "pyproject.toml").write_text(
+        (world.private / "pyproject.toml").read_text().replace("0.0.1", version))
+    changelog = world.private / "CHANGELOG.md"
+    if changelog.is_file():
+        changelog.write_text(changelog.read_text().replace("## 0.0.1", f"## {version}\n\n## 0.0.1", 1))
+    git("add", "-A", cwd=world.private)
+    git("commit", "-q", "-m", version, cwd=world.private)
+
+
 def test_push_after_an_earlier_stage_pushes_and_a_failed_push_is_an_error(pp, world, capsys):
     assert world.stage() == 0
     assert git("branch", "--list", cwd=world.bare).strip() == ""            # nothing pushed yet
-    assert world.stage(push=True) == 0
+    assert world.stage(push=True, tests=True) == 0
     head = git("rev-parse", "HEAD", cwd=world.clone).strip()
     assert git("rev-parse", "main", cwd=world.bare).strip() == head
-    assert world.stage(push=True) == 0                                       # already there: nothing to do
-    (world.private / "README.md").write_text("# EXAMPLE plugin, second release\n")
-    git("commit", "-q", "-am", "two", cwd=world.private)
+    assert git("rev-parse", "v0.0.1^{commit}", cwd=world.bare).strip() == head   # the tag went too
+    assert world.stage(push=True, tests=True) == 0                           # already there: nothing to do
+    bump(world, "0.0.2")
     git("config", "remote.origin.pushurl", str(world.bare) + "-gone", cwd=world.clone)
     capsys.readouterr()
-    assert world.stage(push=True) != 0
+    assert world.stage(push=True, tests=True) != 0
     assert "not pushed" in capsys.readouterr().err
     assert git("rev-parse", "main", cwd=world.bare).strip() == head
 
@@ -372,8 +389,7 @@ def test_the_tests_run_in_a_second_copy_never_in_the_tree_that_is_published(pp, 
     assert world.stage(tests=True) == 0
     assert "left-behind.txt" not in tracked(world.clone)
     assert not (world.clone / "left-behind.txt").exists()
-    (world.private / "README.md").write_text("# EXAMPLE plugin, second release\n")
-    git("commit", "-q", "-am", "two", cwd=world.private)
+    bump(world, "0.0.2")
     monkeypatch.setattr(pp, "TEST_COMMAND", [sys.executable, "-c", "raise SystemExit(1)"])
     assert world.stage(tests=True) != 0
     assert git("log", "--format=%s", cwd=world.clone).count("decision-assurance") == 1
@@ -435,7 +451,9 @@ def book(*items: dict) -> LessonBook:
 
 @pytest.mark.parametrize("name", ["The user", "the user", "<your name>", "EXAMPLE Name", "claude_code", "Sonnet"])
 @pytest.mark.parametrize("command", ["approve", "retire"])
-def test_a_lesson_is_not_approved_or_retired_by_a_placeholder_or_a_tool(tmp_path, command, name):
+def test_a_lesson_is_not_approved_or_retired_by_a_placeholder_or_a_tool(tmp_path, monkeypatch, command, name):
+    # The person at the terminal confirms; the name alone must still refuse it.
+    monkeypatch.setattr(approver, "confirm_by_person", lambda action, target: f"{action} {target}")
     path = tmp_path / "lessons.yaml"
     save_lessons(book(lesson()), path)
     assert learn.main(["--lessons", str(path), command, "L-001", "--approved-by", name]) == 1
@@ -1006,3 +1024,41 @@ def test_the_install_script_finds_the_plugin_from_any_folder_and_says_when_no_co
     done = run_install_script(tmp_path, home)
     assert done.returncode == 0, done.stderr
     assert not (copy / ".state").exists() and not (copy / "reports").exists() and (copy / "skills").is_dir()
+
+
+def test_push_needs_the_tests_and_the_validation(pp, world, monkeypatch, capsys):
+    assert world.stage(push=True) != 0
+    assert "--tests" in capsys.readouterr().err and tracked(world.clone) == []
+    monkeypatch.setattr(pp, "VALIDATE_COMMAND", [sys.executable, "-c", "raise SystemExit(1)"])
+    assert world.stage(push=True, tests=True) != 0
+    assert git("branch", "--list", cwd=world.bare).strip() == ""
+    monkeypatch.setattr(pp, "VALIDATE_COMMAND", ["no-such-command-anywhere"])
+    assert world.stage(tests=True) != 0                                       # cannot validate: fail
+
+
+def test_a_public_version_is_never_published_again_with_another_tree(pp, world, capsys):
+    assert world.stage() == 0
+    first = git("rev-parse", "HEAD", cwd=world.clone).strip()
+    (world.private / "README.md").write_text("# EXAMPLE plugin, changed but not bumped\n")
+    git("commit", "-q", "-am", "same version", cwd=world.private)
+    capsys.readouterr()
+    assert world.stage() != 0
+    assert "new version" in capsys.readouterr().err
+    assert git("rev-parse", "HEAD", cwd=world.clone).strip() == first
+    assert git("status", "--porcelain", "--ignored", cwd=world.clone).strip() == ""
+    bump(world, "0.0.2")
+    assert world.stage() == 0
+    assert git("log", "-1", "--format=%s", cwd=world.clone).strip() == "decision-assurance 0.0.2"
+    body = git("log", "-1", "--format=%b", cwd=world.clone)
+    assert git("rev-parse", "--short", "HEAD", cwd=world.private).strip() in body
+    assert sorted(git("tag", "--list", cwd=world.clone).split()) == ["v0.0.1", "v0.0.2"]
+
+
+def test_the_version_is_checked_in_the_lock_and_the_changelog(pp, tmp_path):
+    lock = '[[package]]\nname = "x"\nversion = "0.0.1"\nsource = { virtual = "." }\n'
+    files = {**tree_files(pp), "uv.lock": lock, "CHANGELOG.md": "# Changelog\n\n## 0.0.1 (2026-12-10)\n"}
+    assert pp.problems(write_tree(tmp_path / "a", files)) == []
+    files = {**files, "uv.lock": lock.replace("0.0.1", "0.0.0")}
+    assert any("uv.lock" in item for item in pp.problems(write_tree(tmp_path / "b", files)))
+    files = {**files, "uv.lock": lock, "CHANGELOG.md": "# Changelog\n\n## 0.0.0\n"}
+    assert any("CHANGELOG" in item for item in pp.problems(write_tree(tmp_path / "c", files)))

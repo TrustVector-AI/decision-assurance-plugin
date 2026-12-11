@@ -205,6 +205,52 @@ ScopeAnswer = Literal["yes", "no", "not stated in the listing", "not checked",
                       "region unspecified; cannot confirm scope"]
 
 
+FETCH_FAILURE_KINDS = ("refused", "not-found", "timeout", "empty", "not-allowed", "error")
+# The kinds that mean the source itself could not be read. `not-allowed` is a limit of the
+# script (a host outside allowed_hosts), not of the source: the page can still be read
+# another way, so it does not make a verdict "blocked".
+SOURCE_UNREACHABLE_KINDS = ("refused", "not-found", "timeout", "empty", "error")
+
+
+class FetchFailure(StrictModel):
+    """One failed attempt to read a source, as scripts/fetch_page.py classes it (or the
+    nearest kind, for a WebFetch failure)."""
+
+    url: NonEmpty
+    failure: Literal["refused", "not-found", "timeout", "empty", "not-allowed", "error"] = Field(
+        description="refused: HTTP 401/403/429; not-found: 404/410; timeout; empty: no text "
+        "in the page as served (a JavaScript-only page); not-allowed: host outside "
+        "allowed_hosts; error: anything else. A reply that is only a summary of the page is "
+        "not a failed fetch."
+    )
+    detail: str | None = None
+    at: datetime.datetime | None = None
+
+
+class StatusFacts(StrictModel):
+    """What a source says about whether a thing already holds, read from the page and
+    nothing more (fact-check step 6b). scripts/status_rule.py turns these into the verdict."""
+
+    source_status: Literal["in_effect", "announced_future", "proposed", "withdrawn"] = Field(
+        description="in_effect: the page says it holds ('is', 'has been renamed'); "
+        "announced_future: it says it will ('will be'); proposed; withdrawn.")
+    status_quote: NonEmpty = Field(description="The page's sentence that shows the status, verbatim.")
+    effective_date: datetime.date | None = Field(
+        default=None, description="The date the page gives for it, or null when it gives none.")
+    effective_date_quote: str | None = Field(
+        default=None, description="The page's words giving that date, verbatim.")
+    claim_asserts: Literal["present_status", "future_status", "name_only"] = Field(
+        description="present_status: the claim says it holds now ('is now', 'are called'); "
+        "future_status: the claim speaks of the future; name_only: it only uses the name.")
+    decided_by: Literal["T1", "T2", "T3", "T4", "T5", "T6"]
+
+    @model_validator(mode="after")
+    def _date_has_words(self) -> "StatusFacts":
+        if self.effective_date is not None and not (self.effective_date_quote or "").strip():
+            raise ValueError("an effective_date needs effective_date_quote: the page's own words")
+        return self
+
+
 class SecondarySource(StrictModel):
     """A provider's own compliance-scope page. It can add model or region detail to a
     Marketplace listing; it cannot stand in for one."""
@@ -288,6 +334,16 @@ class Verdict(StrictModel):
         "was fetched in full. A hash difference with the pinned quotes intact is not a change.",
     )
     check_status: CheckStatus | None = None
+    fetch_failures: list[FetchFailure] = Field(
+        default_factory=list,
+        description="Every failed attempt to read a source for this claim. An Unverifiable "
+        "verdict because a source could not be read lists the attempts here.",
+    )
+    status_facts: StatusFacts | None = Field(
+        default=None,
+        description="For a claim about whether something already holds (a name, a status, "
+        "a change in effect): what the source says, as fact-check step 6b records it.",
+    )
 
     @field_validator("check_status", mode="before")
     @classmethod
@@ -404,11 +460,16 @@ class Verdict(StrictModel):
 
     @model_validator(mode="after")
     def _check_rule_record(self) -> "Verdict":
-        if self.rule_obligation and self.verdict in EVIDENCE_VERDICTS and self.rule is None:
+        # A FedRAMP notice may take an obligation away (fact-check step 6): Contradicted,
+        # resting on the notices entry, needs no record. A notice never establishes one.
+        withdrawn = self.verdict == VerdictLabel.CONTRADICTED and self.source_id == "fedramp-notices"
+        if self.rule_obligation and self.verdict in EVIDENCE_VERDICTS and self.rule is None and not withdrawn:
             raise ValueError(
                 f"claim {self.claim_id}: a FedRAMP rule obligation rests on a JSON record. "
                 f"'{self.verdict.value}' needs `rule` (release, rule ID, JSON path); a narrative "
-                "page alone cannot establish an obligation. With no record, the verdict is Unverifiable"
+                "page alone cannot establish an obligation. With no record, follow fact-check "
+                "step 6: Contradicted when a FedRAMP notice says the obligation will not be "
+                "adopted or required, otherwise Unverifiable"
             )
         if self.rule is not None:
             if self.verdict not in EVIDENCE_VERDICTS and self.verdict != VerdictLabel.DISPUTED:

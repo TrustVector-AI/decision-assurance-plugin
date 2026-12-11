@@ -48,7 +48,7 @@ from pydantic import ValidationError
 from schemas.registry import DEFAULT_REGISTRY, SourceRegistry, load_registry
 from schemas.report_checks import host, registry_hosts, report_problems
 from schemas.verdict import EVIDENCE_VERDICTS, FactCheckReport, VerdictLabel, url_host, word_count
-from scripts import extract_text, learn
+from scripts import extract_text, learn, status_rule
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_OF = {"factcheck": "fact-check", "cost": "cost-roi-verify", "decision": "decision-tree",
@@ -74,20 +74,45 @@ _PUNCT = str.maketrans({"‘": "'", "’": "'", "‚": "'", "“": '"', "”": '
                         "–": "-", "—": "-", "‐": "-", "‑": "-", "−": "-", "­": None})
 
 
+# The one normaliser a quote and a saved page both go through before they are compared.
+# Change NORMALISER_VERSION whenever what it does changes.
+NORMALISER_VERSION = "selfcheck-normalise/2"
+_INVISIBLE = {ord(char): None for char in "\u200b\u200c\u200d\u2060\ufeff"}
+_INVISIBLE[0xA0] = " "      # NFKC already makes a no-break space a space; kept explicit
+_MD_LINK = re.compile(r"\[([^\]\n]*)\]\([^)\s]*\)")       # [text](url) -> text
+_MD_MARKS = re.compile(r"\*\*|__|`")                        # bold, and code marks
+_MD_LINE_START = re.compile(r"^[ \t]*(?:#{1,6}[ \t]+|(?:>[ \t]?)+|[-*+][ \t]+)", re.M)
+_HYPHEN_BREAK = re.compile(r"(\w)-[ \t]*\n\s*(\w)")
+
+
+def _clean(text: str) -> str:
+    """Characters and markdown, line breaks kept: NFKC; curly quotes and dashes to ASCII;
+    zero-width characters dropped and a no-break space made a space; `**`, `__` and
+    backticks dropped, a heading, quote or list mark at the start of a line dropped,
+    and a [text](url) link read as its text."""
+    text = unicodedata.normalize("NFKC", text).translate(_PUNCT).translate(_INVISIBLE)
+    text = _MD_LINK.sub(r"\1", text)
+    text = _MD_MARKS.sub("", text)
+    return _MD_LINE_START.sub("", text)
+
+
+def _flat(text: str) -> str:
+    """Every run of whitespace one space, and case folded."""
+    return " ".join(text.split()).casefold()
+
+
 def squash(text: str) -> str:
-    """Normalise the things that differ between a page and a copy of it: unicode forms,
-    curly quotes, dash variants, and every run of whitespace."""
-    text = unicodedata.normalize("NFKC", text).translate(_PUNCT)
-    return " ".join(text.split())
+    """Normalise the things that differ between a page and a copy of it (version
+    NORMALISER_VERSION): unicode forms, curly quotes, dash variants, invisible
+    characters, markdown marks, every run of whitespace, and case."""
+    return _flat(_clean(text))
 
 
 def page_variants(text: str) -> tuple[str, str]:
-    """A word broken over a line as 'certifi-<newline>cation' may be one word or a real
-    hyphen. Try both readings."""
-    text = unicodedata.normalize("NFKC", text).translate(_PUNCT)
-    joined = re.sub(r"(\w)-[ \t]*\n\s*(\w)", r"\1\2", text)
-    kept = re.sub(r"(\w)-[ \t]*\n\s*(\w)", r"\1-\2", text)
-    return " ".join(joined.split()), " ".join(kept.split())
+    """The page through the same normaliser as squash. A word broken over a line as
+    'certifi-<newline>cation' may be one word or a real hyphen: try both readings."""
+    text = _clean(text)
+    return _flat(_HYPHEN_BREAK.sub(r"\1\2", text)), _flat(_HYPHEN_BREAK.sub(r"\1-\2", text))
 
 
 # A quote is one unbroken passage. An ellipsis lets two true fragments be joined into a
@@ -168,6 +193,63 @@ def pages_with(quote: str, pages: list[Page]) -> list[Page]:
     return found
 
 
+NEAR_MATCH_RATIO = 0.95       # shown to a human as a hint; the quote still fails
+_NEAR_ANCHORS = 3             # rarest words of the quote looked up on the page
+_NEAR_PLACES = 200            # places on the page tried for each of those words
+_NEAR_SHIFTS = (-8, -4, 0, 4, 8)
+_NEAR_WORD = re.compile(r"\w{3,}")
+
+
+def near_match(quote: str, pages: list[Page]) -> tuple[float, str, Page] | None:
+    """The passage of a saved page closest to a quote that is not on it, as (ratio,
+    passage, page), when difflib's ratio reaches NEAR_MATCH_RATIO; else None.
+
+    Only windows around the quote's rarest words are compared, so a 500 KB page costs
+    a few hundred comparisons, not one for each character."""
+    import difflib
+    wanted = " ".join(quote_segments(quote))
+    if not wanted:
+        return None
+    size = len(wanted)
+    matcher = difflib.SequenceMatcher(None, autojunk=False)
+    matcher.set_seq2(wanted)
+    best = None
+    for page in pages:
+        for text in page.variants:
+            words = {match.group(): match.start() for match in reversed(list(_NEAR_WORD.finditer(wanted)))}
+            counted = sorted((text.count(word), word) for word in words)
+            anchors = [word for count, word in counted if count][:_NEAR_ANCHORS]
+            tried = set()
+            for word in anchors:
+                at, places = text.find(word), 0
+                while at >= 0 and places < _NEAR_PLACES:
+                    places += 1
+                    for shift in _NEAR_SHIFTS:
+                        for stretch in _NEAR_SHIFTS:
+                            start = max(0, at - words[word] + shift)
+                            end = min(len(text), start + size + stretch)
+                            if (start, end) in tried or end <= start:
+                                continue
+                            tried.add((start, end))
+                            matcher.set_seq1(text[start:end])
+                            if matcher.real_quick_ratio() < NEAR_MATCH_RATIO or matcher.quick_ratio() < NEAR_MATCH_RATIO:
+                                continue
+                            ratio = matcher.ratio()
+                            if ratio >= NEAR_MATCH_RATIO and (best is None or ratio > best[0]):
+                                best = (ratio, _whole_words(text, start, end), page)
+                    at = text.find(word, at + 1)
+    return best
+
+
+def _whole_words(text: str, start: int, end: int) -> str:
+    """text[start:end] widened to whole words at both ends."""
+    while start > 0 and not text[start - 1].isspace():
+        start -= 1
+    while end < len(text) and not text[end].isspace():
+        end += 1
+    return text[start:end].strip()
+
+
 def read_pages(folder: Path) -> list[Page]:
     """Saved page text under the folder. A copy of a file already read is not a second
     page, so the same reply saved twice never counts as two replies; the page keeps
@@ -238,7 +320,8 @@ def dates_in(text: str) -> set[datetime.date]:
     return found
 
 
-_URL_LINE = re.compile(r"^-{3}\s*(https?://\S+?)\s*-{3}\s*$", re.M)
+# A page served from an approved replay snapshot says so after the closing dashes.
+_URL_LINE = re.compile(r"^-{3}\s*(https?://\S+?)\s*-{3}(?:\s*\(replayed snapshot captured [^)]*\))?\s*$", re.M)
 
 
 def _same_url(a: str, b: str) -> bool:
@@ -260,6 +343,12 @@ def url_sections(path: Path) -> list[tuple[str | None, Page | None]]:
         end = marks[index + 1].start() if index + 1 < len(marks) else len(text)
         sections.append((mark.group(1), Page(path, text[mark.end():end])))
     return sections
+
+
+def _holds_url(path: Path, url: str) -> bool:
+    """The saved file holds the page at `url`, or does not say which page it holds."""
+    sections = url_sections(path)
+    return sections[0][0] is None or any(mark and _same_url(mark, url) for mark, _ in sections)
 
 
 # A copy the user supplied is saved as <entry-id>.user-copy.<ext>. A file whose name
@@ -295,11 +384,28 @@ def named_for(verdict, stem: str, known_ids: set[str] | None = None) -> bool:
     return stem in records
 
 
+def extracted_for(verdict, path: Path) -> bool:
+    """A doc-<short name>.txt written by scripts.extract_text is the verdict's source when
+    its record (<name>.extract.json) gives the verdict's URL as the address the file came
+    from. Whether the text is really that file's is checked by extract_text.verify."""
+    if verdict.rule is not None or not verdict.url or not extract_text.NAME.match(path.name):
+        return False
+    try:
+        record = json.loads(extract_text.sidecar_for(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    address = record.get("address") if isinstance(record, dict) else None
+    return isinstance(address, str) and bool(address) and _same_url(address, verdict.url)
+
+
 def belongs_to(verdict, page: Page, known_ids: set[str] | None = None) -> bool:
-    """The saved file is the verdict's own source: named for it (named_for), and, when
-    the file marks which URL each part came from, the quote is in the part for the
+    """The saved file is the verdict's own source: named for it (named_for), or text
+    extracted from a file fetched from the verdict's URL (extracted_for); and, when the
+    file marks which URL each part came from, the quote is in the part for the
     verdict's URL. A text saved under several names is tried under each."""
     for path in page.paths:
+        if extracted_for(verdict, path):
+            return True
         if not named_for(verdict, path.stem, known_ids):
             continue
         sections = url_sections(path)
@@ -387,7 +493,11 @@ def check_fetch_record(verdict, pages: list[Page], folder: Path,
                 f"The verdict rests on {copies[0]}, a copy the user supplied. Nobody checked the "
                 "copy against the publisher's text, so the verdict waits on the user's "
                 "confirmation (check_status: needs user confirmation)."))
-    replies = replies_for(verdict.source_id, pages)
+    # Replies for the verdict's own page only: a file saved for the same registry entry
+    # that marks (by its `--- <url> ---` lines) only other pages of that entry, such as
+    # another checker's fetch of the entry's home page, is not a second reply for this one.
+    replies = [page for page in replies_for(verdict.source_id, pages)
+               if not verdict.url or any(_holds_url(path, verdict.url) for path in page.paths)]
     if verdict.quote and len(replies) > 1 and not verdict.fetches_differ:
         without = [next(path for path in page.paths if path.stem == verdict.source_id)
                    for page in replies if page not in holders]
@@ -455,17 +565,22 @@ def _fedramp_host(url: str | None) -> bool:
 
 def saved_rule_record(folder: Path, rule_id: str) -> dict | None:
     """The output of `rules_diff lookup <rule_id> --save`, wherever it sits under the
-    saved-pages folder. None when it was not saved or cannot be read."""
+    saved-pages folder, a usable one first. None when it was not saved or cannot be read."""
     if not folder.is_dir() or "/" in rule_id or "\\" in rule_id:
         return None
+    first = None
     for path in sorted(folder.rglob(f"fedramp-rules-{glob.escape(rule_id)}.json")):
         try:
             found = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if isinstance(found, dict):
-            return found
-    return None
+            # Checkers may each save into their own subfolder: one checker's failed lookup
+            # must not hide another's usable one.
+            if found.get("usable"):
+                return found
+            first = first or found
+    return first
 
 
 def check_rule_record(verdict, folder: Path, claim_text: str = "") -> list[dict]:
@@ -476,14 +591,21 @@ def check_rule_record(verdict, folder: Path, claim_text: str = "") -> list[dict]
     found = []
     if verdict.rule is None:
         reads_as_rule = _FORCE.search(verdict.quote or "") or _FORCE.search(claim_text)
-        if verdict.verdict in EVIDENCE_VERDICTS and _fedramp_host(verdict.url) and reads_as_rule:
+        # A notice may say an obligation will not be adopted (fact-check step 6): a
+        # Contradicted verdict resting on the notices entry takes an obligation away and
+        # needs no record. A notice never establishes one.
+        withdrawn = verdict.verdict == VerdictLabel.CONTRADICTED and verdict.source_id == "fedramp-notices"
+        if (verdict.verdict in EVIDENCE_VERDICTS and _fedramp_host(verdict.url) and reads_as_rule
+                and not withdrawn):
             found.append(problem(
                 "obligation-without-rule-record", where,
                 "This reads as a FedRAMP rule obligation (MUST, SHOULD or MAY) and rests on a "
                 "page, not on a JSON record. Find the rule (`rules_diff find`), look it up "
                 "(`rules_diff lookup <RULE-ID> --save <fetched folder>`), set `rule_obligation` "
-                "and cite release, rule ID and JSON path. If no record states it, the verdict "
-                "is Unverifiable: a narrative page alone cannot establish an obligation."))
+                "and cite release, rule ID and JSON path. If no record states it, follow the "
+                "table in fact-check step 6: Contradicted when a FedRAMP notice says it will "
+                "not be adopted or required, otherwise Unverifiable. A narrative page alone "
+                "cannot establish an obligation."))
         return found
     saved = saved_rule_record(folder, verdict.rule.rule_id)
     if saved is None or not saved.get("usable"):
@@ -588,13 +710,21 @@ def check_terminology(verdict, folder: Path) -> list[dict]:
     for check in verdict.terminology:
         where = f"claim {verdict.claim_id}, term '{check.phrase}'"
         path = folder / f"fedramp-terms-{term_slug(check.phrase)}.json"
-        if not path.is_file() and folder.is_dir():
-            # A run whose checkers each save into their own subfolder of fetched/.
-            path = next(iter(sorted(folder.rglob(path.name))), path)
-        try:
-            saved = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            saved = None
+        candidates = [path] if path.is_file() else []
+        if folder.is_dir():
+            # A run whose checkers each save into their own subfolder of fetched/: a usable
+            # lookup anywhere counts, so one checker's failed lookup does not hide it.
+            candidates += [item for item in sorted(folder.rglob(path.name)) if item != path]
+        saved = None
+        for candidate in candidates:
+            try:
+                loaded = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(loaded, dict) and (saved is None or (loaded.get("usable") and not saved.get("usable"))):
+                saved = loaded
+            if saved and saved.get("usable"):
+                break
         if not saved or not saved.get("usable"):
             found.append(problem(
                 "term-check-not-saved", where,
@@ -682,6 +812,11 @@ def check_factcheck(report_path: Path, decision_path: Path | None = None,
     claims = {claim["id"]: claim for claim in (record or {}).get("claims") or []}
     found = report_problems(report, registry,
                             {key: claim.get("type") for key, claim in claims.items()} if record is not None else None)
+    # Step 6b: a status read from the page is turned into the verdict by the table, not
+    # by the checker (scripts/status_rule.py).
+    for verdict in report.verdicts:
+        for code, message in status_rule.check(verdict, report.as_of):
+            found.append(problem(code, f"claim {verdict.claim_id}", message))
     if record is not None and record.get("decision_id") and str(record["decision_id"]) != report.decision_id:
         found.append(problem(
             "decision-id-mismatch", "decision_id",
@@ -725,11 +860,17 @@ def check_factcheck(report_path: Path, decision_path: Path | None = None,
             if stitched and not holders:
                 pass                # already reported: the quote is not one passage
             elif not holders:
-                found.append(problem(
-                    "quote-not-in-saved-page", where,
-                    "The quote does not occur in any saved page. Copy the words from the saved "
-                    "text exactly (one unbroken passage), or fetch the page again. If the text "
-                    "cannot be shown, the verdict is Unverifiable."))
+                message = ("The quote does not occur in any saved page. Copy the words from the saved "
+                           "text exactly (one unbroken passage), or fetch the page again. If the text "
+                           "cannot be shown, the verdict is Unverifiable.")
+                near = near_match(verdict.quote, replies_for(verdict.source_id, pages) or pages)
+                if near is not None:
+                    ratio, passage, page = near
+                    message += (f" The nearest text on the page (ratio {ratio:.2f}): '{passage}' "
+                                f"(in {page.path.name}, as normalised). Check whether the quote "
+                                "has a typo or the page says something different (\"should\" for "
+                                "\"must\").")
+                found.append(problem("quote-not-in-saved-page", where, message))
             else:
                 found.extend(check_quote_source(verdict, holders, folder,
                                                 {entry.id for entry in registry.entries}))
@@ -763,6 +904,10 @@ def check_factcheck(report_path: Path, decision_path: Path | None = None,
     # Within a run a page is fetched once and every claim reads the saved text.
     by_url: dict[str, dict[str, list[str]]] = {}
     for verdict in evidence:
+        # A verdict that says the replies differ, or rests on the user's own copy of the
+        # source, is expected to rest on another text than the public page's.
+        if verdict.fetches_differ or _USER_COPY_NAME.search(Path(verdict.fetch_file or "").name):
+            continue
         if verdict.url and verdict.fetch_sha256 and verdict.rule is None:
             by_url.setdefault(verdict.url, {}).setdefault(verdict.fetch_sha256, []).append(verdict.claim_id)
     for url, by_hash in by_url.items():
@@ -900,6 +1045,7 @@ def numbers_in(text: str) -> list[dict]:
             "money": bool(match.group("cur")),
             "grouped": "," in match.group("int"),
             "start": match.start(),
+            "end": match.end(),
         })
     return out
 
@@ -922,9 +1068,18 @@ def strip_unchecked(markdown: str) -> str:
     return text
 
 
-def worth_checking(number: dict) -> bool:
+# A small whole number followed by one of these is a quantity the engine or the record
+# gives ("10 FTE", "6 months", "a 3-month slip", "1 customer"), not a list position.
+_SMALL_COUNT_UNIT = re.compile(
+    r"[ \t-](?:FTEs?|people|persons|staff|months?|years?|weeks?|quarters?|engineers?"
+    r"|head[ -]?count|hires?|customers?)\b", re.I)
+
+
+def worth_checking(number: dict, text: str | None = None) -> bool:
     """Small bare integers are list positions and counts of things in a sentence. Bare
-    four-digit years are dates. Everything else is a figure."""
+    four-digit years are dates. Everything else is a figure. Given the text the number
+    was read from, a small integer followed by a unit of people or time ("10 FTE",
+    "6 months") is a figure too."""
     if number["money"] or number["percent"] or number["scale"] != 1.0:
         return True
     if number["decimals"] or number["grouped"]:
@@ -932,26 +1087,55 @@ def worth_checking(number: dict) -> bool:
     value = number["value"]
     if 1900 <= value <= 2100:
         return False
+    if value < 13 and text is not None and "end" in number:
+        return bool(_SMALL_COUNT_UNIT.match(text, number["end"]))
     return value >= 13
 
 
-def allowed_numbers(paths: list[Path]) -> list[float]:
-    values: list[float] = []
+# A per-period series: the month-by-month (or period-by-period) arrays an engine writes
+# beside its totals. Any figure lands near one of 36 monthly cash flows, so a series
+# vouches for nothing. A report's figures come from the totals and summary fields.
+_SERIES_KEY = re.compile(r"monthly|^months$|cash_?flows?|per_(?:month|period)s?$|series", re.I)
+SERIES_MIN_LENGTH = 12
 
-    def walk(item: object) -> None:
+
+def _is_series(key: object, value: object) -> bool:
+    if isinstance(value, (list, tuple)):
+        count = sum(1 for item in value
+                    if isinstance(item, (int, float)) and not isinstance(item, bool))
+        if count >= SERIES_MIN_LENGTH:
+            return True
+    return isinstance(value, (list, tuple, dict)) and bool(_SERIES_KEY.search(str(key)))
+
+
+def allowed_entries(paths: list[Path], per_period: bool = True, labelled: bool = False
+                    ) -> list[tuple[float, str]]:
+    """Every number in the files, with where it was found: its key path in a JSON or
+    YAML file ("[].npv.p80", "totals.cost_p80"), or, for text, "text:" and the labels
+    (figure_labels) it sits under in that text; with `labelled`, a figure written with
+    a percent sign adds "%". With per_period=False the per-period series are left out
+    (_is_series)."""
+    entries: list[tuple[float, str]] = []
+
+    def walk(item: object, where: str) -> None:
         if isinstance(item, bool) or item is None:
             return
         if isinstance(item, (int, float)):
-            values.append(float(item))
+            entries.append((float(item), where))
         elif isinstance(item, str):
-            values.extend(signed(n) for n in numbers_in(item))
+            entries.extend((signed(n), where + ("%" if n["percent"] and labelled else ""))
+                           for n in numbers_in(item))
         elif isinstance(item, dict):
             for key, value in item.items():
-                walk(key)
-                walk(value)
+                if not per_period and _is_series(key, value):
+                    continue
+                walk(key, where)
+                walk(value, f"{where}.{key}" if where else str(key))
         elif isinstance(item, (list, tuple)):
+            if not per_period and _is_series(None, item):
+                return
             for value in item:
-                walk(value)
+                walk(value, where + "[]")
 
     for path in paths:
         files = sorted(p for p in path.rglob("*") if p.is_file()) if path.is_dir() else [path]
@@ -961,15 +1145,25 @@ def allowed_numbers(paths: list[Path]) -> list[float]:
             text = file.read_text(encoding="utf-8", errors="ignore")
             try:
                 if file.suffix.lower() == ".json":
-                    walk(json.loads(text))
+                    walk(json.loads(text), "")
                     continue
                 if file.suffix.lower() in (".yaml", ".yml"):
-                    walk(yamlsafe.load(text))
+                    walk(yamlsafe.load(text), "")
                     continue
             except (ValueError, yaml.YAMLError):
                 pass
-            values.extend(signed(n) for n in numbers_in(text))
-    return values
+            if not labelled:
+                entries.extend((signed(n), "text:") for n in numbers_in(text))
+                continue
+            text = read_ranges(text)
+            for number, label in zip(numbers_in(text), figure_labels(text)):
+                names = " ".join(name for name in (label["kind"], label["pct"]) if name)
+                entries.append((signed(number), "text:" + names + ("%" if number["percent"] else "")))
+    return entries
+
+
+def allowed_numbers(paths: list[Path]) -> list[float]:
+    return [value for value, _ in allowed_entries(paths)]
 
 
 def signed(number: dict) -> float:
@@ -1000,6 +1194,247 @@ def matches(number: dict, allowed: list[float]) -> bool:
     return bool(matching_values(number, allowed))
 
 
+# ---------------------------------------------------------------- figure labels
+
+# A label in the report says which computed field a figure is. Each kind: its name, how
+# a report writes it, the key path of the values it may come from, and the figures it
+# can label (_figure_type: "amount", "count" or "rate"). Values found in text
+# carry the same names ("text:npv p80"), so each path pattern also matches its own name.
+_KIND_LABELS = (
+    ("npv", re.compile(r"\bNPVs?\b|\bnet present values?\b", re.I),
+     re.compile(r"npv|payoff|swing|net_present|option_value|commit_now|fund_to_gate"), ("amount",)),
+    ("ev", re.compile(r"\bEVs?\b|\bexpected values?\b", re.I),
+     re.compile(r"(?<![a-z])ev(?![a-z])|payoff|npv|option_value|commit_now|fund_to_gate"),
+     ("amount",)),
+    ("payback", re.compile(r"\bpay(?:s|ing)?[\s-]?back\b", re.I), re.compile(r"payback"),
+     ("amount", "count")),
+    ("break_even", re.compile(r"\bbreak(?:s|ing)?[\s-]?even\b", re.I),
+     re.compile(r"break_?even"), ("amount", "count")),
+    ("fte", re.compile(r"\bFTEs?\b|\bhead[\s-]?count\b", re.I),
+     re.compile(r"fte|headcount|staff"), ("amount", "count")),
+    ("irr", re.compile(r"\bIRR\b"), re.compile(r"(?<![a-z])irr(?![a-z])"), ("rate",)),
+    ("roi", re.compile(r"\bROI\b"), re.compile(r"(?<![a-z])roi(?![a-z])"), ("rate",)),
+)
+_KIND = {name: (label, path, applies) for name, label, path, applies in _KIND_LABELS}
+_KIND_NAMES = {"npv": "NPV", "ev": "expected value", "payback": "payback",
+               "break_even": "break-even", "fte": "FTE", "irr": "IRR", "roi": "ROI"}
+# P50 and P80 label amounts only. The engine names every P80 field (cost_p80, npv.p80,
+# share_of_p80); a field with no percentile in its name is a P50 figure.
+_PCT_LABEL = re.compile(r"\bP(50|80)\b", re.I)
+# A label written after its figure: "2,912,500 at P50", "1,555,612 a year at P50 cost",
+# "(1,599,641 at P80 cost)", "10 FTE", "42,199 of NPV".
+# The words between may not join another figure ("and at P80 600,000" labels the 600,000),
+# and a label with a figure straight after it is that figure's.
+_PCT_AFTER = re.compile(
+    r"[ \t]*(?:(?:(?!\b(?:and|or|but|versus|vs|against|while|then|with)\b)[^\d|.;:,()\n]){0,15}?[ \t])?"
+    r"(?:at|in|under|for)[ \t]+(?:the[ \t]+)?P(50|80)\b"
+    r"(?![ \t]*(?:cost[ \t]*)?(?:is|was|of|:)?[ \t]*[-−+]?(?:[A-Z]{1,3})?\$?[ \t]?\d)", re.I)
+_KIND_AFTER = re.compile(r"[ \t-]*(?:of[ \t]+(?:the[ \t]+)?)?", re.I)
+_LABEL_REACH = 50        # characters before a figure in which a prose label still applies
+_SENTENCE_END = re.compile(r"(?<=[.;!?])\s+(?=[A-Z(*_\d])")
+_PARENTHESES = re.compile(r"\([^()]*\)")
+
+
+def _figure_type(number: dict, text: str) -> str:
+    """"rate": a percentage, or a fraction between 0 and 1 written with decimals (a
+    probability, 0.35). "count": a number followed by a unit of people or time ("6
+    months", "10 FTE"). "amount": anything else. NPV and expected value label amounts;
+    payback, break-even and FTE label amounts and counts; IRR and ROI label rates. P50 and P80 label amounts and counts."""
+    if number["percent"] or (not number["money"] and number["scale"] == 1.0
+                             and number["decimals"] and 0 < number["value"] < 1):
+        return "rate"
+    if _SMALL_COUNT_UNIT.match(text, number["end"]):
+        return "count"
+    return "amount"
+
+
+def _applies(kind: str, number: dict) -> bool:
+    return number["type"] in _KIND[kind][2]
+
+
+def _labels_in(text: str) -> list[tuple[int, str, str]]:
+    """(offset, family, name) for each label in `text`, in order."""
+    found = [(m.start(), "pct", "p" + m.group(1)) for m in _PCT_LABEL.finditer(text)]
+    for name, (label, _, _) in _KIND.items():
+        found.extend((m.start(), "kind", name) for m in label.finditer(text))
+    return sorted(found)
+
+
+def _label_from_heading(heading: str, family: str, number: dict, index: int,
+                        count: int) -> str | None | bool:
+    """The label a table's column header or row label gives the index-th of `count`
+    figures in a cell. One label, or the same label repeated, applies to every figure;
+    several ("NPV P50 / P80") go to the figures in order when there are as many
+    figures as labels. False: the heading names none. None: it names several and they
+    cannot be paired with the figures. Words in brackets are remarks, not labels."""
+    heading = _PARENTHESES.sub(" ", heading)
+    names = [name for _, fam, name in _labels_in(heading) if fam == family]
+    if not names:
+        return False
+    if len(set(names)) == 1:
+        name = names[0]
+    elif len(names) == count:
+        name = names[index]
+    else:
+        return None
+    if family == "kind":
+        return name if _applies(name, number) else None
+    return None if number["type"] == "rate" else name
+
+
+def _table_cells(line: str, offset: int) -> list[tuple[int, int]]:
+    """(start, end) of each cell of a table row, as offsets into the whole text."""
+    inner_start = line.index("|") + 1
+    stripped = line.rstrip()
+    inner_end = len(stripped) - 1 if stripped.endswith("|") and len(stripped) > inner_start else len(stripped)
+    cells, start = [], inner_start
+    for position in range(inner_start, inner_end + 1):
+        if position == inner_end or line[position] == "|":
+            cells.append((offset + start, offset + position))
+            start = position + 1
+    return cells
+
+
+def _units(text: str) -> list[dict]:
+    """The places a label reaches: each sentence of prose, and each table cell with
+    its column header and its row label."""
+    units, header, offset = [], None, 0
+    lines = text.split("\n")
+    for number, line in enumerate(lines):
+        if line.lstrip().startswith("|"):
+            cells = _table_cells(line, offset)
+            is_rule = bool(re.fullmatch(r"[\s|:-]*", line))
+            next_is_rule = number + 1 < len(lines) and bool(
+                re.fullmatch(r"\s*\|[\s|:-]*", lines[number + 1]))
+            if next_is_rule:
+                header = [text[start:end] for start, end in cells]
+            if not is_rule:
+                row_label = text[cells[0][0]:cells[0][1]] if cells else ""
+                for column, (start, end) in enumerate(cells):
+                    in_body = not next_is_rule and header is not None
+                    units.append({
+                        "start": start, "end": end,
+                        "header": header[column] if in_body and column < len(header) else "",
+                        "row": row_label if in_body and column > 0 else "",
+                    })
+        else:
+            header = None
+            start = offset
+            for match in list(_SENTENCE_END.finditer(line)) + [None]:
+                end = offset + (match.start() if match else len(line))
+                units.append({"start": start, "end": end, "header": "", "row": ""})
+                if match:
+                    start = offset + match.end()
+        offset += len(line) + 1
+    return units
+
+
+def figure_labels(text: str) -> list[dict]:
+    """For each figure numbers_in(text) reads: the kind of quantity it is labelled as
+    (_KIND_LABELS) and its percentile ("p50", "p80"), each None when no label says.
+    `text` has had its ranges read (read_ranges).
+
+    In prose a label applies to the figure it is written right after ("at P80", "of
+    NPV", "FTE") or to the next figure after it in the same sentence, within
+    _LABEL_REACH characters and with no other figure between; two percentiles there
+    ("P50 and P80: ...") pair with nothing. In a table cell the same holds inside the
+    cell; then the column header labels the cell, then the row label."""
+    numbers = [dict(number, type="") for number in numbers_in(text)]
+    for number in numbers:
+        number["type"] = _figure_type(number, text)
+    units = _units(text)
+    labels = [{"kind": None, "pct": None} for _ in numbers]
+    unit_index = 0
+    by_unit: dict[int, list[int]] = {}
+    for position, number in enumerate(numbers):
+        while unit_index < len(units) and units[unit_index]["end"] < number["start"]:
+            unit_index += 1
+        if unit_index < len(units) and units[unit_index]["start"] <= number["start"]:
+            by_unit.setdefault(unit_index, []).append(position)
+    for unit_id, members in by_unit.items():
+        unit = units[unit_id]
+        reach_from = unit["start"]
+        for order, position in enumerate(members):
+            number = numbers[position]
+            label = labels[position]
+            limit = unit["end"]
+            if order + 1 < len(members):
+                limit = min(limit, numbers[members[order + 1]]["start"])
+            after_end = number["end"]
+            # Written after the figure.
+            match = _PCT_AFTER.match(text, number["end"], limit)
+            if match and number["type"] != "rate":
+                label["pct"] = "p" + match.group(1)
+                after_end = max(after_end, match.end())
+            gap = _KIND_AFTER.match(text, number["end"], limit).end()
+            for name, (pattern, _, _) in _KIND.items():
+                after = pattern.match(text, gap, limit)
+                if after and _applies(name, number):
+                    label["kind"] = name
+                    after_end = max(after_end, after.end())
+                    break
+            # Written before it.
+            before_from = max(reach_from, number["start"] - _LABEL_REACH)
+            before = [(fam, name) for _, fam, name in
+                      _labels_in(text[before_from:number["start"]])]
+            if label["pct"] is None and number["type"] != "rate":
+                pcts = {name for fam, name in before if fam == "pct"}
+                label["pct"] = pcts.pop() if len(pcts) == 1 else (None if pcts else False)
+            if label["kind"] is None:
+                kinds = [name for fam, name in before if fam == "kind" and _applies(name, number)]
+                label["kind"] = kinds[-1] if kinds else False
+            # The table's own labels, for what the cell does not say.
+            index, count = order, len(members)
+            for family in ("kind", "pct"):
+                for heading in (unit["header"], unit["row"]):
+                    if label[family] is not False:
+                        break
+                    if heading:
+                        label[family] = _label_from_heading(heading, family, number, index, count)
+                if label[family] is False:
+                    label[family] = None
+            if worth_checking(number, text):
+                reach_from = after_end
+    return labels
+
+
+# A percentage matches a value written as a fraction (25% and 0.25) anywhere, but a
+# whole number (25% and 25) only when that value is a percentage too: a field named so,
+# or a figure written with a percent sign. Otherwise "14%" would pass as month 14.
+_PERCENT_FIELD = re.compile(r"%|pct|percent", re.I)
+
+
+def _strict_pool(number: dict, entries: list[tuple[float, str]]) -> list[tuple[float, str]]:
+    if not number["percent"]:
+        return entries
+    tolerance = 0.5 * 10.0 ** -number["decimals"]
+    fraction = number["value"] / 100
+    return [(value, path) for value, path in entries
+            if _PERCENT_FIELD.search(path)
+            or abs(abs(value) - fraction) <= tolerance / 100 + 1e-9
+            or abs(abs(value) - number["value"]) > tolerance + 1e-9]
+
+
+def _path_fits(path: str, label: dict) -> bool:
+    path = path.lower()
+    if label["kind"] and not _KIND[label["kind"]][1].search(path):
+        return False
+    if label["pct"] == "p80" and "p80" not in path:
+        return False
+    if label["pct"] == "p50" and "p80" in path:
+        return False
+    return True
+
+
+def _expected_field(label: dict) -> str:
+    parts = []
+    if label["kind"]:
+        parts.append(_KIND_NAMES[label["kind"]])
+    if label["pct"]:
+        parts.append(label["pct"].upper())
+    return " ".join(parts)
+
+
 # A figure labelled as an NPV, written without a sign, whose only reference values are
 # negative: the reader will take it as a gain. "NPV 45,000" for an NPV of −45,000.
 _NPV_NAME = r"\b(?:NPV|net present value)\b"
@@ -1021,14 +1456,48 @@ def reads_as_gain(number: dict, text: str, values: list[float]) -> bool:
     return bool(re.search(_NPV_NAME, label, re.I)) and not _LOSS_WORDS.search(row)
 
 
-def check_numbers(report_path: Path, against: list[Path], only_section: str | None = None
-                  ) -> list[dict]:
+def _loss_said(number: dict, text: str) -> bool:
+    """Whether the words around a figure say it is a loss: the 60 characters before it
+    and the 30 after on its line, and, in a table, the row label and column header."""
+    line_start = text.rfind("\n", 0, number["start"]) + 1
+    line_end = text.find("\n", number["end"])
+    line_end = len(text) if line_end < 0 else line_end
+    near = text[max(line_start, number["start"] - 60):min(line_end, number["end"] + 30)]
+    if _LOSS_WORDS.search(near):
+        return True
+    line = text[line_start:line_end]
+    if not line.lstrip().startswith("|"):
+        return False
+    column = text[line_start:number["start"]].count("|") - 1
+    above = text[:line_start].split("\n")
+    header = ""
+    for index in range(len(above) - 2, 0, -1):
+        if re.fullmatch(r"\s*\|[\s|:-]*", above[index]):
+            header = above[index - 1]
+            break
+        if not above[index].lstrip().startswith("|"):
+            break
+    cells = header.strip().strip("|").split("|")
+    heading = cells[column] if 0 <= column < len(cells) else ""
+    row_label = line.strip().strip("|").split("|")[0]
+    return bool(_LOSS_WORDS.search(heading + " " + row_label))
+
+
+def check_numbers(report_path: Path, against: list[Path], only_section: str | None = None,
+                  strict: bool = False) -> list[dict]:
+    """Every figure in the report must be a value in `against`. With strict (the cost
+    report and the CFO brief, which copy the engine's output): per-period series do not
+    vouch for a figure; a figure under a label (P80 cost, NPV, payback, FTE...) must
+    match a value of that field; a percentage matches a whole number only in a
+    percentage field (_strict_pool); an unsigned figure whose values are all negative
+    must say it is a loss; and a small count of people or time ("6 months") is checked."""
     markdown = report_path.read_text(encoding="utf-8")
     if only_section:
         match = re.search(rf"^##\s+{re.escape(only_section)}\b.*?(?=^##\s|\Z)", markdown,
                           flags=re.S | re.M)
         markdown = match.group(0) if match else ""
-    allowed = allowed_numbers(against)
+    entries = allowed_entries(against, per_period=not strict, labelled=strict)
+    allowed = [value for value, _ in entries]
     found, seen = [], set()
     # numbers_in reads ranges this same way, so offsets into `text` line up.
     text = read_ranges(strip_unchecked(markdown))
@@ -1038,14 +1507,19 @@ def check_numbers(report_path: Path, against: list[Path], only_section: str | No
             f"The check cannot read {token} as a figure (its grouping, sign or suffix is not one "
             "it knows), so it cannot compare it with the computed results. Write the figure as "
             "the engine prints it: 1,234,567.89, -45,000, 12%."))
-    for number in numbers_in(text):
-        if not worth_checking(number) or number["text"] in seen:
+    numbers = numbers_in(text)
+    labels = figure_labels(text) if strict else [{"kind": None, "pct": None}] * len(numbers)
+    for number, label in zip(numbers, labels):
+        key = (number["text"], label["kind"], label["pct"]) if strict else number["text"]
+        if not worth_checking(number, text if strict else None) or key in seen:
             continue
-        values = matching_values(number, allowed)
+        pool = _strict_pool(number, entries) if strict else entries
+        candidates = allowed if pool is entries else [value for value, _ in pool]
+        values = matching_values(number, candidates)
         if not values:
-            seen.add(number["text"])
+            seen.add(key)
             unsigned = dict(number, sign=0)
-            wrong_sign = bool(number["sign"]) and matches(unsigned, allowed)
+            wrong_sign = bool(number["sign"]) and matches(unsigned, candidates)
             found.append(problem(
                 "number-sign-differs" if wrong_sign else "number-not-from-source", number["text"],
                 (f"The figure {number['text']} has the opposite sign to the computed figure. "
@@ -1053,12 +1527,36 @@ def check_numbers(report_path: Path, against: list[Path], only_section: str | No
                 (f"The figure {number['text']} is not in the computed results or inputs it was "
                  "checked against. Replace it with the computed figure, or remove it. Do not "
                  "work a figure out by hand.")))
-        elif reads_as_gain(number, text, values):
-            seen.add(number["text"])
+            continue
+        if not strict:
+            if reads_as_gain(number, text, values):
+                seen.add(key)
+                found.append(problem(
+                    "npv-sign-missing", number["text"],
+                    f"The NPV {number['text']} is negative in the computed results but is "
+                    "written without a minus sign, so it reads as a gain. Write it with its sign."))
+            continue
+        if label["kind"] or label["pct"]:
+            fitting = [value for value, path in pool if _path_fits(path, label)]
+            values = matching_values(number, fitting)
+            if not values:
+                seen.add(key)
+                expected = _expected_field(label)
+                found.append(problem(
+                    "number-label-mismatch", number["text"],
+                    f"The figure {number['text']} is labelled {expected}, but no {expected} "
+                    "value in the computed results equals it; it matches only other fields. "
+                    f"Copy the {expected} figure from the engine's output, or fix the label."))
+                continue
+        if (not number["sign"] and all(value < 0 for value in values)
+                and not _loss_said(number, text)):
+            seen.add(key)
+            is_npv = label["kind"] in ("npv", "ev") or reads_as_gain(number, text, values)
             found.append(problem(
-                "npv-sign-missing", number["text"],
-                f"The NPV {number['text']} is negative in the computed results but is written "
-                "without a minus sign, so it reads as a gain. Write it with its sign."))
+                "npv-sign-missing" if is_npv else "number-sign-missing", number["text"],
+                f"The {'NPV' if is_npv else 'figure'} {number['text']} is negative in the "
+                "computed results but is written without a minus sign, so it reads as a gain. "
+                "Write it with its sign, or say it is a loss."))
     return found
 
 
@@ -1140,14 +1638,15 @@ def check_brief(report_path: Path, against: list[Path]) -> list[dict]:
             "Cut it: keep every section, give each one its few deciding rows, and name the "
             "report that holds the full table. Do not drop a failed claim, a red flag or an "
             "assumption's owner to make room."))
-    return found + check_numbers(report_path, against) + check_p80_pairs(text) + check_p80_allocations(text)
+    return (found + check_numbers(report_path, against, strict=True)
+            + check_p80_pairs(text) + check_p80_allocations(text))
 
 
 def check_cost(report_path: Path, against: list[Path],
                flags_path: Path | list[Path] | None = None) -> list[dict]:
     """`flags_path` is one saved red-flag output or several (one per cost model)."""
     found = (check_first_line(report_path) + check_summary_length(report_path)
-             + check_numbers(report_path, against))
+             + check_numbers(report_path, against, strict=True))
     text = report_path.read_text(encoding="utf-8")
     flag_files = [] if flags_path is None else (
         [flags_path] if isinstance(flags_path, Path) else list(flags_path))
@@ -1510,6 +2009,13 @@ def main(argv: list[str] | None = None) -> int:
             # red_flags.json, or red_flags-<model_id>.json for each.
             flags = ([Path(args.flags)] if args.flags
                      else sorted(target.parent.glob("red_flags*.json")))
+            if args.flags and not flags[0].is_file():
+                # A typo in a path given on purpose must not pass the red-flag check by
+                # skipping it.
+                raise FileNotFoundError(f"not found: {flags[0]}")
+            if not flags:
+                print(f"note: no red_flags*.json beside {target}; red flags were not checked",
+                      file=sys.stderr)
             if not result_files(target.parent):
                 raise FileNotFoundError(
                     f"no saved script output beside {target}: save the engine and red-flag "
@@ -1522,6 +2028,8 @@ def main(argv: list[str] | None = None) -> int:
                          else target.parent / "factcheck.json")
             if not result.is_file():
                 raise FileNotFoundError(f"not found: {result}")
+            if args.factcheck and not factcheck.is_file():
+                raise FileNotFoundError(f"not found: {factcheck}")
             problems = check_decision(target, result, factcheck,
                                       result_files(target.parent) + paths)
         elif args.kind == "brief":

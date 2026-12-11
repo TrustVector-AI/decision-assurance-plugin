@@ -113,12 +113,17 @@ def workbook_text(path: Path) -> str:
             warnings.simplefilter("ignore")
             for sheet in book.worksheets:
                 lines.append(f"=== Sheet: {sheet.title} ===")
+                # In read-only mode openpyxl trusts the sheet's <dimension> record, and some
+                # writers set it to A1: without a reset only the first cell would come out.
+                sheet.reset_dimensions()
                 for row in sheet.iter_rows(values_only=True):
                     cells = [cell(value) for value in row]
                     while cells and not cells[-1]:
                         cells.pop()
                     if cells:
                         lines.append(" | ".join(cells))
+    except Exception as error:                # a damaged sheet shows only when its rows are read
+        raise CannotExtract(f"{path.name}: openpyxl could not read its rows ({type(error).__name__})") from error
     finally:
         book.close()
     return "\n".join(lines) + "\n"
@@ -154,7 +159,8 @@ def write(source: Path, out: Path, url: str | None = None) -> dict:
     if source.resolve() != copy.resolve():
         shutil.copyfile(source, copy)
     text, extractor = extract(copy)
-    out.write_text(text, encoding="utf-8")
+    # Bytes, not text mode: on Windows text mode writes \r\n, and verify() compares bytes.
+    out.write_bytes(text.encode("utf-8"))
     record = {
         "tool": TOOL,
         "address": url,

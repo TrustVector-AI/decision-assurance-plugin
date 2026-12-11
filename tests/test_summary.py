@@ -178,6 +178,7 @@ def test_do_nothing_model_raises_no_red_flags(folder):
         "contingency_charged_in_full_at_stop_gate",
         "contingency_charged_in_full_at_stop_gate",
         "contingency_charged_in_full_at_stop_gate",
+        "price_basis_unstated",                # program.yaml states no price year or rate basis
         "deadline_cleared_by_assumption",      # self-hosted options: authorization in month 16
         "deadline_cleared_by_assumption",      # the managed platform: month 10, one deadline fewer
     ]

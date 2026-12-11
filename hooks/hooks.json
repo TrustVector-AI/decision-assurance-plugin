@@ -1,0 +1,17 @@
+{
+  "description": "decision-assurance: lessons and pins change only when the user runs the command themselves, in their own terminal (Claude may not run it, edit lessons.yaml or pins.json, or call the approval functions); in an eval run (DA_EVAL=1) the answer key and WebFetch on allowed hosts are out of reach.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Grep|Glob|WebFetch|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hook_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -29,7 +29,10 @@ reported as a failed fetch.
 The pin (watch/pins.json, key `ism`) is the release the fact checker cites. `run`
 never moves it. Only `pin`, with a named approver, does, and only when the catalog on
 disk is the copy that manifest.json recorded: the cyber.gov.au copy, or with
---from-mirror ASD's GitHub mirror copy (see `pin_problems`).
+--from-mirror ASD's GitHub mirror copy (see `pin_problems`). `pin` is run by that person
+in their own terminal: it asks them to type `pin <VERSION>` to confirm and refuses to
+run without a terminal (scripts.approver.confirm_by_person). Claude shows the command;
+it never runs it.
 
 Exit codes: 0 no differences (or nothing to do), 10 differences written, 1 error
 (including a release that repeats a control id or a JSON key: the diff is still
@@ -118,6 +121,15 @@ def normal_version(text: str) -> str:
 
 
 # --- reading a catalog ----------------------------------------------------------------
+
+
+def looks_like_catalog(body: bytes) -> bool:
+    """The bytes parse as JSON with a top-level 'catalog' object, as an OSCAL catalog does."""
+    try:
+        doc = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return False
+    return isinstance(doc, dict) and isinstance(doc.get("catalog"), dict)
 
 
 def _props(item: dict, name: str) -> list:
@@ -928,6 +940,11 @@ def show(identifier: str, allowed_hosts: list, releases: Path = RELEASES, pins: 
         got = wf.http_get(url, allowed_hosts, **kwargs)["body"]
         if wc.sha256_bytes(got) == pin["files"].get(CATALOG):
             body = got
+        elif not looks_like_catalog(got):
+            # A block or error page served with status 200 is not a new catalog: the site
+            # could not be read, so the pinned bytes are tried on the mirror.
+            unreachable = (f"cyber.gov.au answered with something that is not an OSCAL catalog "
+                           f"for {version} (a block or error page)")
         elif pinned_copy == "cyber.gov.au":
             return {**out, "reason": f"the bytes cyber.gov.au serves for {version} no longer match the pin; "
                     "The user must review before it is cited"}
@@ -1038,6 +1055,9 @@ def main(argv: list | None = None) -> int:
                 for entry in manifest["files"].values() for copy in ("authoritative", "mirror"))
             return EXIT_ERROR if bad else EXIT_SAME
         if args.command == "pin":
+            from scripts import approver
+            wc.check_approver(args.approved_by)
+            approver.confirm_by_person("pin", args.version)   # a person at a terminal, or nothing changes
             pin = pin_release(args.version, args.approved_by, from_mirror=args.from_mirror)
             print(f"pinned ISM release {pin['release']} (approved by {pin['approved_by']})")
             return EXIT_SAME

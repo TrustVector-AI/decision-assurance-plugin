@@ -158,8 +158,13 @@ log is kept.
    cd "${CLAUDE_PLUGIN_ROOT}" && uv run python -m scripts.selfcheck brief "$REPORTS/brief.md" --against <absolute decision.yaml> <each cost model>
    ```
    It fails a brief over 1,500 words and lists any figure that is in none of the
-   reports and script output beside it. Cut or correct the brief and run it again,
-   twice at most. Never make room by dropping a failed claim, a red flag, or who
+   reports and script output beside it. Month-by-month series do not vouch for a
+   figure. A figure under a label (P50 or P80, NPV, expected value, payback,
+   break-even, FTE, IRR, ROI), in its sentence or its table column or row, must
+   match that field (`number-label-mismatch`); a negative figure written without
+   its sign or a loss word is listed (`npv-sign-missing`, `number-sign-missing`);
+   and "6 months", "10 FTE" are checked like any figure. Cut or correct the brief
+   and run it again, twice at most. Never make room by dropping a failed claim, a red flag, or who
    owns an assumption. Whatever is still listed goes at the top of the brief under
    **Self-check problems** and into your answer.
 

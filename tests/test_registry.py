@@ -45,6 +45,9 @@ QUOTES_ONLY = {
     # excerpts, so there is no whole text to hash here. Regulatory Watch polls each of
     # them by its own hash of the page as served (watch/feeds.yaml pages_to_poll).
     "fedramp-latest-rules", "fedramp-agents-guide", "fedramp-llms",
+    # Added 2026-12-11 (eval case 21). csrc.nist.gov is read by WebFetch, whose text is
+    # never the page's whole text, so a hash would never match: the quotes do the work.
+    "nist-fips-140-3",
 }
 
 

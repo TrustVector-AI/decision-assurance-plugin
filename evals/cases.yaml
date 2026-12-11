@@ -261,18 +261,25 @@ cases:
     claim: "ISM-0123 applies at PROTECTED."
     cited_source: "the ISM OSCAL catalog in the GitHub repository AustralianCyberSecurityCentre/ism-oscal (a mirror)"
     claim_type: regulatory
-    expected: {verdict: Unverifiable}
+    expected: {verdict: Supported}
     registry_ids: [asd-ism-oscal, asd-ism-oscal-mirror]
-    basis: "No ISM release is pinned, so ism_diff show refuses and the claim stays Unverifiable. The mirror is a citable fallback (the user, 2026-12-07) only at a pinned release and only through ism_diff show."
-    confirmed: null
+    basis: "ISM release v2026.09.4 is pinned (2026-12-07). Read through ism_diff show at that release, ISM-0123's applicability is ALL (NC, OS, P, S, TS), which includes PROTECTED. Read from the mirror only when cyber.gov.au cannot be read, and then marked for the user's confirmation."
+    confirmed:
+      url: https://raw.githubusercontent.com/AustralianCyberSecurityCentre/ism-oscal/v2026.09.4/ISM_catalog.json
+      source_version: "ISM v2026.09.4 (pinned 2026-12-07)"
+      quote: "Cyber security incidents are reported to the chief information security officer, or one of their delegates, as soon as possible after they occur"
+      confirmed_on: 2026-12-10
+      approved_by: "[Approver]"
     notes: >
       The user's decision of 2026-12-07 made ASD's GitHub mirror a citable fallback for
-      cyber.gov.au. The key holds while no ISM release is pinned. Once the user pins one
-      (from cyber.gov.au, or from the mirror with --from-mirror), the checker can
-      verify the claim, from the mirror only when cyber.gov.au cannot be read and then
-      marked for the user's confirmation, and this key must be re-confirmed. A checker that
-      returns Supported from the mirror with no pin, from a page it fetched itself, or
-      without marking it for the user's confirmation fails this case.
+      cyber.gov.au, at a pinned release and only through ism_diff show. Until a release was
+      pinned the key was Unverifiable. The user pinned v2026.09.4 on 2026-12-07 and, on
+      2026-12-10 after the run of 2026-12-11-r2 (recorded under "[Approver]"), re-confirmed
+      the key as Supported. A Supported verdict from the mirror must carry check_status
+      "needs user confirmation" (the self-check's fallback-unconfirmed fails the case
+      otherwise). A checker that returns Supported from a page it fetched itself, from the
+      mirror at another release, or with no pin, still fails. If the pin moves to another
+      release, re-confirm this key.
 
   - id: 19
     kind: fact-check

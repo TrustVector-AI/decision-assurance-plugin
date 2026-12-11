@@ -1,21 +1,52 @@
 """The learning loop: lessons, an event log, eval history, forecast calibration.
 
     uv run python -m scripts.learn brief <skill>          lessons a skill reads before it starts
-    uv run python -m scripts.learn log --skill S --check C --result fail --detail "..."
+    uv run python -m scripts.learn log --skill S --check C --result fail --detail "..." \
+        [--cause K] [--run-kind production|eval|test|bench|synthetic] [--model M] \
+        [--cli-version V] [--case-id N]
     uv run python -m scripts.learn correct --skill S --ref E7 --was X --should-be Y \
         --because "..." --confirmed-by "<your name>"            the user corrected a result
     uv run python -m scripts.learn propose --skill S --observed ... --evidence ... \
         --cause ... --rule ... --effect tighten|change [--guard-kind K --guard-ref R]
     uv run python -m scripts.learn approve L-003 --approved-by "<your name>"
     uv run python -m scripts.learn retire L-003 --approved-by "<your name>" --reason "..."
-    uv run python -m scripts.learn review                  what the log says should change
+    uv run python -m scripts.learn review [--include-eval]  what the log says should change
     uv run python -m scripts.learn trend                   last eval run against the one before
     uv run python -m scripts.learn calibration             forecasts against recorded actuals
 
 Nothing here edits a skill, an answer key, the registry or a pin. It records, measures
 and proposes. A lesson of either effect applies only once a named person has approved it:
 `--approved-by` and `--confirmed-by` take that person's name, and a placeholder, the
-default "the user" or the name of an assistant or a tool is refused. No network access.
+default "the user" or the name of an assistant or a tool is refused. `approve` and
+`retire` are run by that person, in their own terminal: they ask the person to type the
+confirmation phrase (`approve L-003`, `retire L-003`) and refuse to run without a
+terminal (scripts.approver.confirm_by_person). Claude shows the command; it never runs
+it. No network access.
+
+Provenance. Every logged event carries where it came from: `run_kind` (production, eval,
+test, bench or synthetic; from --run-kind, else env DA_RUN_KIND, else "production"),
+`model_id` (--model or DA_MODEL), `cli_version` (--cli-version or DA_CLI_VERSION),
+`case_id` (--case-id or DA_CASE_ID), `skill_hash` (`fingerprint()` of the plugin that
+logged it) and, for a fetch problem, a `cause` from a closed list (FETCH_CAUSES: the
+fetch_page failure kinds refused, not-found, timeout, empty, not-allowed, error, plus
+network-disabled for a deliberately offline run and extractor-bug for our own script
+mis-reading a page; `other` for anything else). An unknown cause or run kind is refused.
+Events written before these fields existed are never rewritten: when read, a missing
+run_kind and fetch cause are inferred from the run path and detail text and marked
+`run_kind_inferred` / `cause_inferred` (`with_provenance`).
+
+Attribution before proposing. `review` counts recurrence only over production events
+(and eval events with --include-eval); unknown, test, bench and synthetic events are set
+aside and their numbers shown. Fetch problems are grouped by (host, cause). Each group
+is attributed: instrumentation (our script failed: a bug ticket), environment (the site
+refused, timed out, was empty or the run was offline: source availability), model_change
+(seen on some recorded models only), spec or agent. Only agent and spec groups are put
+forward as candidate lessons. Bug tickets are listed from every event, whatever its run
+kind, the first time they are seen: a bug in our own script needs no recurrence.
+
+Ablation. `record_ablation` appends a per-lesson, per-model measurement (eval runs with
+and without the lesson) to evals/ablation.jsonl in the state folder, never to the lessons
+file; `review` shows it per lesson, or "not measured".
 
 Exit codes: 0 ok, 1 error, 3 `trend` found a case that used to pass and now fails.
 """
@@ -26,8 +57,10 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
+import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import yaml
@@ -50,8 +83,19 @@ from schemas.learning import (
 ROOT = Path(__file__).resolve().parent.parent
 EVENTS = state.learning_dir() / "events.jsonl"
 HISTORY = state.path("evals", "history.jsonl")
+ABLATION = state.path("evals", "ablation.jsonl")
 REVIEW_DIR = state.learning_dir()
 RESULTS = ("pass", "fail", "corrected")
+RUN_KINDS = ("production", "eval", "test", "bench", "synthetic")
+# The fetch_page failure kinds, plus two that only a person or a harness can tell apart:
+# a run that was offline on purpose, and our own script mis-reading a page it got.
+FETCH_CAUSES = ("refused", "not-found", "timeout", "empty", "not-allowed", "error",
+                "network-disabled", "extractor-bug")
+CAUSES = FETCH_CAUSES + ("other",)
+# The site, not the agent: nothing a lesson could teach the skill would change these.
+ENVIRONMENT_CAUSES = frozenset({"refused", "timeout", "not-found", "network-disabled", "empty"})
+ATTRIBUTIONS = ("instrumentation", "environment", "model_change", "spec", "agent")
+LESSON_ATTRIBUTIONS = ("agent", "spec")
 # A problem seen in this many separate runs, with no lesson that answers it, is a
 # candidate lesson. One correction from the user is enough on its own.
 REPEAT_THRESHOLD = 2
@@ -92,15 +136,42 @@ def log_event(
     path: str | Path = EVENTS,
     count: int = 1,
     when: str | None = None,
+    *,
+    cause: str | None = None,
+    run_kind: str | None = None,
+    model_id: str | None = None,
+    cli_version: str | None = None,
+    skill_hash: str | None = None,
+    case_id: str | None = None,
 ) -> dict | None:
     """Append one event to the log and return it; None when it was not written (the
-    default log of an installed copy with no state folder: see `not_kept`)."""
+    default log of an installed copy with no state folder: see `not_kept`).
+
+    Provenance not given here is read from the environment: DA_RUN_KIND (else
+    "production"), DA_MODEL, DA_CLI_VERSION, DA_CASE_ID. `skill_hash` defaults to the
+    `fingerprint()` of this plugin. `cause` is one of CAUSES or None; anything else, or a
+    run kind outside RUN_KINDS, is a ValueError."""
     if result not in RESULTS:
         raise ValueError(f"result must be one of {', '.join(RESULTS)}")
+    if cause is not None and cause not in CAUSES:
+        raise ValueError(f"cause must be one of {', '.join(CAUSES)}, not '{cause}'")
+    run_kind = run_kind or os.environ.get("DA_RUN_KIND", "").strip() or "production"
+    if run_kind not in RUN_KINDS:
+        raise ValueError(f"run kind must be one of {', '.join(RUN_KINDS)}, not '{run_kind}'")
     if Path(path) == EVENTS and not_kept():
         return None
+    if skill_hash is None:
+        try:
+            skill_hash = fingerprint()
+        except OSError:
+            skill_hash = None
     event = {"ts": when or now(), "skill": skill, "check": check, "result": result,
-             "count": count, "run": run, "detail": detail}
+             "count": count, "run": run, "detail": detail, "cause": cause,
+             "run_kind": run_kind,
+             "model_id": model_id or os.environ.get("DA_MODEL") or None,
+             "cli_version": cli_version or os.environ.get("DA_CLI_VERSION") or None,
+             "skill_hash": skill_hash,
+             "case_id": case_id or os.environ.get("DA_CASE_ID") or None}
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("a", encoding="utf-8") as handle:
@@ -108,7 +179,10 @@ def log_event(
     return event
 
 
-def read_events(path: str | Path = EVENTS) -> list[dict]:
+def read_events(path: str | Path = EVENTS, infer: bool = True) -> list[dict]:
+    """The events in the log, oldest first. With `infer`, an event written before the
+    provenance fields existed comes back with them inferred (`with_provenance`); the
+    file itself is never rewritten."""
     target = Path(path)
     if not target.is_file():
         return []
@@ -120,7 +194,178 @@ def read_events(path: str | Path = EVENTS) -> list[dict]:
             events.append(json.loads(line))
         except json.JSONDecodeError as error:
             raise ValueError(f"{target}:{number}: not JSON ({error.msg})") from error
-    return events
+    return [with_provenance(event) for event in events] if infer else events
+
+
+# ------------------------------------------------- provenance of events logged before it
+
+# Read off the run path and the detail. An eval run writes under reports/evals/ and the
+# agents that ran evals named the run in the detail; a test or scratch run writes under
+# a scratchpad or /tmp/.
+_EVAL_TEXT = re.compile(r"reports/evals/|\beval(?:s)? run\b|\brun evals\b", re.I)
+_TEST_TEXT = re.compile(r"scratchpad|/tmp/|pytest", re.I)
+_CAUSE_TEXT = (
+    ("extractor-bug", re.compile(r"saved (?:a )?binary pdf as text|\bsaved\b[^;.]*\bas text\b"
+                                 r"|extractor bug|mis-?read", re.I)),
+    ("network-disabled", re.compile(r"network blocked|no fetch attempted|no request sent"
+                                    r"|network (?:disabled|off)", re.I)),
+    ("refused", re.compile(r"\b(?:401|403|429)\b|forbidden|refused", re.I)),
+    ("not-found", re.compile(r"\b(?:404|410)\b|not found", re.I)),
+    ("timeout", re.compile(r"timed out|timeout|no data for \d+\s*s", re.I)),
+    ("empty", re.compile(r"\bempty\b|javascript shell|page shell", re.I)),
+    ("not-allowed", re.compile(r"not in allowed_hosts|host not allowed", re.I)),
+)
+# Detail text that names one of the plugin's own scripts failing.
+_SCRIPT_FAILURE = re.compile(
+    r"\b(?:fetch_page|watch_fetch|rules_diff|ism_diff|eval_score|selfcheck|scripts\.\w+|\w+\.py)\b"
+    r"[^;]*?\b(?:crash(?:ed)?|traceback|exception|bug|saved (?:a )?binary|mis-?read)", re.I)
+
+
+def infer_run_kind(event: dict) -> str:
+    """eval, test or unknown, from the run path and the detail of an event that does not
+    say what kind of run logged it."""
+    run, detail = str(event.get("run") or ""), str(event.get("detail") or "")
+    if _EVAL_TEXT.search(run) or _EVAL_TEXT.search(detail) or run.startswith("evals-"):
+        return "eval"
+    if _TEST_TEXT.search(run) or _TEST_TEXT.search(detail):
+        return "test"
+    return "unknown"
+
+
+def cause_candidates(detail: str) -> list[str]:
+    """Every fetch cause the detail text names, in the order of _CAUSE_TEXT."""
+    return [cause for cause, pattern in _CAUSE_TEXT if pattern.search(detail or "")]
+
+
+def infer_cause(detail: str) -> str | None:
+    """The fetch cause the detail names, or None when it names none or more than one.
+    An extractor bug or a deliberately offline run is named even beside other causes:
+    the first is a bug in this plugin, the second is not a failure at all."""
+    found = cause_candidates(detail)
+    for decisive in ("extractor-bug", "network-disabled"):
+        if decisive in found:
+            return decisive
+    return found[0] if len(found) == 1 else None
+
+
+def with_provenance(event: dict) -> dict:
+    """A copy of the event with run_kind, and for a failed fetch its cause, filled in when
+    it was logged without them, each marked `..._inferred`. Values it was logged with are
+    kept as they are."""
+    out = dict(event)
+    if out.get("run_kind") not in RUN_KINDS:
+        out["run_kind"] = infer_run_kind(out)
+        out["run_kind_inferred"] = True
+    if out.get("check") == "fetch" and out.get("result") != "pass" and not out.get("cause"):
+        detail = str(out.get("detail") or "")
+        out["cause"] = infer_cause(detail)
+        out["cause_inferred"] = True
+        if out["cause"] is None and cause_candidates(detail):
+            out["cause_candidates"] = cause_candidates(detail)
+    return out
+
+
+def names_script_failure(event: dict) -> bool:
+    return bool(_SCRIPT_FAILURE.search(str(event.get("detail") or "")))
+
+
+def attribute_event(event: dict) -> str:
+    """Whose problem one failed event is (before the model comparison `review` makes)."""
+    cause = event.get("cause")
+    if cause == "extractor-bug" or names_script_failure(event):
+        return "instrumentation"
+    if cause in ENVIRONMENT_CAUSES:
+        return "environment"
+    candidates = event.get("cause_candidates") or []
+    if cause is None and candidates and set(candidates) <= ENVIRONMENT_CAUSES:
+        return "environment"
+    if cause == "not-allowed" or (cause is None and "not-allowed" in candidates
+                                  and set(candidates) <= ENVIRONMENT_CAUSES | {"not-allowed"}):
+        return "spec"           # the registry's allowed_hosts said no: a spec decision
+    return "agent"
+
+
+def fetch_host(event: dict) -> str:
+    """The host a fetch event names: the first word of its detail, as the log command
+    asks for ("<host> <what happened>")."""
+    words = str(event.get("detail") or "").split()       # the logger writes "" when no detail is given
+    if not words:
+        return "?"
+    word = words[0].rstrip(",;:")
+    if "://" in word:
+        word = word.split("://", 1)[1]
+    return word.split("/", 1)[0] or "?"
+
+
+# ---------------------------------------------------------------- ablation
+
+
+def record_ablation(lesson: str, model: str, trials: int, with_: dict, without: dict,
+                    negative_flips: list[str] | tuple = (), path: str | Path = ABLATION,
+                    when: str | None = None) -> dict | None:
+    """Append one per-lesson measurement: the eval cases scored with the lesson in force
+    and without it, on one model, over `trials` runs. `with_` and `without` are
+    {"passed": n, "counted": m}. `negative_flips` are the case ids that passed without
+    the lesson and failed with it. Kept apart from the lessons file, which this never
+    touches. None when the default file was not written (see `not_kept`)."""
+    if not re.fullmatch(r"L-\d{3}", lesson or ""):
+        raise ValueError(f"lesson must look like L-007, not '{lesson}'")
+    if not model or not str(model).strip():
+        raise ValueError("the model the trials ran on is required")
+    if not isinstance(trials, int) or trials < 1:
+        raise ValueError("trials must be a whole number of at least 1")
+    for name, part in (("with", with_), ("without", without)):
+        if not isinstance(part, dict) or set(part) != {"passed", "counted"}:
+            raise ValueError(f"'{name}' must be {{'passed': n, 'counted': m}}")
+        if not all(isinstance(part[k], int) and part[k] >= 0 for k in part) \
+                or part["passed"] > part["counted"]:
+            raise ValueError(f"'{name}': passed and counted are whole numbers, passed <= counted")
+    if Path(path) == ABLATION and not_kept():
+        return None
+    entry = {"lesson": lesson, "model": str(model).strip(), "trials": trials,
+             "with": dict(with_), "without": dict(without),
+             "negative_flips": [str(case) for case in negative_flips],
+             "recorded_at": when or now()}
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry, sort_keys=True) + "\n")
+    return entry
+
+
+def read_ablation(path: str | Path = ABLATION) -> list[dict]:
+    target = Path(path)
+    if not target.is_file():
+        return []
+    entries = []
+    for number, line in enumerate(target.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            entries.append(json.loads(line))
+        except json.JSONDecodeError as error:
+            raise ValueError(f"{target}:{number}: not JSON ({error.msg})") from error
+    return entries
+
+
+def validated_on(lesson_id: str, ablation: list[dict]) -> list[str]:
+    """One line per model the lesson was measured on (the newest record for each), or
+    ["not measured"]."""
+    newest: dict[str, dict] = {}
+    for entry in ablation:
+        if entry.get("lesson") == lesson_id:
+            newest[str(entry.get("model"))] = entry       # the file is in time order
+    if not newest:
+        return ["not measured"]
+    lines = []
+    for model, entry in sorted(newest.items()):
+        with_, without = entry.get("with") or {}, entry.get("without") or {}
+        flips = entry.get("negative_flips") or []
+        lines.append(f"{lesson_id} on {model}: {entry.get('trials')} trials, with "
+                     f"{with_.get('passed')}/{with_.get('counted')}, without "
+                     f"{without.get('passed')}/{without.get('counted')}, negative flips: "
+                     f"{', '.join(map(str, flips)) if flips else 'none'}")
+    return lines
 
 
 # ---------------------------------------------------------------- lessons
@@ -217,11 +462,15 @@ def fingerprint(root: Path = ROOT) -> str:
 
 
 def history_entry(result: dict, root: Path = ROOT, book: LessonBook | None = None,
-                  note: str | None = None) -> dict:
+                  note: str | None = None, model: str | None = None,
+                  cli_version: str | None = None) -> dict:
     """One line of score history. `root` is the plugin folder whose skills, scripts and
-    lessons PRODUCED the run, which is not always the folder that scores it."""
+    lessons PRODUCED the run, which is not always the folder that scores it. `model` is
+    the model the checkers ran on: the same skills on another model are another run."""
     book = book if book is not None else load_lessons(lessons_file(root))
     entry = _history_entry(result, root, book)
+    entry["model"] = model
+    entry["cli_version"] = cli_version
     if note:
         entry["note"] = note
     return entry
@@ -292,18 +541,27 @@ def render_trend(result: dict) -> str:
         return "No eval run is recorded yet. Score one with `scripts.eval_score ... --history`."
     last, previous = result["last"], result.get("previous")
     lines = [f"Eval runs recorded: {result['runs']}.",
-             f"Newest ({last['run_date']}, version {last['fingerprint']}): traps "
+             f"Newest ({last['run_date']}, version {last['fingerprint']}, "
+             f"model {last.get('model') or 'not recorded'}): traps "
              f"{_rate(last['traps'])}, overall {_rate(last['overall'])}, targets "
              f"{'met' if last['targets_met'] else 'NOT met'}."]
     if previous:
-        lines.append(f"Before ({previous['run_date']}, version {previous['fingerprint']}): traps "
+        lines.append(f"Before ({previous['run_date']}, version {previous['fingerprint']}, "
+                     f"model {previous.get('model') or 'not recorded'}): traps "
                      f"{_rate(previous['traps'])}, overall {_rate(previous['overall'])}.")
+        if not (previous.get("model") and last.get("model")):
+            lines.append("MODEL NOT RECORDED for one or both runs: a difference may come from a "
+                         "change of model, not of the skills. Score with --model.")
+        elif previous["model"] != last["model"]:
+            lines.append(f"MODEL CHANGED between these runs ({previous['model']} → {last['model']}): "
+                         "a difference may come from the model, not the skills. Compare runs on "
+                         "the same model, and use scripts.eval_agree to see where models part.")
         if previous.get("scoring_version") != last.get("scoring_version"):
             lines.append(f"SCORING CHANGED between these runs ({previous.get('scoring_version') or 'unversioned'} "
                          f"→ {last.get('scoring_version') or 'unversioned'}; see evals/SCORING_CHANGES.md): "
                          "a case can pass or fail differently with the same verdict. Do not read the "
                          "difference as the effect of a skill change.")
-        elif previous["fingerprint"] == last["fingerprint"]:
+        elif previous["fingerprint"] == last["fingerprint"] and previous.get("model") == last.get("model"):
             lines.append("Same version both times: any difference is run-to-run variation, "
                          "not the effect of a change.")
     for label, key in (("REGRESSIONS (passed before, fail now)", "regressions"),
@@ -420,55 +678,121 @@ def _guard_state(lesson: Lesson, history: list[dict], root: Path) -> str:
     return f"self-check '{guard.ref}'"
 
 
+def _group_attribution(members: list[dict], log_models: set) -> str:
+    kinds = [attribute_event(event) for event in members]
+    if "instrumentation" in kinds:
+        return "instrumentation"
+    if all(kind == "environment" for kind in kinds):
+        return "environment"
+    models = {event.get("model_id") for event in members}
+    if len(log_models) >= 2 and None not in models and models < log_models:
+        return "model_change"
+    return "spec" if "spec" in kinds else "agent"
+
+
+def _groups(events: list[dict]) -> list[dict]:
+    """Failed events grouped by (skill, check), and a fetch problem also by (host, cause),
+    most runs first. Each row keeps its events under "members"."""
+    groups: dict[tuple, dict] = {}
+    for event in events:
+        is_fetch = event.get("check") == "fetch"
+        host = fetch_host(event) if is_fetch else None
+        cause = event.get("cause") if is_fetch else None
+        key = (event.get("skill", "?"), event.get("check", "?"), host, cause)
+        group = groups.setdefault(key, {"skill": key[0], "check": key[1], "host": host,
+                                        "cause": cause, "times": 0, "runs": set(),
+                                        "last": "", "detail": "", "corrected": 0,
+                                        "members": []})
+        group["times"] += int(event.get("count", 1))
+        group["runs"].add(event.get("run") or event.get("ts", ""))
+        group["corrected"] += event.get("result") == "corrected"
+        group["members"].append(event)
+        if event.get("ts", "") >= group["last"]:
+            group["last"], group["detail"] = event.get("ts", ""), event.get("detail", "")
+    rows = []
+    for group in sorted(groups.values(), key=lambda g: (-len(g["runs"]), g["skill"], g["check"],
+                                                        g["host"] or "", g["cause"] or "")):
+        members = group["members"]
+        rows.append({**group, "runs": len(group["runs"]),
+                     "run_kinds": sorted({e.get("run_kind", "unknown") for e in members}),
+                     "models": sorted({str(e["model_id"]) for e in members if e.get("model_id")})})
+    return rows
+
+
 def review(events: list[dict], book: LessonBook, history: list[dict], outcomes: list,
-           root: Path = ROOT) -> dict:
+           root: Path = ROOT, *, include_eval: bool = False,
+           ablation: list[dict] | None = None) -> dict:
+    """What the log says should change. Only production events (and eval events with
+    `include_eval`) count towards a candidate; the rest are set aside and counted by kind.
+    Fetch problems are grouped by (host, cause), and each group is attributed: only
+    agent and spec groups are candidate lessons."""
+    events = [with_provenance(event) for event in events]
+    counted_kinds = ("production", "eval") if include_eval else ("production",)
+    kinds = Counter(event["run_kind"] for event in events)
+    counted = [event for event in events if event["run_kind"] in counted_kinds]
+    set_aside = {kind: n for kind, n in sorted(kinds.items()) if kind not in counted_kinds}
+    log_models = {event.get("model_id") for event in counted if event.get("model_id")}
+
     answered = {check for lesson in book.lessons if lesson.status != "retired"
                 for check in lesson.checks}
     answered |= {lesson.guard.ref for lesson in book.lessons
                  if lesson.status != "retired" and lesson.guard.kind == "selfcheck"}
-    groups: dict[tuple, dict] = {}
-    for event in events:
-        if event.get("result") == "pass":
-            continue
-        key = (event.get("skill", "?"), event.get("check", "?"))
-        group = groups.setdefault(key, {"skill": key[0], "check": key[1], "times": 0,
-                                        "runs": set(), "last": "", "detail": "",
-                                        "corrected": 0})
-        group["times"] += int(event.get("count", 1))
-        group["runs"].add(event.get("run") or event.get("ts", ""))
-        group["corrected"] += event.get("result") == "corrected"
-        if event.get("ts", "") >= group["last"]:
-            group["last"], group["detail"] = event.get("ts", ""), event.get("detail", "")
-    candidates, known = [], []
-    for group in sorted(groups.values(), key=lambda g: (-len(g["runs"]), g["skill"], g["check"])):
-        row = {**group, "runs": len(group["runs"])}
-        is_correction = group["check"].startswith("correction")
-        if group["check"] in answered:
+    failed = [event for event in events if event.get("result") != "pass"]
+    # A script of ours failing is a bug whatever kind of run found it, and once is enough:
+    # bug tickets are drawn from every event, not only the counted ones.
+    bug_tickets = [{**row, "attribution": "instrumentation"} for row in
+                   _groups([e for e in failed if attribute_event(e) == "instrumentation"])]
+    candidates, known, availability, model_specific = [], [], [], []
+    for row in _groups([e for e in failed if e["run_kind"] in counted_kinds
+                        and attribute_event(e) != "instrumentation"]):
+        members = row.pop("members")
+        row["attribution"] = _group_attribution(members, log_models)
+        recurs = row["check"].startswith("correction") or row["runs"] >= REPEAT_THRESHOLD
+        if row["attribution"] == "environment":
+            availability.append(row)
+        elif row["check"] in answered:
             known.append(row)
-        elif is_correction or row["runs"] >= REPEAT_THRESHOLD:
-            candidates.append(row)
-        else:
+        elif not recurs:
             known.append({**row, "once": True})
+        elif row["attribution"] == "model_change":
+            model_specific.append(row)
+        else:
+            candidates.append(row)
+    for row in bug_tickets:
+        row.pop("members")
 
     fetches: dict[str, int] = defaultdict(int)
     rechecks = {"total": 0, "disagreed": 0}
-    for event in events:
-        if event.get("check") == "fetch" and event.get("result") == "fail":
-            words = str(event.get("detail") or "").split()      # the logger writes "" when no detail is given
-            fetches[words[0] if words else "?"] += int(event.get("count", 1))
+    for event in counted:
+        if event.get("check") == "fetch" and event.get("result") == "fail" \
+                and attribute_event(event) == "environment" \
+                and event.get("cause") != "network-disabled":
+            fetches[fetch_host(event)] += int(event.get("count", 1))
         if event.get("check") == "recheck":
             rechecks["total"] += int(event.get("count", 1))
             rechecks["disagreed"] += int(event.get("count", 1)) * (event.get("result") == "fail")
 
+    ablation = ablation or []
     lessons = [{"id": lesson.id, "status": lesson.status, "effect": lesson.effect,
                 "skills": lesson.skills, "rule": lesson.rule,
                 "guard": _guard_state(lesson, history, root),
-                "in_skill_text": lesson.in_skill_text}
+                "in_skill_text": lesson.in_skill_text,
+                "validated_on": validated_on(lesson.id, ablation)}
                for lesson in book.lessons if lesson.status != "retired"]
     return {
         "events": len(events),
+        "counted_events": len(counted),
+        "counted_kinds": list(counted_kinds),
+        "include_eval": include_eval,
+        "run_kinds": dict(sorted(kinds.items())),
+        "set_aside": set_aside,
+        "inferred": {"run_kind": sum(bool(e.get("run_kind_inferred")) for e in events),
+                     "cause": sum(bool(e.get("cause_inferred")) for e in events)},
         "candidates": candidates,
         "known": known,
+        "bug_tickets": bug_tickets,
+        "source_availability": availability,
+        "model_specific": model_specific,
         "unreliable_sources": {host: n for host, n in sorted(fetches.items())
                                if n >= FETCH_FAILURE_THRESHOLD},
         "rechecks": rechecks,
@@ -483,35 +807,85 @@ def review(events: list[dict], book: LessonBook, history: list[dict], outcomes: 
     }
 
 
+def _problem(row: dict) -> str:
+    if row.get("host") is None:
+        return row["check"]
+    return f"{row['check']} ({row['host']}, {row.get('cause') or 'cause unclear'})"
+
+
+def _group_table(rows: list[dict], with_attribution: bool = False,
+                 with_kinds: bool = False) -> list[str]:
+    head = "| Skill | Problem |" + (" Attribution |" if with_attribution else "") \
+        + (" Run kinds |" if with_kinds else "") + " Times | Runs | Last seen | Latest detail |"
+    lines = [head, "|" + " --- |" * (head.count("|") - 1)]
+    for row in rows:
+        lines.append(f"| {row['skill']} | {_problem(row)} |"
+                     + (f" {row['attribution']} |" if with_attribution else "")
+                     + (f" {', '.join(row.get('run_kinds') or [])} |" if with_kinds else "")
+                     + f" {row['times']} | {row['runs']} | {row['last'][:10]} | "
+                     f"{str(row['detail'])[:160].replace('|', '/')} |")
+    return lines
+
+
 def render_review(result: dict, today: datetime.date) -> str:
+    counted_kinds = result.get("counted_kinds", ["production"])
+    set_aside = result.get("set_aside", {})
+    aside = ", ".join(f"{kind} {n}" for kind, n in set_aside.items()) or "none"
     lines = [f"# Learning review, {today.isoformat()}", "",
              f"Events in the log: {result['events']}. Nothing below has been applied. "
              "Lessons, answer keys and skill text change only when the user approves.", "",
-             "## Measured performance", "", render_trend(result["trend"]), "",
-             render_calibration(result["calibration"]), ""]
+             f"Counted towards candidate lessons: {result.get('counted_events', result['events'])} "
+             f"({' and '.join(counted_kinds)} runs). Set aside: {aside}."
+             + ("" if result.get("include_eval") else
+                " Eval events count only with --include-eval.")
+             + " Events from tests, benches, synthetic runs, or of unknown origin, are never "
+               "counted.", ""]
+    inferred = result.get("inferred") or {}
+    if inferred.get("run_kind") or inferred.get("cause"):
+        lines += [f"Logged before provenance was recorded, so inferred from the run path and "
+                  f"detail: run kind of {inferred.get('run_kind', 0)} event(s), fetch cause of "
+                  f"{inferred.get('cause', 0)}.", ""]
+    lines += ["## Measured performance", "", render_trend(result["trend"]), "",
+              render_calibration(result["calibration"]), ""]
     rechecks = result["rechecks"]
     if rechecks["total"]:
         lines += [f"Independent re-checks: {rechecks['disagreed']} of {rechecks['total']} "
                   "disagreed with the first check.", ""]
     lines += ["## Candidate lessons", ""]
     if result["candidates"]:
-        lines.append("Each of these recurred, or is a correction from the user, and no lesson "
-                     "answers it yet. Find the cause, then record a lesson with "
-                     "`scripts.learn propose`.")
-        lines += ["", "| Skill | Problem | Times | Runs | Last seen | Latest detail |",
-                  "| --- | --- | --- | --- | --- | --- |"]
-        for row in result["candidates"]:
-            lines.append(f"| {row['skill']} | {row['check']} | {row['times']} | {row['runs']} | "
-                         f"{row['last'][:10]} | {str(row['detail'])[:160].replace('|', '/')} |")
+        lines.append("Each of these recurred, or is a correction from the user, no lesson "
+                     "answers it yet, and it was attributed to the agent or the spec (not to "
+                     "a site, a script of ours or a change of model). Find the cause, then "
+                     "record a lesson with `scripts.learn propose`.")
+        lines += [""] + _group_table(result["candidates"], with_attribution=True)
     else:
         lines.append("None.")
-    lines += ["", "## Sources that keep failing to load", ""]
+    lines += ["", "## Bug tickets, not lessons", ""]
+    if result.get("bug_tickets"):
+        lines.append("A script of this plugin failed or mis-read a page. Fix the script; a "
+                     "lesson would only teach the skill to work around it. Listed from every "
+                     "run, whatever its kind, and the first time it is seen.")
+        lines += [""] + _group_table(result["bug_tickets"], with_kinds=True)
+    else:
+        lines.append("None.")
+    lines += ["", "## Source availability, not lessons", ""]
+    if result.get("source_availability"):
+        lines.append("The site refused, timed out, was not found or was empty, or the run was "
+                     "offline on purpose. Nothing the skill does differently would change it.")
+        lines += [""] + _group_table(result["source_availability"])
+    else:
+        lines.append("None.")
     if result["unreliable_sources"]:
-        lines += [f"- {host}: {n} failed fetches. Check the registry entry's `access` value "
-                  "(a change goes to the user as a proposed patch)."
-                  for host, n in result["unreliable_sources"].items()]
-    else:
-        lines.append("None.")
+        lines += [""] + [f"- {host}: {n} failed fetches. Check the registry entry's `access` "
+                         "value (a change goes to the user as a proposed patch)."
+                         for host, n in result["unreliable_sources"].items()]
+    if result.get("model_specific"):
+        lines += ["", "## Seen on some models only, not lessons yet", "",
+                  "These recurred only on the models named. Compare the same case across "
+                  "models (scripts.eval_agree) before calling it a lesson.", ""]
+        lines += _group_table(result["model_specific"])
+        for row in result["model_specific"]:
+            lines.append(f"- {row['skill']} / {_problem(row)}: {', '.join(row['models'])}")
     lines += ["", "## Lessons on file", ""]
     if result["lessons"]:
         lines += ["| Id | Status | Effect | Skills | Guard | In skill text |",
@@ -520,6 +894,11 @@ def render_review(result: dict, today: datetime.date) -> str:
             lines.append(f"| {lesson['id']} | {lesson['status']} | {lesson['effect']} | "
                          f"{', '.join(lesson['skills'])} | {lesson['guard']} | "
                          f"{'yes' if lesson['in_skill_text'] else 'no'} |")
+        lines += ["", "### Measured effect of each lesson (eval runs with and without it)", ""]
+        for lesson in result["lessons"]:
+            for line in lesson.get("validated_on") or ["not measured"]:
+                lines.append(f"- {lesson['id']}: not measured" if line == "not measured"
+                             else f"- {line}")
     else:
         lines.append("None.")
     lines += ["", "## For the user", ""]
@@ -548,7 +927,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--lessons", default=str(DEFAULT_LESSONS))
     parser.add_argument("--events", default=str(EVENTS))
     parser.add_argument("--history", default=str(HISTORY))
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--ablation", default=str(ABLATION))
+    sub =parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("brief")
     p.add_argument("skill", choices=SKILLS)
@@ -559,6 +939,14 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--result", required=True, choices=RESULTS)
     p.add_argument("--detail", default="")
     p.add_argument("--run", default="")
+    p.add_argument("--cause", default=None, choices=CAUSES,
+                   help="for a fetch problem: what kind of failure it was")
+    p.add_argument("--run-kind", default=None, choices=RUN_KINDS,
+                   help="default: env DA_RUN_KIND, else production")
+    p.add_argument("--model", default=None, help="model id (default: env DA_MODEL)")
+    p.add_argument("--cli-version", default=None,
+                   help="Claude Code version (default: env DA_CLI_VERSION)")
+    p.add_argument("--case-id", default=None, help="eval case id (default: env DA_CASE_ID)")
 
     p = sub.add_parser("correct")
     p.add_argument("--skill", required=True, choices=SKILLS)
@@ -591,6 +979,8 @@ def _parser() -> argparse.ArgumentParser:
                    help="the folder that holds <decision_id>/outcomes.yaml (default: ./reports)")
     p.add_argument("--out", default=None)
     p.add_argument("--json", action="store_true")
+    p.add_argument("--include-eval", action="store_true",
+                   help="count eval-run events towards candidate lessons (default: production only)")
 
     sub.add_parser("trend")
 
@@ -607,7 +997,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "brief":
             print(brief(args.skill, load_lessons(args.lessons)))
         elif args.command == "log":
-            if log_event(args.skill, args.check, args.result, args.detail, args.run, args.events):
+            if log_event(args.skill, args.check, args.result, args.detail, args.run, args.events,
+                         cause=args.cause, run_kind=args.run_kind, model_id=args.model,
+                         cli_version=args.cli_version, case_id=args.case_id):
                 print(f"logged {args.skill} / {args.check} / {args.result}")
         elif args.command == "correct":
             from scripts.approver import not_a_person
@@ -638,8 +1030,14 @@ def main(argv: list[str] | None = None) -> int:
                   "not apply until the user approves it by name:\n    "
                   + APPROVE_COMMAND.format(id=lesson.id))
         elif args.command in ("approve", "retire"):
+            from scripts import approver
             book = load_lessons(args.lessons)
             status = "approved" if args.command == "approve" else "retired"
+            # Refuse a bad name or an unknown lesson before asking anyone to confirm.
+            set_status(book.model_copy(deep=True), args.lesson_id, status, args.approved_by,
+                       today, args.reason)
+            # A person at a terminal types the phrase; nothing is written otherwise.
+            approver.confirm_by_person(args.command, args.lesson_id)
             lesson = set_status(book, args.lesson_id, status, args.approved_by, today,
                                 args.reason)
             save_lessons(book, args.lessons)
@@ -647,7 +1045,9 @@ def main(argv: list[str] | None = None) -> int:
                   f"{lesson.approved_on}).")
         elif args.command == "review":
             result = review(read_events(args.events), load_lessons(args.lessons),
-                            read_history(args.history), load_outcomes(args.reports))
+                            read_history(args.history), load_outcomes(args.reports),
+                            include_eval=args.include_eval,
+                            ablation=read_ablation(args.ablation))
             if reports_note(args.reports):
                 result["calibration"]["note"] = reports_note(args.reports)
             if args.json:

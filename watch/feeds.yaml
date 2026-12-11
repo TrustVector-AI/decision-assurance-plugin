@@ -13,6 +13,7 @@ allowed_hosts:
   - fedramp.github.io
   - www.cyber.gov.au
   - cyber.gov.au
+  - csrc.nist.gov                       # NIST FIPS and SP pages, read by scripts/fetch_page.py (added 2026-12-11, user approved)
 
 feeds:
   - id: fedramp-notices                 # formal public notices (NTC-xxxx)

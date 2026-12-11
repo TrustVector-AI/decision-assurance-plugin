@@ -80,6 +80,9 @@ def plain(rate: float = 0.0, **overrides) -> dict:
         "lines": [cost_line("L1")],
         "assumptions": [assumption("DR", 0.0, 0.5, value=rate), assumption("AUTH", 1, 24),
                         assumption("X")],
+        # The price basis is stated, so price_basis_unstated does not fire.
+        "price_year": 2026,
+        "rate_basis": "real",
     }
     data.update(overrides)
     return data

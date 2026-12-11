@@ -108,7 +108,14 @@ def test_brief_with_no_lessons_says_so():
     assert "None recorded yet." in learn.brief("decision-tree", book())
 
 
-def test_propose_then_approve_round_trip(tmp_path):
+@pytest.fixture
+def person_confirms(monkeypatch):
+    """Stand in for the person at the terminal who types the confirmation phrase."""
+    from scripts import approver
+    monkeypatch.setattr(approver, "confirm_by_person", lambda action, target: f"{action} {target}")
+
+
+def test_propose_then_approve_round_trip(tmp_path, person_confirms):
     path = tmp_path / "lessons.yaml"
     args = ["--lessons", str(path), "propose", "--skill", "fact-check", "--observed", "o",
             "--evidence", "e", "--cause", "c", "--rule", "r", "--effect", "change",
@@ -124,7 +131,7 @@ def test_propose_then_approve_round_trip(tmp_path):
     assert approved.in_force is True
 
 
-def test_approve_refuses_a_blank_name_and_an_unknown_lesson(tmp_path):
+def test_approve_refuses_a_blank_name_and_an_unknown_lesson(tmp_path, person_confirms):
     path = tmp_path / "lessons.yaml"
     save_lessons(book(lesson()), path)
     assert learn.main(["--lessons", str(path), "approve", "L-001", "--approved-by", " "]) == 1
@@ -324,7 +331,9 @@ def test_outcomes_are_read_from_each_report_folder(tmp_path):
 
 def events(*items: tuple) -> list[dict]:
     return [{"ts": f"2026-12-0{n}T00:00:00Z", "skill": skill, "check": check, "result": outcome_,
-             "count": 1, "run": run, "detail": "claim C1"}
+             "count": 1, "run": run, "detail": "claim C1",
+             # review counts only production events; events without a run kind are inferred
+             "run_kind": "production"}
             for n, (skill, check, outcome_, run) in enumerate(items, 1)]
 
 

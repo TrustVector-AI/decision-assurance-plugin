@@ -116,6 +116,13 @@ over" comes last; both are part of the procedure.
    Do not guess a value, a range or an owner for an Unanchored line. Do the same for
    the discount rate, the authorization month, every revenue line and every risk.
    If the discount rate has no owned assumption, stop: the run cannot produce an NPV.
+   Ask the owner of the discount rate for the price basis if the model does not state
+   it: `price_year` (what year's dollars the amounts are in) and `rate_basis` (`real`
+   for constant dollars, `nominal` for inflated dollars), as the GAO Cost Estimating
+   Guide and OMB Circular A-94 require. With a nominal rate, ask which lines will rise
+   (wages, subscriptions) and by how much a year, for each line's `escalation_rate`
+   (0.03 is 3% a year; year k of the model is charged x (1 + rate)^k). Do not choose a
+   basis or an escalation rate yourself.
 
 2. **Check anchored rates against the live source.** For each line anchored to a
    rate source (`bls-oews`, `gsa-calc`, or a cloud provider's public price list),
@@ -188,6 +195,13 @@ over" comes last; both are part of the procedure.
      the model looks sound.
    - If the output contains `registry_not_loaded`, the deadline and anchor checks
      were not run. Say so. Do not write that no deadline is crossed.
+   - `price_basis_unstated`: the model gives no `price_year` or no `rate_basis`, so
+     no one can tell what year's dollars the figures are in or whether the rate
+     matches them. `nominal_rate_constant_dollars`: the rate is nominal, the horizon
+     is over a year and no line has an `escalation_rate`, so later years are
+     discounted for inflation they were never given and cost is understated. A real
+     rate with escalated lines is not flagged: real escalation (prices rising faster
+     than inflation) is legitimate. Neither flag is cleared by picking a basis.
    - `deadline_cleared_by_assumption` lists the published deadlines that fall
      before the modelled authorization date and the assumption that clears them.
      Put those dates beside the authorization month in the executive summary and in
@@ -239,7 +253,9 @@ over" comes last; both are part of the procedure.
       unanchored or flagged, and what must be true before money is committed.
    2. **The no-benchmark statement** above, with its two quotes.
    3. **How the figures were made**: copy `method.p50`, `method.p80`, `method.bounds`
-      and `method.shared_basis` from the engine output. The P80 assumes every line
+      and `method.shared_basis` from the engine output, and state `price_basis`
+      (price year, real or nominal rate, and each line's escalation) or that it is
+      not stated. The P80 assumes every line
       varies independently of the others; a reader who does not know that will take
       it for more than it is. If `method.shared_basis_groups` is not empty, list the
       groups and give `what_if_shared_basis_moves_together.cost_p80`, labelled as a
@@ -332,7 +348,12 @@ Do this after step 6, before you tell the user anything.
   does not vouch for a figure, so run `rate_check` for every fetched rate you cite.
   Write figures in a form the check reads: a figure with `$`, `%` or `,` that it
   cannot read is reported as `number-not-readable`. The `method.p50` sentence may be
-  copied as it is. It also checks the opening
+  copied as it is. Month-by-month series (`monthly`) do not vouch for a figure. A
+  figure under a label (P50, P80, NPV, expected value, payback, break-even, FTE,
+  IRR, ROI) in its sentence, table column or row must be that field's value
+  (`number-label-mismatch`). A negative figure written without its sign or a loss
+  word is listed (`npv-sign-missing`, `number-sign-missing`). "6 months" and
+  "10 FTE" are checked like any figure. It also checks the opening
   line, that the executive summary is within 350 words and 47 figures, that every
   red flag raised is in the report, and that no P50 stands without a P80. A summary
   over a limit is cut; a figure the CFO needs is never cut to a rounder one.

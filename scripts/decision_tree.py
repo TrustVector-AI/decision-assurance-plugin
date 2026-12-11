@@ -10,8 +10,11 @@ met twice on one path, a payoff that does not resolve to a cost model scenario, 
 terminal whose cost model is not its option's cost_ref, a terminal whose scenario and
 place in the tree disagree about an uncertainty (its probability applied twice, the
 other outcome taken as given, or a payoff held fixed while the tree sweeps it), a
-cost_ref or payoff_ref outside the record's folder, or a basis that names a
-source when the registry is missing or does not hold it.
+cost_ref or payoff_ref outside the record's folder, a basis that names a
+source when the registry is missing or does not hold it, or terminal payoffs from
+cost models in different currencies, over different horizon_years or at different
+discount rates (NPVs on different bases are not comparable). Cost models with
+different as_of dates do not stop the run; the result carries a warning.
 
 Method:
 
@@ -456,6 +459,7 @@ def load_payoffs(record: DecisionRecord, record_path: str | Path) -> dict[str, d
     payoffs: dict[str, dict[str, float]] = {level: {} for level in LEVELS}
     problems = []
     currencies: dict[str, list[str]] = {}
+    models: dict[str, dict] = {}
     for node in record.tree:
         if not isinstance(node, TerminalNode):
             continue
@@ -465,6 +469,8 @@ def load_payoffs(record: DecisionRecord, record_path: str | Path) -> dict[str, d
             problems.append(f"terminal {node.id}: {error}")
             continue
         currencies.setdefault(model.currency, []).append(node.id)
+        path = _model_path(split_payoff_ref(node.payoff_ref)[0])
+        models.setdefault(path, {"model": model, "terminals": []})["terminals"].append(node.id)
         for level in LEVELS:
             payoffs[level][node.id] = scenario_npv(model, scenario, level)
     if len(currencies) > 1:
@@ -473,9 +479,74 @@ def load_payoffs(record: DecisionRecord, record_path: str | Path) -> dict[str, d
             f"terminal payoffs are in different currencies ({listed}). Payoffs in different "
             "currencies cannot be compared. Restate the cost models in one currency, with the "
             "exchange rate as an owned assumption in the models that were converted.")
+    problems += payoff_basis_problems(models)
     if problems:
         raise TreeValidationError(problems)
     return payoffs
+
+
+def _fmt_rate(value: float) -> str:
+    return f"{value * 100:.6g}%"
+
+
+def _models_by(models: dict[str, dict], key) -> dict:
+    """{value: ['costs/A.yaml (terminals A1, A2)', ...]} for each distinct model."""
+    grouped: dict = {}
+    for path, item in models.items():
+        grouped.setdefault(key(item["model"]), []).append(
+            f"{path} (terminal{'s' if len(item['terminals']) > 1 else ''} "
+            f"{', '.join(item['terminals'])})")
+    return grouped
+
+
+def payoff_basis_problems(models: dict[str, dict]) -> list[str]:
+    """Each terminal's payoff is an NPV from its own cost model. NPVs over different
+    horizons or at different discount rates are not comparable: the option with the
+    longer horizon or lower rate can win on that alone. `models` maps each distinct
+    model path to {'model': CostModel, 'terminals': [ids]}; a model shared by several
+    terminals counts once."""
+    problems = []
+    horizons = _models_by(models, lambda m: m.horizon_years)
+    if len(horizons) > 1:
+        listed = "; ".join(f"{years} years: {', '.join(paths)}"
+                           for years, paths in sorted(horizons.items()))
+        problems.append(
+            f"terminal payoffs come from cost models with different horizon_years ({listed}). "
+            "NPVs over different horizons cannot be compared: the longer horizon can win on "
+            "its length alone. Restate every cost model on one common horizon.")
+    rates = _models_by(models, lambda m: round(m.discount_rate_value, 12))
+    if len(rates) > 1:
+        listed = "; ".join(f"{_fmt_rate(rate)}: {', '.join(paths)}"
+                           for rate, paths in sorted(rates.items()))
+        problems.append(
+            f"terminal payoffs come from cost models with different discount rates ({listed}). "
+            "NPVs at different discount rates cannot be compared: the lower rate can win on "
+            "that alone. Use one discount rate in every cost model, stated as an owned "
+            "assumption.")
+    return problems
+
+
+def payoff_basis_warnings(record: DecisionRecord, record_path: str | Path) -> list[str]:
+    """Cost models whose as_of dates differ: the run goes on, but the payoffs were priced
+    at different times, so the comparison says so."""
+    models: dict[str, dict] = {}
+    for node in record.tree:
+        if not isinstance(node, TerminalNode):
+            continue
+        try:
+            model, _ = resolve_payoff_ref(record_path, node.payoff_ref)
+        except (OSError, ValueError):
+            continue                                    # load_payoffs reports it
+        path = _model_path(split_payoff_ref(node.payoff_ref)[0])
+        models.setdefault(path, {"model": model, "terminals": []})["terminals"].append(node.id)
+    dates = _models_by(models, lambda m: m.as_of.isoformat() if m.as_of else "no as_of")
+    if len(dates) < 2:
+        return []
+    listed = "; ".join(f"{date}: {', '.join(paths)}" for date, paths in sorted(dates.items()))
+    return [
+        f"the terminal payoffs come from cost models priced at different dates ({listed}). "
+        "Prices and rates may have moved between those dates; bring the older models up to "
+        "date, or confirm their figures still hold, before relying on the comparison"]
 
 
 def payoff_scenario_problems(record: DecisionRecord, record_path: str | Path) -> list[str]:
@@ -1429,6 +1500,7 @@ def run(
     if problems or payoffs is None:
         raise TreeValidationError(list(dict.fromkeys(problems)))
     supported, warnings = supported_probabilities(record, factcheck_path)
+    warnings += payoff_basis_warnings(record, record_path)
     result = analyse(record, payoffs, registry, record_path, supported, warnings)
     # Every file is hashed before it is read and again after the analysis. A file that
     # changed in between may have been read half old and half new: nothing is published.

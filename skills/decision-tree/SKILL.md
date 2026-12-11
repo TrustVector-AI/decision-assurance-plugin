@@ -135,9 +135,14 @@ read the folder later without your reply beside it.
    uncertainty given different probabilities at two nodes or used twice on one
    path, a payoff that does not resolve to a cost model scenario, a terminal whose
    scenario and place in the tree disagree about an uncertainty, a `cost_ref` or
-   `payoff_ref` that points outside the record's folder, or an uncertainty with no
-   basis or a basis naming a source that is not in the registry.
-   **Stop there.** Report the problems to the user.
+   `payoff_ref` that points outside the record's folder, an uncertainty with no
+   basis or a basis naming a source that is not in the registry, or terminal payoffs
+   from cost models in different currencies, over different `horizon_years` or at
+   different discount rates (NPVs on different bases cannot be compared; the fix is to
+   restate every model on one horizon and one discount rate, an owned assumption).
+   **Stop there.** Report the problems to the user. (Cost models with different
+   `as_of` dates do not stop the run: `decision.md` carries a warning naming them;
+   pass it on to the user.)
    Do not edit a probability to make it sum, and do not run the numbers some other
    way. "Internal error; the run has stopped"
    means the engine caught its own result being inconsistent (a negative value of

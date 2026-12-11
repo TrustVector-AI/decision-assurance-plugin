@@ -214,8 +214,12 @@ def test_the_review_command_proposes_and_never_applies():
         assert phrase in text, phrase
 
 
-def test_only_a_named_person_can_approve_a_lesson(tmp_path):
+def test_only_a_named_person_can_approve_a_lesson(tmp_path, monkeypatch):
     from schemas.learning import save_lessons
+    from scripts import approver
+
+    # The person at the terminal confirms; the name alone must still refuse it.
+    monkeypatch.setattr(approver, "confirm_by_person", lambda action, target: f"{action} {target}")
 
     book = load_lessons(ROOT / "tests" / "fixtures" / "lessons" / "sample.yaml")
     path = tmp_path / "lessons.yaml"

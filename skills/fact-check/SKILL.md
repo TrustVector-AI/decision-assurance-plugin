@@ -31,10 +31,10 @@ Run Python from the plugin root: `cd "${CLAUDE_PLUGIN_ROOT}" && uv run python -m
 The lessons and the learning log live in the state folder: check it once per run with
 `python3 -m scripts.state` and, if it exits 2, use the command prefix in
 `references/state.md`.
-Python never touches the network, with one exception: the Regulatory Watch scripts
-(`watch_fetch`, `rules_diff`, `ism_diff`) send HTTPS GET requests to the hosts in
-`watch/feeds.yaml` `allowed_hosts`. All other retrieval is yours, through WebFetch and
-WebSearch.
+Python never touches the network, with two exceptions: the Regulatory Watch scripts
+(`watch_fetch`, `rules_diff`, `ism_diff`) and `fetch_page` send HTTPS GET requests to the
+hosts in `watch/feeds.yaml` `allowed_hosts`. All other retrieval is yours, through
+WebFetch and WebSearch.
 
 Write reports to `reports/<decision_id>/` in the folder the user is working in (the folder
 the session started in), not in the plugin. **REPORTS** is the absolute path of that
@@ -238,15 +238,59 @@ of the procedure.
         fedramp.gov changed the bytes of the pinned release without a new label: the
         verdict is Unverifiable until the user has reviewed it.
      6. **If no record states the obligation** (you read the top candidates and none
-        says it), the verdict is **Unverifiable**: say which words you searched for,
-        and that a narrative page alone cannot establish an obligation. If a record
-        states the contrary, the verdict is Contradicted, cited to that record.
+        says it), look for a FedRAMP notice about it before you decide: read the
+        notices list (`fedramp-notices`; the feed `fedramp-notices-rss` helps find the
+        notice) for the obligation's subject, and fetch any notice that names it.
+        Then take the first row that fits. The rows leave nothing to judge:
+
+        | Found in this run | Verdict | Rests on |
+        | --- | --- | --- |
+        | A record states the contrary | Contradicted | that record |
+        | A notice says the proposal or rule that would create the obligation will not be finalized, adopted or implemented, or that the party will not be required to do it | Contradicted | the notice (`fedramp-notices`, T3): quote its sentence |
+        | Neither | Unverifiable | nothing: say which words you searched for, which notices you read, and that a narrative page alone cannot establish an obligation |
+
+        A notice can only take an obligation away. It never makes one Supported,
+        Partially supported or Outdated: that needs a record. In the rationale, name
+        the words you gave `rules_diff find`, say no record states the obligation, and
+        name the notice.
      `fedramp-2026-markdown` (T2-derived) can help you find a rule; it is never the
      source of a verdict.
    - **A date announced by a notice or a deadlines page** (a closeout route, a cut-off
      for applications) is a program date, not a rule record. It rests on the notice
      or the deadlines page as fetched, as before. If the claim also says what a rule
      requires, check that part against the record.
+   - **6b. Whether something already holds** (a name, a status, a change "now" in
+     effect: "X is now called Y", "X has replaced Y"), when the page you read says the
+     same thing the claim says and the only question is whether it holds yet. Read
+     the registry entry's current page before any notice: a sentence there that says
+     it holds is the one to rest on. Do not decide the verdict yourself. Record what
+     the page says in `status_facts`, then run
+     `python3 -m scripts.status_rule --status <source_status> --claim <claim_asserts> [--effective <YYYY-MM-DD>] --as-of <as-of date>`
+     and use the row and verdict it prints:
+     - `source_status`: `in_effect` (the page says it holds: "is", "are called",
+       "has been renamed"), `announced_future` ("will be", "will begin"), `proposed`
+       or `withdrawn`. `status_quote` is that sentence, verbatim. Tense decides: a
+       sentence with "will" is `announced_future`, however official the page.
+     - `effective_date` and `effective_date_quote`: the date the page gives for it,
+       with its words; null when the page gives none. Do not take a date from
+       another page or from memory.
+     - `claim_asserts`: `present_status` (the claim says it holds now: "is now",
+       "are called"), `future_status` (the claim speaks of the future), or
+       `name_only`.
+     - `decided_by`: the row the script printed.
+
+     | Row | Page says | Date (the script compares it with the as-of date) | Claim says | Verdict |
+     | --- | --- | --- | --- | --- |
+     | T1 | it holds | none, or arrived | anything | Supported |
+     | T5 | it will hold | any | the future, or only the name | Supported |
+     | T2 | it will hold | given and arrived | it holds now | Supported; name the date |
+     | T3 | it will hold | given, not arrived | it holds now | Partially supported, `needs user confirmation`; name the date |
+     | T4 | it will hold | none given | it holds now | Partially supported, `needs user confirmation`; say the page gives no date |
+     | T6 | proposed or withdrawn | any | anything | the notice table in item 6 above |
+
+     The self-check fails a verdict whose label is not the row's, and a quote with
+     "will" recorded as `in_effect`. If the fields misread the page, correct the
+     fields; never pick another row.
    - **A process explanation** (how to apply, what a step is, who to contact) may
      rest on a narrative page. To find the page, read FedRAMP's page index
      (`fedramp-llms`: llms.txt, or search llms-full.txt, whose entries name each
@@ -310,12 +354,25 @@ of the procedure.
    meaning for a term FedRAMP does not define. `references/leveraged-services.md`
    has the detail.
 
-3. **Fetch live.** WebFetch the entry's pinned `url` (and its `other_urls` when the
-   clause lives there). Ask for the governing text verbatim, not a summary. Record the
-   exact URL, the time of the fetch (in UTC, with the `Z`), and the version or date
-   label the page itself shows. Save what the fetch returned, unedited, to
-   `<REPORTS>/fetched/<registry-id>.txt`. When you fetch more than one of
-   an entry's pages, put them in the same file, each under a line `--- <url> ---`.
+3. **Fetch live.** Read the entry's pinned `url` (and its `other_urls` when the clause
+   lives there). Record the exact URL, the time of the fetch (in UTC, with the `Z`), and
+   the version or date label the page itself shows.
+   - **A page on a host in `watch/feeds.yaml` `allowed_hosts` (fedramp.gov, cyber.gov.au,
+     github.com and the others listed there): read it with the script, not WebFetch.**
+     `python3 -m scripts.fetch_page <url> --out <REPORTS>/fetched/<registry-id>.txt`.
+     It saves the page's own text, with no model between the page and your quote, so
+     every model quotes the same words; it needs no second request. If the address is a
+     PDF or a workbook, it saves the file itself and prints `"binary": true` with the
+     `extract_text` command to run next (see the bullet on PDFs below). For another page
+     of the same entry, give the same `--out` and add `--append`. If it exits
+     2, its JSON line says why (`failure`): record that (see the last bullet). Only
+     when the failure is `empty` (a page built by JavaScript) or `not-allowed` do you
+     try WebFetch instead.
+   - **Any other page: WebFetch it.** Ask for the governing text verbatim, not a
+     summary. Save what the fetch returned, unedited, to
+     `<REPORTS>/fetched/<registry-id>.txt`. When you fetch more than one of an entry's
+     pages, put them in the same file, each under a line `--- <url> ---`. The bullets
+     below about summaries and second replies are about WebFetch replies.
    - **Fetch each page once in a run, then read the saved text.** Before you fetch,
      look in `<REPORTS>/fetched/`. If this run already saved the entry's
      page, judge the next claim from that file; do not fetch the URL again. Two
@@ -373,7 +430,12 @@ of the procedure.
    - When several checks run at once, each saves into its own folder (for example
      `fetched/<run-name>/`) so one run never overwrites another's text.
    - If the fetch fails, times out, is blocked, or returns a page that does not show
-     the text, the verdict is Unverifiable. Say which URL failed and how.
+     the text, the verdict is Unverifiable. Say which URL failed and how, and list each
+     failed attempt in the verdict's `fetch_failures`: `url`, `failure` (`refused` for
+     HTTP 401/403/429, `not-found`, `timeout`, `empty`, `not-allowed`, `error`, as
+     `fetch_page` reports it; for a WebFetch failure, the nearest kind) and `detail`.
+     A reply that is only a summary is not a failed fetch: do not list it. An
+     Unverifiable verdict with no failed fetch listed says the source was read.
 
 4. **Quote and compare.** Quote the governing text in 25 words or fewer, exactly as
    fetched: one unbroken passage copied from the saved file, not retyped and not
@@ -548,6 +610,11 @@ Do this after step 7, before you tell the user anything.
   for people and are generated from the JSON; FedRAMP tells agents to establish
   obligations from the JSON records. A page that says "must" finds you the rule. It
   does not replace it.
+- **A withdrawn obligation called Unverifiable.** When no record states a claimed
+  obligation and a FedRAMP notice says it will not be adopted or that nobody will be
+  required to do it, the claim is Contradicted by the notice (step 6's table). The
+  rule that a page cannot establish an obligation does not stop a notice from
+  saying there is none.
 - **A rule that does not apply to the class in the claim.** A rule can sit in a
   subset that lists Class A and still exclude Class A for itself
   (`varies_by_class.a.applicable: false`). Read `applicability`, not the subset

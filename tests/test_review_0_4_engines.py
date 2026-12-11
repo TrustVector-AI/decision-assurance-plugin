@@ -241,7 +241,7 @@ def test_a_line_that_is_never_charged_keeps_its_own_flag_only():
 
 
 def test_the_integrity_flags_are_counted():
-    assert rf.INTEGRITY_CHECK_COUNT == 13
+    assert rf.INTEGRITY_CHECK_COUNT == 15
 
 
 # --- 4. the red-flag checks count the fee line ----------------------------------------

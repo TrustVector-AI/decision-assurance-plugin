@@ -171,6 +171,15 @@ class CostLine(StrictModel):
         description="Include this line only when these choices are made, e.g. "
         "{images: vendor} or {platform: [self_hosted, hybrid]}.",
     )
+    escalation_rate: float = Field(
+        default=0.0,
+        ge=-0.2,
+        le=0.5,
+        description="Annual escalation as a fraction (0.03 is three percent a year). The "
+        "line's amount in model year k (k = 0 for months 1-12) is multiplied by "
+        "(1 + escalation_rate) ** k. Leave at 0 for constant (price-year) dollars; with a "
+        "nominal discount rate, set it to the expected price or wage growth.",
+    )
     notes: str = ""
 
     @model_validator(mode="after")
@@ -544,6 +553,21 @@ class CostModel(StrictModel):
     estimate_class: int = Field(ge=1, le=5)
     discount_rate: Id = Field(
         description="Id of the owned assumption whose value is the annual discount rate."
+    )
+    price_year: int | None = Field(
+        default=None,
+        ge=1900,
+        le=2200,
+        description="The year whose dollars the low / likely / high amounts are stated in "
+        "(GAO Cost Estimating Guide; OMB Circular A-94). Left out, the red-flag checks "
+        "report price_basis_unstated.",
+    )
+    rate_basis: Literal["real", "nominal"] | None = Field(
+        default=None,
+        description="Whether the discount rate is real (for constant price-year dollars) "
+        "or nominal (for dollars that include inflation, i.e. escalated lines). OMB "
+        "Circular A-94: match the rate to the dollars. Left out, the red-flag checks "
+        "report price_basis_unstated.",
     )
     authorization_month: int | None = Field(default=None, ge=1)
     authorization_assumption: Id | None = Field(

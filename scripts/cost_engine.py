@@ -52,6 +52,11 @@ Method, stated once so every report can repeat it:
 * Exit cost: a contingent line is never in base NPV. It is reported as the cost to
   leave and in a stress case that pays it in its start_month, or in the last month of
   the horizon when it has none.
+* Price basis: `price_year` says what year's dollars the amounts are in and
+  `rate_basis` whether the discount rate is real or nominal (GAO Cost Estimating Guide,
+  OMB Circular A-94). A line's `escalation_rate` multiplies its amount in model year k
+  (k = 0 for months 1-12) by (1 + escalation_rate) ** k, in line_factors, so every
+  cost path escalates alike. The result reports all three under `price_basis`.
 * Break-even ARR between two options: both NPVs are recomputed with revenue replaced
   by a flat annual recurring revenue X, a twelfth of it each month from that option's
   authorization month, and X is found by bisection where the two NPVs are equal.
@@ -62,9 +67,11 @@ Method, stated once so every report can repeat it:
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -127,6 +134,10 @@ METHOD = {
     "contingency": CONTINGENCY_CONVENTION,
     "risk": "Expected risk cost is reported next to contingency and is not subtracted "
     "from NPV; expected delay is reported and is not applied to the authorization month.",
+    "escalation": "A cost line's amount in model year k (k = 0 for months 1-12) is "
+    "multiplied by (1 + its escalation_rate) ** k; a line with no escalation_rate is held "
+    "at the price year's dollars for the whole horizon. FTEs are not escalated. Units and "
+    "totals reported per line include the escalation.",
 }
 WHAT_IF_NOTE = (
     "What-if, for information only; it is not the reported P80. It shows the P80 if the "
@@ -200,10 +211,20 @@ def line_factors(
     stop_month: int | None = None,
     authorization_month: int | None = None,
 ) -> list[float]:
-    """Units charged in each month (index 0 = month 1). Cost = unit estimate * factor."""
+    """Units charged in each month (index 0 = month 1), escalated to that month's model
+    year. Cost = unit estimate * factor.
+
+    Escalation: a month in model year k (k = 0 for months 1-12, 1 for months 13-24, ...)
+    is multiplied by (1 + escalation_rate) ** k. Every cost path (evaluate, the
+    sensitivity NPVs, the tornado, Monte Carlo, the red-flag totals) takes its amounts
+    from here, so they all escalate the same way. With escalation_rate 0 the factor is
+    exactly quantity * ramp."""
+    growth = 1.0 + line.escalation_rate
     return [
-        line.quantity * ramp
-        for ramp in line_ramps(line, horizon_months, stop_month, authorization_month)
+        line.quantity * ramp * (growth ** (index // 12) if line.escalation_rate else 1.0)
+        for index, ramp in enumerate(
+            line_ramps(line, horizon_months, stop_month, authorization_month)
+        )
     ]
 
 
@@ -505,9 +526,19 @@ def percentile(values: list[float], q: float) -> float:
 # --- estimate classes -----------------------------------------------------------
 
 
+_CLASS_TABLES: dict[tuple, dict] = {}
+
+
 def load_class_table(path: str | Path = CLASS_TABLE_PATH) -> dict:
-    with open(path, encoding="utf-8") as handle:
-        return yamlsafe.load(handle)
+    """The estimate-class table, parsed once per file version. Every class_bounds call
+    used to parse the YAML again; the cache is keyed by the file's path, size and
+    modification time, so an edited table is read again. Callers get their own copy."""
+    stat = os.stat(path)
+    key = (str(Path(path).resolve()), stat.st_size, stat.st_mtime_ns)
+    if key not in _CLASS_TABLES:
+        with open(path, encoding="utf-8") as handle:
+            _CLASS_TABLES[key] = yamlsafe.load(handle)
+    return copy.deepcopy(_CLASS_TABLES[key])
 
 
 def class_bounds(estimate_class: int, table: dict | None = None) -> dict:
@@ -539,25 +570,53 @@ def stage_gate_option_value(
     """NPV(fund to the gate, then decide) minus NPV(commit everything now).
 
     Committing now earns the favourable NPV with probability p and the unfavourable
-    NPV otherwise. Funding to the gate earns the favourable NPV with probability p
-    and otherwise the better of stopping or carrying on. The difference is the value
-    of waiting for the uncertainty to resolve. It is never negative here because the
-    model charges nothing for the delay itself; a delay cost belongs in the scenarios.
+    NPV otherwise. Funding to the gate lets the decision-maker choose after the gate,
+    whichever way it goes: with probability p it earns the better of stopping and the
+    favourable NPV, otherwise the better of stopping and the unfavourable NPV. (Stopping
+    can beat even the favourable outcome, e.g. when a good result still does not pay
+    for the rest of the program; the gate holder would then stop either way.) The
+    difference is the value of waiting for the uncertainty to resolve. It is never
+    negative here because the model charges nothing for the delay itself; a delay cost
+    belongs in the scenarios.
     """
     if not 0.0 <= p_favorable <= 1.0:
         raise ValueError("p_favorable must be between 0 and 1")
     commit_now = p_favorable * npv_favorable + (1.0 - p_favorable) * npv_unfavorable
+    best_if_favorable = max(npv_stop_at_gate, npv_favorable)
     best_if_unfavorable = max(npv_stop_at_gate, npv_unfavorable)
-    fund_to_gate = p_favorable * npv_favorable + (1.0 - p_favorable) * best_if_unfavorable
+    fund_to_gate = p_favorable * best_if_favorable + (1.0 - p_favorable) * best_if_unfavorable
     return {
         "commit_now": commit_now,
         "fund_to_gate": fund_to_gate,
         "option_value": fund_to_gate - commit_now,
+        "stop_is_better_if_favorable": npv_stop_at_gate > npv_favorable,
         "stop_is_better_if_unfavorable": npv_stop_at_gate > npv_unfavorable,
     }
 
 
 # --- the model ------------------------------------------------------------------
+
+
+def price_basis(model: CostModel, lines: list[CostLine] | None = None) -> dict:
+    """What year's dollars the model is in, whether its discount rate is real or
+    nominal, and which lines escalate, so a report can state them (GAO Cost Estimating
+    Guide; OMB Circular A-94)."""
+    lines = model.lines if lines is None else lines
+    escalated = {line.id: line.escalation_rate for line in lines if line.escalation_rate}
+    if model.rate_basis is None:
+        dollars = "not stated"
+    elif model.rate_basis == "real":
+        dollars = "constant (price-year) dollars, discounted at a real rate"
+    else:
+        dollars = "then-year (inflated) dollars, discounted at a nominal rate"
+    return {
+        "price_year": model.price_year,
+        "rate_basis": model.rate_basis,
+        "dollars": dollars,
+        "escalation_by_line": {line.id: line.escalation_rate for line in lines},
+        "escalated_lines": escalated,
+        "stated": model.price_year is not None and model.rate_basis is not None,
+    }
 
 
 def _line_basis(line: CostLine) -> str:
@@ -839,6 +898,7 @@ def evaluate(
                 "total_mean": mean * units,
                 "total_sd": sd * units,
                 "pv_units": present_value(factors, rate),
+                "escalation_rate": line.escalation_rate,
             }
         )
 
@@ -1012,6 +1072,13 @@ def evaluate(
             pv_mean += mean * discount_factor(month, rate)
             sd_squared += (sd * discount_factor(month, rate)) ** 2
         pv_p80 = pv_mean + Z80 * math.sqrt(sd_squared)
+        # The stress case is one distribution: program cost plus the cost to leave. The
+        # program's present-value cost P80 is pv_cost_p50 + Z80 * sd_cost, so sd_cost is
+        # recovered from it; the two are combined as independent, so their standard
+        # deviations add in quadrature. Adding the two P80s would overstate the P80.
+        sd_cost_pv = (pv_cost_p80 - pv_cost_p50) / Z80
+        sd_exit_pv = math.sqrt(sd_squared)
+        stress_cost_p80 = pv_cost_p50 + pv_mean + Z80 * math.sqrt(sd_cost_pv ** 2 + sd_exit_pv ** 2)
         exit_report = {
             "lines": rows,
             "cost_to_leave_p50": sum(row["mean"] for row in rows),
@@ -1022,10 +1089,17 @@ def evaluate(
             "in_base_npv": False,
             "stress_case": {
                 "npv_p50": pv_revenue - pv_cost_p50 - pv_mean,
-                "npv_p80": pv_revenue - pv_cost_p80 - pv_p80,
+                "npv_p80": pv_revenue - stress_cost_p80,
+                "pv_cost_p80": stress_cost_p80,
+                "sd_cost_pv": sd_cost_pv,
+                "sd_exit_pv": sd_exit_pv,
                 "note": "Base NPV less the present value of the cost to leave, paid in the "
                         "month shown for each line (the last month of the horizon where the "
-                        "line states none).",
+                        "line states none). The P80 treats program cost and the cost to "
+                        "leave as one distribution: P80 cost = PV cost P50 + PV exit mean + "
+                        "0.8416 x sqrt(sd_cost^2 + sd_exit^2), with the two assumed "
+                        "independent. It is not the sum of the two P80s, which would "
+                        "overstate it.",
             },
         }
 
@@ -1078,6 +1152,7 @@ def evaluate(
         "stop_month": scenario.stop_month,
         "discount_rate": rate,
         "discount_rate_assumption": model.discount_rate,
+        "price_basis": price_basis(model, used_lines),
         "authorization_month": auth,
         "authorization_month_unclamped": unclamped_authorization_month(
             model, scenario, authorization_shift
@@ -1569,7 +1644,9 @@ def option_value_report(
         "p50": option_value_for(model, favorable, unfavorable, stop_at_gate, p_favorable, "p50"),
         "p80": option_value_for(model, favorable, unfavorable, stop_at_gate, p_favorable, "p80"),
         "method": "Option value = NPV(fund to the gate, then stop or carry on) minus "
-        "NPV(commit the full program now). It assumes the gate settles the uncertainty and "
+        "NPV(commit the full program now). Funding to the gate takes, for each outcome, the "
+        "better of stopping at the gate and carrying on: p x max(stop, favourable) + "
+        "(1 - p) x max(stop, unfavourable). It assumes the gate settles the uncertainty and "
         "charges nothing for the wait itself.",
     }
 
@@ -1612,6 +1689,17 @@ def _payback_text(month: int | None, note: str) -> str:
     return f"{month} ({note})" if month is not None else f"none ({note})"
 
 
+def _price_basis_text(basis: dict | None) -> str:
+    if not basis:
+        return "  Price basis: not stated"
+    year = basis["price_year"] if basis["price_year"] is not None else "not stated"
+    rate = basis["rate_basis"] or "not stated"
+    escalated = basis["escalated_lines"]
+    growth = (", ".join(f"{line_id} {value:+.1%}/yr" for line_id, value in escalated.items())
+              if escalated else "none")
+    return f"  Price basis: price year {year}; rate basis {rate}; escalated lines: {growth}"
+
+
 def render(result: dict) -> str:
     t = result["totals"]
     c = result["class_range"]
@@ -1621,6 +1709,7 @@ def render(result: dict) -> str:
         f"({result['currency']}, {result['horizon_months']} months, "
         f"discount rate {result['discount_rate']:.2%} from assumption "
         f"{result['discount_rate_assumption']})",
+        _price_basis_text(result.get("price_basis")),
         "",
         f"  Cost P50 {_money(t['cost_p50'])}   P80 {_money(t['cost_p80'])}   "
         f"(one-time {_money(t['one_time_p50'])}, recurring {_money(t['recurring_p50'])})",

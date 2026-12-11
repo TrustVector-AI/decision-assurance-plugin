@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts import approver
 from scripts import ism_diff as im
 from scripts import watch_common as wc
 from scripts import watch_fetch as wf
@@ -515,6 +516,8 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(im, "write", lambda result: real["write"](result, diffs))
     monkeypatch.setattr(im, "pin_release", lambda version, who, **kw: real["pin_release"](version, who, releases, pins, **kw))
     monkeypatch.setattr(wc, "pinned", lambda kind, path=pins: wc.load_pins(pins).get(kind))
+    # The person at the terminal who types `pin <version>` (tests/test_approval_gate.py tests the real one).
+    monkeypatch.setattr(approver, "confirm_by_person", lambda action, target: f"{action} {target}")
 
     def run(*argv):
         return im.main(["--config", str(config), *argv])

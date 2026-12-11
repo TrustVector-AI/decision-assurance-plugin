@@ -473,6 +473,30 @@ entries:
   notes: >-
     The landing page abstract does not name the impact levels; low / moderate / high are pinned from the
     csrc.nist.gov glossary entry 'potential impact'.
+- id: nist-fips-140-3
+  title: FIPS 140-3 (Security Requirements for Cryptographic Modules)
+  tier: T2
+  url: https://csrc.nist.gov/pubs/fips/140-3/final
+  topics:
+  - nist
+  - cryptography
+  - fips-140
+  - encryption
+  doc_version: 'Date Published: March 22, 2019'
+  last_verified: '2026-12-11'
+  content_hash: null
+  access: ok
+  pinned_quotes:
+  - Security Requirements for Cryptographic Modules
+  - 'Date Published: March 22, 2019'
+  - This standard shall be used in designing and implementing cryptographic modules
+  - The security requirements cover areas related to the secure design, implementation and operation of a cryptographic module
+  supersedes: []
+  notes: >-
+    Added 2026-12-11 with the user's approval, after eval case 21 showed that with no entry a checker that read
+    this page could not cite it. FIPS 140-3 validates cryptographic modules (through the CMVP), not channels or
+    protocols. The page says it supersedes FIPS 140-2 (12/03/2002). No content_hash: the pinned quotes and the
+    version label are what registry_check compares.
 - id: nist-800-37
   title: NIST SP 800-37 Rev. 2 (Risk Management Framework)
   tier: T2

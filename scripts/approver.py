@@ -15,6 +15,16 @@ update of the plugin never loses it:
 The name never decides anything by itself: pins and lessons still need a person to
 type `--approved-by` (or `--confirmed-by`), and a name that describes an assistant is
 refused there and here. Standard library only.
+
+A person at the keyboard: `confirm_by_person(action, target)` is the one check the
+approve and retire commands (scripts.learn) and the pin commands (scripts.rules_diff,
+scripts.ism_diff) make before they change anything. It refuses unless stdin and stdout
+are both a terminal and the person types the confirmation phrase, `<action> <target>`
+(for example `approve L-007` or `pin CR26.v33`), at the prompt. There is no environment
+variable or flag that skips it: anything an assistant could set, it could set itself.
+The library functions those commands call stay callable from Python (the tests use
+them); the plugin's PreToolUse hook (scripts/hook_guard.py) keeps Claude from calling
+them directly.
 """
 
 from __future__ import annotations
@@ -78,6 +88,44 @@ def not_a_person(name) -> str | None:
         word = found.group(0) if found else shown
         return f"'{shown}' names an assistant or a tool ('{word}'), not a person"
     return None
+
+
+class NotConfirmed(ValueError):
+    """The change was not confirmed by a person at a terminal. Nothing was changed."""
+
+
+def _is_tty(stream) -> bool:
+    try:
+        return bool(stream is not None and stream.isatty())
+    except (AttributeError, ValueError, OSError):
+        return False
+
+
+def confirm_by_person(action: str, target: str, stdin=None, stdout=None, ask=None) -> str:
+    """Ask the person at the terminal to type `<action> <target>`; return the phrase.
+
+    Raises NotConfirmed (a ValueError, so each command's existing error path reports it
+    and exits with its error code) when stdin or stdout is not a terminal, when nothing
+    is typed, or when the typed text is not the phrase. Whitespace is normalised and the
+    match is otherwise exact. The single place every approval goes through, so tests
+    can replace it with monkeypatch."""
+    phrase = " ".join(f"{action} {target}".split())
+    stdin = sys.stdin if stdin is None else stdin
+    stdout = sys.stdout if stdout is None else stdout
+    if not (_is_tty(stdin) and _is_tty(stdout)):
+        raise NotConfirmed(
+            f"'{phrase}' was refused: it is a person's decision, so this command runs only in "
+            "the person's own terminal, where it asks them to type "
+            f"'{phrase}' to confirm. This run has no terminal to ask in, so nothing changed. "
+            "Claude: do not run this command; show it to the user and let them run it themselves.")
+    ask = input if ask is None else ask
+    try:
+        typed = ask(f"This records your decision. Type '{phrase}' to confirm (anything else cancels): ")
+    except (EOFError, KeyboardInterrupt):
+        typed = ""
+    if " ".join(str(typed or "").split()) != phrase:
+        raise NotConfirmed(f"not confirmed: the text typed was not '{phrase}', so nothing changed.")
+    return phrase
 
 
 def config_dir() -> Path:

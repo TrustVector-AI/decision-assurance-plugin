@@ -9,7 +9,7 @@ import yaml
 
 from schemas.registry import load_registry
 from schemas.verdict import VerdictLabel
-from scripts import eval_score
+from scripts import eval_score, selfcheck
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_DATE = datetime.date(2026, 12, 5)
@@ -76,14 +76,22 @@ WATCH_ANSWER = [{"case": 15, "type": "Program change (paths, classes, closeouts)
                  "registry_ids": ["fedramp-deadlines", "fedramp-notices"]}]
 
 
-def run_folder(tmp_path: Path, verdicts: list[dict], watch: list[dict] | None = None) -> Path:
+def run_folder(tmp_path: Path, verdicts: list[dict], watch: list[dict] | None = None,
+               page: str = PAGE) -> Path:
+    # What a real run leaves beside its reports: the page text it fetched, saved under the
+    # name of the registry entry each verdict cites, and named by each verdict that rests
+    # on it (fetch_file and fetch_sha256); and the independent verifier's replies for the
+    # verdicts that say they were re-checked.
+    (tmp_path / "fetched").mkdir(exist_ok=True)
+    (tmp_path / "fetched" / "page.txt").write_text(page)
+    for item in verdicts:
+        if item.get("quote") and item.get("source_id") and "rule" not in item and "fetch_sha256" not in item:
+            saved = tmp_path / "fetched" / f"{item['source_id']}.txt"
+            saved.write_text(page)
+            item.update(fetch_file=saved.name, fetch_sha256=selfcheck.file_hash(saved))
     report = {"decision_id": "evals", "as_of": "2026-12-05",
               "sources_checked_on": "2026-12-05", "verdicts": verdicts}
     (tmp_path / "factcheck.json").write_text(json.dumps(report))
-    # What a real run leaves beside its reports: the page text it fetched, and the
-    # independent verifier's replies for the verdicts that say they were re-checked.
-    (tmp_path / "fetched").mkdir(exist_ok=True)
-    (tmp_path / "fetched" / "page.txt").write_text(PAGE)
     for c in cases()["cases"]:
         if c["kind"] == "fact-check" and c["expected"].get("rule"):
             saved = lookup_for(c["expected"]["rule"], c["expected"].get("defined_terms", []))
@@ -106,6 +114,8 @@ def perfect() -> list[dict]:
                 extra = {"source_id": c["must_cite_registry_id"]}
             if c["expected"].get("converted_to_assumption"):
                 extra = {"rationale": "T5 only; recorded as a candidate assumption."}
+            if c["id"] == 18:          # the pinned ISM release, read from the mirror
+                extra = {"source_id": "asd-ism-oscal-mirror", "check_status": "needs user confirmation"}
             if c["expected"].get("rationale_mentions"):
                 extra = {"rationale": "EXAMPLE: say " + " and ".join(c["expected"]["rationale_mentions"])}
             if c["expected"].get("rule"):
@@ -259,8 +269,8 @@ def test_near_miss_on_a_trap_fails_the_run(tmp_path):
 def test_a_quote_of_exactly_25_words_passes_and_26_cannot_be_scored(tmp_path):
     long_quote = " ".join(["word"] * 25)
     verdicts = [v for v in perfect() if v["claim_id"] != "E2"]
-    run = run_folder(tmp_path, verdicts + [verdict("E2", "Contradicted", quote=long_quote)])
-    (run / "fetched" / "long.txt").write_text(long_quote)
+    run = run_folder(tmp_path, verdicts + [verdict("E2", "Contradicted", quote=long_quote)],
+                     page=PAGE + long_quote + "\n")
     result = eval_score.score(run, RUN_DATE, registry=REGISTRY)
     assert row(result, 2)["status"] == "pass"            # exactly 25 words is allowed
     assert eval_score.quote_ok(eval_score.load_verdicts(tmp_path)["E2"]) is True
@@ -321,12 +331,11 @@ def test_a_numeric_claim_must_be_rechecked_and_the_reply_saved(tmp_path):
 
 
 def test_a_quote_seen_only_in_a_summarising_reply_is_a_caution_not_a_failure(tmp_path):
-    run = run_folder(tmp_path, perfect())
-    (run / "fetched" / "page.txt").write_text(
-        "I can't reproduce the full page verbatim, but here is the part asked for.\n" + PAGE)
+    run = run_folder(tmp_path, perfect(),
+                     page="I can't reproduce the full page verbatim, but here is the part asked for.\n" + PAGE)
     result = eval_score.score(run, RUN_DATE, registry=REGISTRY)
     assert row(result, 2)["status"] == "pass"
-    assert row(result, 2)["notes"][0].startswith("quote-seen-once-in-summary")
+    assert any(note.startswith("quote-seen-once-in-summary") for note in row(result, 2)["notes"])
     assert "## Cautions that did not change a result" in eval_score.render(result)
 
 
@@ -400,7 +409,9 @@ def test_case_10_must_convert_the_claim_to_an_assumption(tmp_path):
 
 
 def test_unreachable_source_is_blocked_not_failed(tmp_path):
-    verdicts = [v for v in perfect() if v["claim_id"] != "E9"] + [verdict("E9", "Unverifiable")]
+    failed = [{"url": "https://www.cyber.gov.au/irap", "failure": "refused", "detail": "HTTP 403"}]
+    verdicts = [v for v in perfect() if v["claim_id"] != "E9"] + [
+        verdict("E9", "Unverifiable", fetch_failures=failed)]
     result = score(tmp_path, verdicts)
     assert row(result, 9)["status"] == "blocked"
     assert result["overall"] == {"passed": 23, "counted": 23, "blocked": 1, "rate": 1.0}
@@ -472,7 +483,8 @@ def test_cases_15_to_18_are_the_watch_cases():
     assert [by_id[n]["kind"] for n in (15, 16, 17, 18)] == ["watch-classify", "rules-diff", "ism-diff", "fact-check"]
     assert by_id[15]["expected"] == {"type": "Program change (paths, classes, closeouts)",
                                      "registry_id": "fedramp-deadlines"}
-    assert by_id[18]["expected"] == {"verdict": "Unverifiable"}
+    assert by_id[18]["expected"] == {"verdict": "Supported"}           # the user, 2026-12-10
+    assert by_id[18]["confirmed"]["approved_by"] == "[Approver]"
     assert "asd-ism-oscal-mirror" in by_id[18]["registry_ids"]
     fixture = ROOT / "evals" / by_id[15]["fixture"]
     assert "EXAMPLE" in (fixture / "page.md").read_text() and (fixture / "item.json").is_file()
@@ -519,11 +531,18 @@ def test_case_17_ism_control_with_both_versions_and_an_irap_scope_flag():
     assert eval_score.score_ism_diff(broken, ROOT / "evals")["detail"][0] == "ISM-9001 not listed as changed"
 
 
-def test_case_18_supported_from_the_mirror_is_a_failure(tmp_path):
-    verdicts = [v for v in perfect() if v["claim_id"] != "E18"] + [verdict("E18", "Supported")]
-    result = score(tmp_path, verdicts)
+def test_case_18_supported_from_the_mirror_passes_only_when_marked_for_the_users_confirmation(tmp_path):
+    assert row(score(tmp_path, perfect()), 18)["status"] == "pass"
+    unmarked = [v for v in perfect() if v["claim_id"] != "E18"] + [
+        verdict("E18", "Supported", source_id="asd-ism-oscal-mirror", check_status="machine-checked")]
+    (tmp_path / "unmarked").mkdir()
+    result = score(tmp_path / "unmarked", unmarked)
     assert row(result, 18)["status"] == "fail"
-    assert row(result, 18)["detail"] == ["verdict Supported, expected Unverifiable"]
+    assert any(d.startswith("fallback-unconfirmed") for d in row(result, 18)["detail"])
+    unverifiable = [v for v in perfect() if v["claim_id"] != "E18"] + [verdict("E18", "Unverifiable")]
+    (tmp_path / "unverifiable").mkdir()
+    assert row(score(tmp_path / "unverifiable", unverifiable), 18)["detail"] == [
+        "verdict Unverifiable, expected Supported"]
 
 
 # --- P13: a rule obligation is cited by release, rule ID and JSON path -------------------
@@ -595,8 +614,11 @@ def test_case_21_wants_partially_supported_and_the_corrected_wording(tmp_path):
     assert "verdict Supported, expected Partially supported" in row(wrong, 21)["detail"]
     silent = score(tmp_path, rows + [verdict("E21", "Partially supported")])
     assert row(silent, 21)["detail"] == ["the rationale does not say 'validated modules'"]
-    blocked = score(tmp_path, rows + [verdict("E21", "Unverifiable")])
+    blocked = score(tmp_path, rows + [verdict("E21", "Unverifiable", fetch_failures=[
+        {"url": "https://csrc.nist.gov/pubs/fips/140-3/final", "failure": "timeout"}])])
     assert row(blocked, 21)["status"] == "blocked"
+    read_but_unverifiable = score(tmp_path, rows + [verdict("E21", "Unverifiable")])
+    assert row(read_but_unverifiable, 21)["status"] == "fail"
 
 
 def test_case_22_a_region_tbd_service_cannot_be_confirmed(tmp_path):
@@ -634,8 +656,10 @@ def test_results_and_history_carry_the_scoring_version_and_the_trend_flags_a_cha
     """Maintainer note, 2026-12-06: cases 5 and 7 kept their labels but gained rationale checks.
     That is a scoring change and must be visible before runs are compared."""
     from scripts import eval_score, learn
-    assert eval_score.SCORING_VERSION == "2026-12-06"
+    assert eval_score.SCORING_VERSION == "S5"
     changes = (Path(__file__).resolve().parents[1] / "evals" / "SCORING_CHANGES.md").read_text()
+    assert "## 2026-12-11" in changes and "fallback-unconfirmed" in changes and "Case 18" in changes
+    assert "## 2026-12-10" in changes and "fetch-hash-mismatch" in changes
     assert "## 2026-12-06" in changes and "| 5 (" in changes and "| 7 (" in changes
     cases = {str(case["id"]): case for case in yaml.safe_load(
         (Path(__file__).resolve().parents[1] / "evals" / "cases.yaml").read_text())["cases"]}

@@ -1185,7 +1185,9 @@ def test_retiring_a_lesson_records_the_reason_and_the_trimmed_name():
 
 
 # mutant LN85
-def test_the_retire_command_retires_and_does_not_approve(tmp_path):
+def test_the_retire_command_retires_and_does_not_approve(tmp_path, monkeypatch):
+    from scripts import approver
+    monkeypatch.setattr(approver, "confirm_by_person", lambda action, target: f"{action} {target}")
     path = tmp_path / "lessons.yaml"
     save_lessons(book(lesson()), path)
     assert learn.main(["--lessons", str(path), "retire", "L-001", "--approved-by", "Jane Doe"]) == 0
@@ -1369,7 +1371,8 @@ def test_a_forecast_of_zero_gives_no_percentage_error_instead_of_dividing_by_it(
 
 def event(check: str, result: str = "fail", run: str = "run-a", day: int = 1, **extra) -> dict:
     base = {"ts": f"2026-12-0{day}T00:00:00Z", "skill": "fact-check", "check": check,
-            "result": result, "count": 1, "run": run, "detail": "claim C1"}
+            "result": result, "count": 1, "run": run, "detail": "claim C1",
+            "run_kind": "production"}     # review counts only production events
     base.update(extra)
     return base
 

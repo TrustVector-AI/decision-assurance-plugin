@@ -397,7 +397,7 @@ def test_feeds_yaml_content():
     cfg = wf.load_config()
     assert cfg["allowed_hosts"] == [
         "www.fedramp.gov", "fedramp.gov", "github.com", "raw.githubusercontent.com",
-        "fedramp.github.io", "www.cyber.gov.au", "cyber.gov.au",
+        "fedramp.github.io", "www.cyber.gov.au", "cyber.gov.au", "csrc.nist.gov",
     ]
     tiers = {feed["id"]: feed["tier"] for feed in cfg["feeds"]}
     assert tiers["asd-ism-oscal-releases"] == "detection-only"

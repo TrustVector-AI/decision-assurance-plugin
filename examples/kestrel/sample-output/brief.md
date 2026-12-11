@@ -10,7 +10,7 @@ Whether to stand up an authorized federal environment on customer intent alone, 
 
 **Recommendation: D, do not pursue now; revisit at the next gate.** Expected value 0 at P50 cost and 0 at P80 cost. A, B and C each have a negative expected value at the assumed 0.35 chance of a written sponsor.
 
-**Best on the numbers, not yet safe to act on:** 0 failed claims, 2 unverifiable claims, 0 claims not checked, 0 unanchored cost lines, 6 red flags.
+**Best on the numbers, not yet safe to act on:** 0 failed claims, 2 unverifiable claims, 0 claims not checked, 0 unanchored cost lines, 7 red flags.
 
 No claim is Contradicted, Outdated or Disputed. Both claims (C1, C2) are placeholder text and Unverifiable.
 
@@ -90,11 +90,12 @@ The cost file's header says none of its numbers is a vendor price.
 
 B: expected risk cost 128,333 against a reserve of 1,700,000 at P50 (its share of the total P80 is 1,738,406).
 
-Red flags (6, all in the program model; full text in `cost-roi.md`):
+Red flags (7, all in the program model; full text in `cost-roi.md`):
 
 - revenue_before_authorization (A, B): revenue entered from month 10, authorization modelled for month 16.
 - contingency_charged_in_full_at_stop_gate (A, B, C): each stopped outcome carries the whole reserve, so the expected values, switch point and value of information move with this convention.
 - deadline_cleared_by_assumption (A, B, C): authorization falls after published FedRAMP deadlines, cleared only by assumption P-REWORK.
+- price_basis_unstated (A, B, C): the model does not say what year's dollars it uses or whether its 10% discount rate is real or nominal.
 
 ## 9. Decision tree
 

@@ -179,7 +179,16 @@ def test_source_verifier_frontmatter():
     assert meta["description"] == (
         "Independently re-verifies one claim against one official URL with no prior context"
     )
-    assert [t.strip() for t in meta["tools"].split(",")] == ["WebFetch", "WebSearch", "Read"]
+    # Bash runs scripts.fetch_page only: pages on allowed hosts are read without a model
+    # summarising them, as the checker reads them (and WebFetch is refused there in evals).
+    assert [t.strip() for t in meta["tools"].split(",")] == ["WebFetch", "WebSearch", "Read", "Bash"]
+    body = (Path(__file__).resolve().parents[1] / AGENT).read_text()
+    assert "scripts.fetch_page" in body and "Bash is for that command only" in body
+    # The re-check is independent: the user's CLAUDE.md files (which can summarise earlier
+    # verdicts) do not load into it, and a runaway re-check stops.
+    assert meta["omitClaudeMd"] is True
+    assert meta["model"] == "inherit"
+    assert isinstance(meta["maxTurns"], int) and meta["maxTurns"] <= 20
 
 
 @pytest.mark.parametrize(

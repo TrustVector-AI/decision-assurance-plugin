@@ -20,8 +20,8 @@ Run with `--fast`: the independent re-check was skipped and no Monte Carlo was r
 | Claim C2 (high-stakes) | Unverifiable, for the same reason. | Cannot be tied to an option. |
 | Contradicted, Outdated or Disputed claims | None. | None. |
 | Unanchored cost lines | 0 by the script's test, in both models. Read by hand, every owner and confirmer is an "EXAMPLE" label, not a person. | A and B |
-| Red flags, model A | `contingency_below_class`, `timeline_crosses_deadline` (7 published FedRAMP deadlines fall before the modelled authorization in month 14), `staff_line_without_fte`, `value_outside_assumption_range`, `contingency_charged_in_full_at_stop_gate` | A |
-| Red flags, model B | `no_fips199_categorization`, `boundary_not_stated`, `missing_recurring_costs`, `no_soc2_iso_netting`, `contingency_below_class`, `timeline_not_checkable` | B |
+| Red flags, model A | `contingency_below_class`, `timeline_crosses_deadline` (7 published FedRAMP deadlines fall before the modelled authorization in month 14), `staff_line_without_fte`, `value_outside_assumption_range`, `contingency_charged_in_full_at_stop_gate`, `price_basis_unstated` | A |
+| Red flags, model B | `no_fips199_categorization`, `boundary_not_stated`, `missing_recurring_costs`, `no_soc2_iso_netting`, `contingency_below_class`, `timeline_not_checkable`, `price_basis_unstated` | B |
 | Rate checks | No anchored rate was re-checked today: no line names a labor category or an occupation, and there is no burden assumption. | A and B |
 | GAO scorecard | Model A: Partly met on all four characteristics. Model B: Comprehensive is Not met (seven cost elements and every recurring cost are absent); the other three are Partly met. | A and B |
 | Probability of U1 | An assumption (0.30), not a sourced figure. Its confirmer is "EXAMPLE agency contracting officer", a placeholder. | A |
@@ -37,7 +37,7 @@ Every option has a negative expected value at today's probabilities, at P50 and 
 
 The best option is the same at P50 and at P80 cost: B at both, so the answer does not depend on cost risk. No options are tied.
 
-**Best on the numbers, not yet safe to act on.** Option B wins only because it spends least. Its cost model carries six red flags and leaves out seven cost elements and every recurring cost, both claims in the record are Unverifiable, and every input is a placeholder. Option A's expected value is weighed down by the same kind of gaps (five red flags, no headcount, an authorization date after 7 published deadlines).
+**Best on the numbers, not yet safe to act on.** Option B wins only because it spends least. Its cost model carries seven red flags and leaves out seven cost elements and every recurring cost, both claims in the record are Unverifiable, and every input is a placeholder. Option A's expected value is weighed down by the same kind of gaps (six red flags, no headcount, an authorization date after 7 published deadlines).
 
 Neither option's expected value crosses zero at any probability of U1, at P50 or at P80 cost (the engine's table under "Where expected value crosses zero" shows "none" for both). On these inputs, "do not pursue" is a live option. Expected value is not a forecast: Option A's downside is an NPV of -2,580,302 at P50 cost and -2,660,003 at P80 cost, with a 70% chance.
 

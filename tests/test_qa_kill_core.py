@@ -220,7 +220,9 @@ def test_a_run_in_which_every_case_was_blocked_does_not_meet_the_targets(tmp_pat
     blocked = {"id": 1, "kind": "fact-check", "trap": True, "claim": "EXAMPLE claim",
                "claim_type": "process", "if_source_unreachable": "blocked",
                "expected": {"verdict": "Contradicted"}}
-    result = scored(tmp_path, [blocked], [no_evidence("E1")])
+    unreachable = {**no_evidence("E1"), "fetch_failures": [
+        {"url": "https://example.gov/EXAMPLE", "failure": "refused"}]}
+    result = scored(tmp_path, [blocked], [unreachable])
     assert result["overall"] == {"passed": 0, "counted": 0, "blocked": 1, "rate": 0.0}
     assert result["traps"] == {"passed": 0, "counted": 0, "blocked": 1, "rate": 0.0}
     assert result["targets_met"] is False

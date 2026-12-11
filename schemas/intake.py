@@ -48,7 +48,7 @@ LINE_KEYS = {
     "id", "wbs", "item", "description", "low", "likely", "high", "unit", "quantity", "type",
     "timing", "start_month", "end_month", "period_months", "ramp", "ramp_months", "anchor",
     "assumption", "area", "quotes", "vendor", "fte", "duration_months", "after_authorization",
-    "when", "notes", "fixed_annual", "revenue_share_pct", "annual_minimum",
+    "when", "notes", "fixed_annual", "revenue_share_pct", "annual_minimum", "escalation_rate",
 }
 REVENUE_KEYS = {"id", "stream", "customer", "agency", "acv", "p_stage", "ramp", "earliest_month",
                 "depends_on_authorization", "assumption", "sponsor_uncertainty"}

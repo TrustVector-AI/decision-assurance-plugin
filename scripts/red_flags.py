@@ -839,6 +839,21 @@ INTEGRITY_FLAGS: dict[str, tuple[str, str]] = {
         f"{MIN_WRITTEN_QUOTES}+ written quotes on an owned assumption and set `quotes` "
         "on the line.",
     ),
+    "price_basis_unstated": (
+        "The price basis is not stated: ",
+        "State price_year (the year whose dollars the amounts are in) and rate_basis (real "
+        "or nominal) on the cost model, from the owner of the discount-rate assumption. "
+        "The GAO Cost Estimating Guide and OMB Circular A-94 require the price year, and a "
+        "real rate for constant dollars or a nominal rate for inflated dollars. Do not "
+        "pick one to clear this flag.",
+    ),
+    "nominal_rate_constant_dollars": (
+        "A nominal discount rate is applied to constant dollars: ",
+        "Either set escalation_rate on the lines whose prices or wages will rise (then-year "
+        "dollars, matching the nominal rate), or change the discount rate to a real rate "
+        "and set rate_basis to real. As it stands later years are discounted for inflation "
+        "they were never given, which understates cost.",
+    ),
     "registry_not_loaded": (
         "",
         "Run again with the source registry (references/source-registry.yaml, or "
@@ -1059,6 +1074,27 @@ def _model_details(model: CostModel, registry: SourceRegistry | None) -> list[tu
                 "authorization_month_differs_from_assumption",
                 f"authorization_month is {month}, outside the range [{_num(bounds[0])}, "
                 f"{_num(bounds[1])}] of assumption {assumption.id} (owner {assumption.owner})",
+            ))
+    if not spends_nothing(model):
+        missing = [name for name, value in (("price_year", model.price_year),
+                                            ("rate_basis", model.rate_basis)) if value is None]
+        if missing:
+            found.append((
+                "price_basis_unstated",
+                f"{' and '.join(missing)} {'is' if len(missing) == 1 else 'are'} missing, so "
+                f"it is not known what year's dollars the amounts are in or whether discount "
+                f"rate {_num(model.discount_rate_value)} (assumption {model.discount_rate}) "
+                "is real or nominal",
+            ))
+        escalated = [line for line in model.lines if line.escalation_rate]
+        if model.rate_basis == "nominal" and model.horizon_years > 1 and not escalated:
+            found.append((
+                "nominal_rate_constant_dollars",
+                f"rate_basis is nominal (discount rate {_num(model.discount_rate_value)}, "
+                f"assumption {model.discount_rate}) over {model.horizon_years} years, and no "
+                "cost line has an escalation_rate, so every year is costed in "
+                + (f"{model.price_year} " if model.price_year is not None else "price-year ")
+                + "dollars",
             ))
     if registry is None and not spends_nothing(model):
         found.append((

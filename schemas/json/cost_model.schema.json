@@ -399,6 +399,14 @@
           "description": "Last month a recurring line is charged.",
           "title": "End Month"
         },
+        "escalation_rate": {
+          "default": 0.0,
+          "description": "Annual escalation as a fraction (0.03 is three percent a year). The line's amount in model year k (k = 0 for months 1-12) is multiplied by (1 + escalation_rate) ** k. Leave at 0 for constant (price-year) dollars; with a nominal discount rate, set it to the expected price or wage growth.",
+          "maximum": 0.5,
+          "minimum": -0.2,
+          "title": "Escalation Rate",
+          "type": "number"
+        },
         "fte": {
           "anyOf": [
             {
@@ -1217,6 +1225,38 @@
       "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
       "title": "Model Id",
       "type": "string"
+    },
+    "price_year": {
+      "anyOf": [
+        {
+          "maximum": 2200,
+          "minimum": 1900,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The year whose dollars the low / likely / high amounts are stated in (GAO Cost Estimating Guide; OMB Circular A-94). Left out, the red-flag checks report price_basis_unstated.",
+      "title": "Price Year"
+    },
+    "rate_basis": {
+      "anyOf": [
+        {
+          "enum": [
+            "real",
+            "nominal"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Whether the discount rate is real (for constant price-year dollars) or nominal (for dollars that include inflation, i.e. escalated lines). OMB Circular A-94: match the rate to the dollars. Left out, the red-flag checks report price_basis_unstated.",
+      "title": "Rate Basis"
     },
     "revenue": {
       "items": {

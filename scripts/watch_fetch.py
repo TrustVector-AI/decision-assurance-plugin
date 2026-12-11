@@ -316,8 +316,16 @@ def http_get(
     open_url=None,
     sleep=time.sleep,
     clock=time.monotonic,
+    retries: int = RETRIES,
+    with_headers: bool = False,
 ) -> dict:
     """One conditional GET. Returns {'status', 'body', 'etag', 'last_modified'}.
+
+    `retries` is how many more attempts follow a failed one (scripts.fetch_page passes 0
+    and does its own waiting). With `with_headers`, the reply also carries
+    'content_type' (the Content-Type header, or None). The WatchError raised after an
+    HTTP error status also carries that reply's Retry-After header as `retry_after`
+    (None when there was none).
 
     status 304 means not modified (body is b''). Raises HostNotAllowed before any
     request to a host that is not allowed, and WatchError for every other failure:
@@ -325,7 +333,12 @@ def http_get(
     (the connect and the header lines included) takes longer than TOTAL_SECONDS. A body
     shorter than its Content-Length counts as a failed attempt. The WatchError raised
     after an HTTP error status carries it as `http_status`.
+
+    With DA_NO_NETWORK=1 in the environment (an offline eval run) it makes no request and
+    raises HostNotAllowed, for every caller: fetch_page, rules_diff, ism_diff, the watch.
     """
+    if os.environ.get("DA_NO_NETWORK", "").strip() == "1":
+        _refuse(url, "network disabled for this run (DA_NO_NETWORK)")
     check_host(url, allowed_hosts)
     headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if etag:
@@ -335,8 +348,8 @@ def http_get(
     request = urllib.request.Request(url, headers=headers, method="GET")
     open_url = open_url or _default_open(allowed_hosts)
     deadline = clock() + TOTAL_SECONDS
-    problem, http_status = "no attempt made", None
-    for attempt in range(RETRIES + 1):
+    problem, http_status, retry_after = "no attempt made", None, None
+    for attempt in range(retries + 1):
         now = clock()
         if now > deadline:
             raise WatchError(f"{url}: gave up after {TOTAL_SECONDS} seconds ({problem})")
@@ -353,18 +366,22 @@ def http_get(
             promised = str(response.headers.get("Content-Length") or "").strip()
             if promised.isdigit() and len(body) < int(promised) and not response.headers.get("Transfer-Encoding"):
                 raise http.client.IncompleteRead(body, int(promised) - len(body))
-            return {
+            reply = {
                 "status": getattr(response, "status", 200),
                 "body": body,
                 "etag": response.headers.get("ETag"),
                 "last_modified": response.headers.get("Last-Modified"),
             }
+            if with_headers:
+                reply["content_type"] = response.headers.get("Content-Type")
+            return reply
         except WatchError:                  # includes HostNotAllowed from a redirect
             raise
         except urllib.error.HTTPError as error:
             if error.code == 304:
                 return {"status": 304, "body": b"", "etag": etag, "last_modified": last_modified}
             problem, http_status = f"HTTP {error.code}", error.code
+            retry_after = error.headers.get("Retry-After") if error.headers is not None else None
             if error.code < 500 and error.code != 429:
                 break                   # a 4xx will not get better on retry
         except (urllib.error.URLError, TimeoutError, OSError) as error:
@@ -377,10 +394,11 @@ def http_get(
         except ValueError as error:
             problem = f"{error.__class__.__name__}: {error}"
             break
-        if attempt < RETRIES:
+        if attempt < retries:
             sleep(RETRY_PAUSE_SECONDS * (attempt + 1))
     failure = WatchError(f"{url}: {problem}")
     failure.http_status = http_status if problem.startswith("HTTP ") else None   # of the last attempt
+    failure.retry_after = retry_after if problem.startswith("HTTP ") else None
     raise failure
 
 

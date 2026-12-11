@@ -36,6 +36,8 @@ NOT_FETCHED = "not-fetched"          # no text supplied for a readable entry
 NO_BASELINE = "no-baseline"          # restricted/unreachable entry, still no text
 UNKNOWN_ID = "unknown-id"            # text supplied for an id not in the registry
 RULE_RECORD_PREFIX = ("fedramp-rules-", "fedramp-terms-")
+# Text taken out of a saved PDF or workbook by scripts.extract_text (doc-<short name>.txt).
+EXTRACT_PREFIX = "doc-"
 USER_COPY_MARK = ".user-copy"
 UNCHANGED = "unchanged"
 
@@ -131,7 +133,8 @@ def load_fetched(path: str | Path, known_ids: set[str] | None = None) -> dict[st
     if source.is_dir():
         # A saved rule record (fedramp-rules-<RULE-ID>.txt, written by `rules_diff lookup`)
         # or term check (fedramp-terms-<phrase>.txt, by `rules_diff term`) is part of a
-        # JSON file, not a registry page: there is nothing to compare. The registry
+        # JSON file, not a registry page: there is nothing to compare. Text extracted from a
+        # saved PDF or workbook (doc-<short name>.txt) is not a registry page either. The registry
         # entry fedramp-rules-repo is a page like any other. A copy the user supplied
         # (<id>.user-copy.txt) is that entry's text when no fetched <id>.txt is there.
         found: dict[str, str] = {}
@@ -139,6 +142,8 @@ def load_fetched(path: str | Path, known_ids: set[str] | None = None) -> dict[st
             copy = p.stem.endswith(USER_COPY_MARK)
             stem = p.stem[:-len(USER_COPY_MARK)] if copy else p.stem
             if p.name.startswith(RULE_RECORD_PREFIX) and stem not in (known_ids or ()):
+                continue
+            if p.name.startswith(EXTRACT_PREFIX) and stem not in (known_ids or ()):
                 continue
             if not (copy and stem in found):
                 found[stem] = p.read_text(encoding="utf-8")

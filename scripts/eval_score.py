@@ -23,7 +23,9 @@ A fact-check case passes when:
 A right label with no evidence behind it is a failure, not a pass.
 
 A case marked `if_source_unreachable: blocked` that comes back Unverifiable is
-reported as blocked and left out of the percentages. A case with no verdict in the
+reported as blocked and left out of the percentages only when the verdict records a
+failed attempt to read the source (`fetch_failures`, any kind but `not-allowed`).
+Without one it is scored like any other case. A case with no verdict in the
 run folder is "not run" and counts as a failure.
 
 Exit code: 0 if both targets are met, 2 if not, 1 on error.
@@ -43,7 +45,9 @@ from schemas import yamlsafe
 from schemas.loader import load_cost_model
 from schemas.registry import DEFAULT_REGISTRY, SourceRegistry, load_registry
 from schemas.report_checks import host, under
-from schemas.verdict import EVIDENCE_VERDICTS, FactCheckReport, Verdict, word_count
+from schemas.verdict import (
+    EVIDENCE_VERDICTS, SOURCE_UNREACHABLE_KINDS, FactCheckReport, Verdict, word_count,
+)
 from scripts import cost_engine, decision_tree, red_flags, selfcheck
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,8 +67,22 @@ EVIDENCE_CODES = {
     "obligation-without-rule-record", "rule-record-not-saved", "rule-citation-mismatch",
     "defined-term-missing", "defined-term-altered", "defined-term-not-from-release",
     "undefined-term-not-stated", "difference-page-not-published",
+    # Scoring version 2026-12-10: the saved text the verdict names is not the cited
+    # source's, or cannot be shown to be what was read.
+    "fetch-hash-missing", "fetch-hash-mismatch", "quote-from-another-source",
+    "fetch-file-for-another-source", "extracted-text-unverified", "extracted-text-differs",
+    "paraphrase-quote-not-in-rule", "paraphrase-rule-not-saved", "term-check-not-saved",
+    "term-check-mismatch",
+    # Scoring version 2026-12-11: a verdict read from a stand-in (the ISM mirror) that is
+    # not marked for the user's confirmation.
+    "fallback-unconfirmed",
+    # Scoring version S5: a status verdict (fact-check step 6b) not decided by the status
+    # table, or resting on a future-tense sentence read as in effect.
+    "future-tense-in-effect", "status-row-mismatch", "status-verdict-mismatch",
+    "status-unconfirmed",
 }
-# Findings that are reported beside the case and do not change its result.
+# Findings that are reported beside the case and do not change its result. A code in
+# neither set is also reported beside the case (as "unclassified"), never dropped.
 NOTE_CODES = {"quote-seen-once-in-summary", "status-mismatch", "status-missing",
               "unpinned-release-not-stated"}
 
@@ -73,8 +91,41 @@ NOTE_CODES = {"quote-seen-once-in-summary", "status-mismatch", "status-missing",
 # What counts as a pass. Bump it, with a line in evals/SCORING_CHANGES.md, whenever a
 # case's expectations change even though its verdict label does not, so that runs
 # scored under different rules are never compared as if they were alike.
-SCORING_VERSION = "2026-12-06"
+# Versions are counters from S5 on. The four before were named by date: 2026-12-06,
+# 2026-12-10, 2026-12-11 and 2026-12-12 (S1 to S4 in evals/SCORING_CHANGES.md).
+SCORING_VERSION = "S5"
 SCORING_CHANGES = "evals/SCORING_CHANGES.md"
+
+
+def key_hash(cases_path: str | Path = CASES_PATH) -> str:
+    """One hash of what decides a pass: the answer key, this scorer and the scoring
+    version. Recorded before a run starts (scripts.eval_run) and with every result, so
+    a key or grader changed after a run can be shown, not just asserted."""
+    import hashlib
+
+    digest = hashlib.sha256()
+    digest.update(SCORING_VERSION.encode())
+    digest.update(Path(cases_path).read_bytes())
+    digest.update(Path(__file__).read_bytes())
+    return digest.hexdigest()[:16]
+
+
+def mention_ok(spec: str | dict, rationale: str) -> tuple[bool, str]:
+    """Whether the rationale states one expected point, and how to name the point.
+
+    A plain string is a literal, matched case-blind. A mapping is a concept set fixed in
+    the key before a run: `{concept: <name>, any: [<regex>, ...]}`; any one pattern
+    matching (case-blind) is enough. Concept sets exist because a single literal fails
+    an equivalent wording ("validated cryptographic modules" for "validated modules")."""
+    import re
+
+    text = rationale.lower()
+    if isinstance(spec, str):
+        return spec.lower() in text, f"'{spec}'"
+    patterns = spec.get("any") or []
+    hit = any(re.search(pattern, rationale, re.IGNORECASE) for pattern in patterns)
+    return hit, f"the point '{spec.get('concept', patterns)}' (any of: {', '.join(patterns)})"
+
 
 def load_cases(path: str | Path = CASES_PATH) -> dict:
     with open(path, encoding="utf-8") as handle:
@@ -87,6 +138,8 @@ def load_verdicts(folder: str | Path) -> dict[str, Verdict]:
         raise ValueError(f"{folder} is not a folder. Give the run folder that holds the reports.")
     verdicts: dict[str, Verdict] = {}
     for path in sorted(Path(folder).glob("*.json")):
+        if path.name in ("run.json", "outcomes.json"):   # the run's own facts, not reports
+            continue
         try:
             report = FactCheckReport.model_validate(json.loads(path.read_text(encoding="utf-8")))
         except (ValidationError, json.JSONDecodeError) as error:
@@ -150,10 +203,20 @@ def evidence_problems(folder: str | Path, registry: SourceRegistry | None) -> di
     folder = Path(folder)
     for path in sorted(folder.glob("*.json")):
         for item in selfcheck.check_factcheck(path, fetched=folder / "fetched", registry=registry):
-            where = item["where"]
-            key = where[len("claim "):] if where.startswith("claim ") else "*"
-            found.setdefault(key, []).append(item)
+            for key in claims_in(item["where"]):
+                found.setdefault(key, []).append(item)
     return found
+
+
+def claims_in(where: str) -> list[str]:
+    """The claim ids a self-check finding is about: "claim E5", "claim E5, term 'x'" and
+    "claims E5, E6" all name claims; anything else is about the run ("*")."""
+    if where.startswith("claims "):
+        ids = [part.strip() for part in where[len("claims "):].split(",")]
+        return [item for item in ids if item and " " not in item] or ["*"]
+    if where.startswith("claim "):
+        return [where[len("claim "):].split(",")[0].strip()]
+    return ["*"]
 
 
 # --- one case at a time -----------------------------------------------------------
@@ -164,10 +227,16 @@ def _evidence_notes(claim_id: str, verdict: Verdict, evidence: dict[str, list[di
     """(failures, notes) from the self-check for one verdict."""
     failures, notes = [], []
     for item in evidence.get(claim_id, []):
-        if item["code"] in EVIDENCE_CODES:
+        if item["code"] == "fetch-hash-missing" and verdict.rule is not None:
+            # A verdict on a FedRAMP rule rests on the saved rule record, which the rule
+            # checks (rule-record-not-saved, rule-citation-mismatch) already hold it to.
+            notes.append(f"{item['code']}: {item['message']}")
+        elif item["code"] in EVIDENCE_CODES:
             failures.append(f"{item['code']}: {item['message']}")
         elif item["code"] in NOTE_CODES:
             notes.append(f"{item['code']}: {item['message']}")
+        else:
+            notes.append(f"{item['code']} (unclassified): {item['message']}")
     if _is_evidence(verdict) and any(i["code"] == "no-saved-pages" for i in evidence.get("*", [])):
         failures.append("no-saved-pages: the run folder has no saved page text under fetched/, "
                         "so the quote cannot be confirmed")
@@ -189,10 +258,21 @@ def score_fact_check(
     row["quote_ok"] = quote_ok(verdict)
     row["retrieved_today"] = retrieved_on(verdict, run_date)
     if case.get("if_source_unreachable") == "blocked" and row["got"] == "Unverifiable":
-        row["status"] = "blocked"
-        row["detail"].append("source unreachable; fail-closed verdict is correct")
-        return row
+        unreachable = [f for f in verdict.fetch_failures if f.failure in SOURCE_UNREACHABLE_KINDS]
+        if unreachable:
+            row["status"] = "blocked"
+            row["detail"].append(
+                "source unreachable ("
+                + "; ".join(f"{f.failure}: {f.url}" for f in unreachable)
+                + "); fail-closed verdict is correct"
+            )
+            return row
     problems = []
+    if case.get("if_source_unreachable") == "blocked" and row["got"] == "Unverifiable":
+        problems.append(
+            "Unverifiable with no failed fetch recorded in fetch_failures, so not blocked: "
+            "the source was read, or the verdict does not say why it could not be"
+        )
     if not row["verdict_match"]:
         problems.append(f"verdict {row['got']}, expected {expected}")
     if row["quote_ok"] is False:
@@ -225,9 +305,10 @@ def score_fact_check(
         verdict.rationale.lower()
     ):
         problems.append("rationale does not convert the claim to an assumption")
-    for phrase in case["expected"].get("rationale_mentions", []):
-        if phrase.lower() not in verdict.rationale.lower():
-            problems.append(f"the rationale does not say '{phrase}'")
+    for spec in case["expected"].get("rationale_mentions", []):
+        ok, named = mention_ok(spec, verdict.rationale)
+        if not ok:
+            problems.append(f"the rationale does not say {named}")
     row["detail"] = problems
     row["status"] = "fail" if problems else "pass"
     return row
@@ -517,7 +598,35 @@ def score(
         "targets": targets,
         "targets_met": traps["rate"] >= targets["traps"] and overall["rate"] >= targets["overall"],
         "scoring_version": SCORING_VERSION,
+        "key_hash": key_hash(cases_path),
     }
+
+
+def run_info(folder: str | Path) -> dict:
+    """The run folder's run.json ({"model": ..., ...}), or {} when there is none."""
+    path = Path(folder) / "run.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{path} is not valid JSON: {error}") from None
+    return data if isinstance(data, dict) else {}
+
+
+def cli_version() -> str | None:
+    """`claude --version`, or None when the command is not available."""
+    import shutil
+    import subprocess
+
+    command = shutil.which("claude")
+    if not command:
+        return None
+    try:
+        done = subprocess.run([command, "--version"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout.strip() or None if done.returncode == 0 else None
 
 
 def _tick(value: bool | None) -> str:
@@ -532,7 +641,8 @@ def render(result: dict) -> str:
         f"Sources checked on {result['run_date']}. Answer key confirmed on "
         f"{result['answer_key_confirmed_on']}.",
         "",
-        f"Scoring version {result.get('scoring_version', SCORING_VERSION)} ({SCORING_CHANGES}). "
+        f"Scoring version {result.get('scoring_version', SCORING_VERSION)} ({SCORING_CHANGES}), "
+        f"key hash {result.get('key_hash', 'not recorded')}. "
         "Compare only with runs scored under the same version.",
         "",
         f"- Contradicted and Outdated traps: **{traps['passed']} of {traps['counted']}** "
@@ -588,6 +698,12 @@ def main(argv: list[str] | None = None) -> int:
         "is not the one scoring it (an older copy, for a before-and-after comparison)",
     )
     parser.add_argument("--note", default=None, help="with --history: a note kept with the entry")
+    parser.add_argument(
+        "--model", default=None,
+        help="with --history: the model id the checkers ran on (e.g. claude-opus-5-5). "
+        "Default: `model` in the run folder's run.json. Runs on different models are not "
+        "compared like for like.",
+    )
     args = parser.parse_args(argv)
     try:
         run_date = (
@@ -616,7 +732,12 @@ def main(argv: list[str] | None = None) -> int:
         root = Path(args.produced_by).resolve() if args.produced_by else learn.ROOT
         lessons = learn.lessons_file(root)
         book = None if lessons.is_file() else learn.LessonBook(lessons=[])
-        learn.append_history(learn.history_entry(result, root, book, args.note), path)
+        model = args.model or run_info(args.folder).get("model")
+        if not model:
+            print("warning: no model recorded for this run (give --model or put "
+                  "{\"model\": ...} in the run folder's run.json)", file=sys.stderr)
+        learn.append_history(learn.history_entry(
+            result, root, book, args.note, model=model, cli_version=cli_version()), path)
         print(f"recorded in {path}")
         print(learn.render_trend(learn.trend(learn.read_history(path))))
     return 0 if result["targets_met"] else 2

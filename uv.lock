@@ -22,7 +22,7 @@ wheels = [
 
 [[package]]
 name = "decision-assurance"
-version = "0.4.5"
+version = "0.5.0"
 source = { virtual = "." }
 dependencies = [
     { name = "openpyxl" },

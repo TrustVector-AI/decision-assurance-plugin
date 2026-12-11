@@ -62,9 +62,12 @@ def one(findings: list[dict], flag: str) -> dict:
 
 def sound_model() -> dict:
     """clean_model with the two things the integrity checks object to put right:
-    the staff line states its fte, and no scenario stops with a full reserve."""
+    the staff line states its fte, no scenario stops with a full reserve, and the
+    price basis (price year, real or nominal rate) is stated."""
     data = line(clean_model(), "L2", fte=1)
     data["scenarios"] = [s for s in data["scenarios"] if s["id"] != "stop4"]
+    data["price_year"] = 2026
+    data["rate_basis"] = "real"
     return data
 
 
@@ -191,11 +194,12 @@ def test_sound_model_raises_no_integrity_finding():
 def test_integrity_findings_have_flag_evidence_and_fix():
     findings = integrity(clean_model(), registry=None)
     assert flags(findings) == ["staff_line_without_fte",
-                               "contingency_charged_in_full_at_stop_gate", "registry_not_loaded"]
+                               "contingency_charged_in_full_at_stop_gate", "price_basis_unstated",
+                               "registry_not_loaded"]
     for item in findings:
         assert set(item) == {"flag", "evidence", "fix"}
         assert all(isinstance(v, str) and v for v in item.values())
-    assert rf.INTEGRITY_CHECK_COUNT == 13
+    assert rf.INTEGRITY_CHECK_COUNT == 15
 
 
 def test_run_all_is_unchanged_and_run_with_integrity_adds_to_it():
@@ -408,11 +412,12 @@ def test_stopped_scenario_charged_the_whole_reserve_without_a_flag():
 
 def test_reserve_that_is_spread_or_starts_after_the_gate_is_not_flagged():
     # Spread over 12 months: stop4 is charged 4 / 12 of it, not the whole.
+    stated = {"price_year": 2026, "rate_basis": "real"}
     spread = line(line(clean_model(), "L2", fte=1), "L6", duration_months=12)
-    assert integrity(spread) == []
+    assert integrity({**spread, **stated}) == []
     # Starting in month 6, after the gate: stop4 is charged none of it.
     later = line(line(clean_model(), "L2", fte=1), "L6", start_month=6)
-    assert integrity(later) == []
+    assert integrity({**later, **stated}) == []
 
 
 # --- 7 anchors, quotes and the registry -----------------------------------------------
@@ -471,8 +476,9 @@ def test_integrity_findings_on_example_a():
     A-QUOTES [150,000, 300,000]; stop_at_gate is charged the whole 200,000 reserve, which
     is 200,000 / 797,333.33 = 25.1% of its cost."""
     findings = rf.integrity_checks(example("quickstart", "costs", "A.yaml"), None, shipped_registry())
+    # A.yaml states no price year or rate basis; none is invented for it.
     assert flags(findings) == ["staff_line_without_fte", "value_outside_assumption_range",
-                               "contingency_charged_in_full_at_stop_gate"]
+                               "contingency_charged_in_full_at_stop_gate", "price_basis_unstated"]
     assert "L07" in findings[0]["evidence"]
     assert ("line L06 low 80,000, likely 100,000 against [150,000, 300,000] of assumption "
             "A-QUOTES") in findings[1]["evidence"]
@@ -487,14 +493,17 @@ def test_integrity_findings_on_the_build_versus_buy_example():
     2,000,000 / 2,868,833.33 = 69.7%."""
     findings = rf.integrity_checks(example("kestrel", "costs", "program.yaml"), None,
                                    shipped_registry())
-    assert flags(findings) == ["contingency_charged_in_full_at_stop_gate"] * 3
+    # program.yaml states no price year or rate basis; none is invented for it.
+    assert flags(findings) == ["contingency_charged_in_full_at_stop_gate"] * 3 + [
+        "price_basis_unstated"]
     assert "[scenario self_inhouse_no_sponsor]" in findings[0]["evidence"]
     assert "CONT-S in full: 1,700,000 at the PERT mean, 66.7%" in findings[0]["evidence"]
     assert "CONT-S in full: 1,700,000 at the PERT mean, 68.2%" in findings[1]["evidence"]
     assert "CONT-M in full: 2,000,000 at the PERT mean, 69.7%" in findings[2]["evidence"]
     assert rf.integrity_checks(example("kestrel", "costs", "defer.yaml"), None,
                                shipped_registry()) == []
-    assert rf.integrity_checks(example("quickstart", "costs", "B.yaml"), None, shipped_registry()) == []
+    assert flags(rf.integrity_checks(example("quickstart", "costs", "B.yaml"), None,
+                                     shipped_registry())) == ["price_basis_unstated"]
 
 
 # --- deadlines an owned assumption clears are still listed --------------------------

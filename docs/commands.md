@@ -140,7 +140,8 @@ into an installed copy.
 /decision-assurance:regulatory-watch --since 2026-11-01
 ```
 
-Runs the [regulatory-watch](skills/regulatory-watch.md) skill from start to finish.
+This is the [regulatory-watch](skills/regulatory-watch.md) skill itself, called by name;
+there is no separate command file with the same name.
 
 - With no arguments: fetches the feeds, checks for a new FedRAMP rules release and a
   new ISM release, classifies what is new, and writes `watch/digests/<today>.md` and
@@ -168,7 +169,10 @@ arguments.
 2. Reads the eval score trend (`scripts.learn trend`) and, on a regression, looks for
    the change that caused it (in a clone; an installed copy has no history to read).
 3. For each candidate lesson, finds the cause in the skill text, a script or the
-   registry, and records it with `scripts.learn propose`.
+   registry, and records it with `scripts.learn propose`. Candidates are counted over
+   production runs only, and only problems attributed to the agent or the spec are
+   candidates: a script's bug is listed as a bug ticket, and a site that refused, timed
+   out or was empty as source availability.
 4. For each lesson with no guard, drafts an eval case in
    `reports/_learning/proposed-cases/` or a test.
 5. For each approved lesson not yet in the skill text, writes the edit as

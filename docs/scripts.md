@@ -86,7 +86,8 @@ them and says nothing was computed).
 
 Runs the overspend checks and the integrity checks (inputs the engine would drop or
 hold, values that disagree with the assumption they cite, contingency charged in full
-at a stop gate, checks that could not run) on a cost model.
+at a stop gate, an unstated price basis or a nominal rate on constant dollars, checks
+that could not run) on a cost model.
 
 ```bash
 uv run python -m scripts.red_flags examples/quickstart/costs/A.yaml
@@ -169,7 +170,12 @@ uv run python -m scripts.selfcheck pages reports/<id>/fetched
 
 `pages` lists each saved page with its hash. `cost` and `decision` take figures only
 from the result files in the report's folder and from `--against`; a number on a page
-saved under `fetched/` does not vouch for a figure. For `digest`, an `--against`
+saved under `fetched/` does not vouch for a figure. For `cost` and `brief`, neither
+does a month-by-month series; a figure under a label (P50, P80, NPV, expected value,
+payback, break-even, FTE, IRR, ROI) must be that field's value
+(`number-label-mismatch`); a negative figure written without its sign or a loss word
+is listed (`npv-sign-missing`, `number-sign-missing`); and "6 months" or "10 FTE" is
+checked like any figure. For `digest`, an `--against`
 folder that does not exist is skipped with a note, and the digest is checked against
 the rest. Global options (before the subcommand):
 `--json`, `--no-log` (do not write to the learning log), `--registry PATH`,
@@ -183,12 +189,12 @@ and proposes; it never edits a skill, an answer key, the registry or a pin.
 
 ```bash
 uv run python -m scripts.learn brief fact-check
-uv run python -m scripts.learn log --skill fact-check --check fetch --result fail --detail "<host> <what happened>"
+uv run python -m scripts.learn log --skill fact-check --check fetch --result fail --cause timeout --detail "<host> <what happened>"
 uv run python -m scripts.learn correct --skill fact-check --ref C1 --was "<old>" --should-be "<new>" --because "<why>" --confirmed-by "<your name>"
 uv run python -m scripts.learn propose --skill fact-check --observed "..." --evidence "..." --cause "..." --rule "..." --effect tighten
 uv run python -m scripts.learn approve L-001 --approved-by "<your name>"
 uv run python -m scripts.learn retire L-001 --approved-by "<your name>" --reason "..."
-uv run python -m scripts.learn review --reports /full/path/to/your/reports
+uv run python -m scripts.learn review --reports /full/path/to/your/reports [--include-eval]
 uv run python -m scripts.learn trend
 uv run python -m scripts.learn calibration --reports /full/path/to/your/reports
 ```
@@ -214,6 +220,33 @@ or a date it counts the actuals that came in at or under the P80, and for a valu
 where higher is better, such as NPV, it says "at or over the P80". `approve` and
 `retire` are typed by a person: no lesson is in force until it is approved.
 `correct` needs `--confirmed-by` with your own name.
+
+Every logged event records where it came from. `log` takes `--cause` (for a fetch
+problem: `refused`, `not-found`, `timeout`, `empty`, `not-allowed`, `error`,
+`network-disabled` for a run that was offline on purpose, `extractor-bug` for one of the
+plugin's own scripts mis-reading a page; `other` for anything else; an unknown cause is
+refused), `--run-kind` (`production`, `eval`, `test`, `bench`, `synthetic`), `--model`,
+`--cli-version` and `--case-id`. Without a flag the value comes from the environment:
+`DA_RUN_KIND` (else `production`), `DA_MODEL`, `DA_CLI_VERSION`, `DA_CASE_ID`. Each event
+also records `skill_hash`, the same hash of the skills, scripts and lessons as the eval
+history. Events logged before these fields existed are not rewritten: when read, their run
+kind is inferred (`eval` for a run or detail under `reports/evals/` or naming an eval run,
+`test` for a scratchpad, `/tmp/` or pytest path, otherwise `unknown`), and so is the cause
+of a failed fetch when the detail names exactly one (an extractor bug or an offline run
+is named even beside other causes); each inferred value is marked `..._inferred`.
+
+`review` counts recurrence only over production events, and over eval events too with
+`--include-eval`; test, bench, synthetic and unknown events are set aside, and the review
+says how many of each. Fetch problems are grouped by host and cause. Each group is
+attributed: `instrumentation` (a script of the plugin failed: listed under "Bug tickets,
+not lessons", from every run and the first time it is seen), `environment` (refused,
+timed out, not found, empty, or offline: "Source availability, not lessons"),
+`model_change` (seen only on some of the models recorded), `spec` (for example a host
+outside `allowed_hosts`) or `agent`. Only `agent` and `spec` groups are candidate lessons.
+Under "Lessons on file" the review shows, per lesson and per model, the eval runs
+recorded with and without it in `evals/ablation.jsonl` in the state folder (written by
+`scripts.learn.record_ablation`, never in the lessons file), or "not measured".
+`--ablation PATH` reads another file.
 In an installed copy with no state folder set, the learning log and the review note
 are not written; the script says so once on stderr, and `review` prints the note
 instead of saving it.
@@ -452,3 +485,35 @@ Exit codes: 0 state will be kept; 2 it would not be (an installed copy with
 inside an installed copy; or a folder that is missing or read-only); 1 any other
 argument (it prints its usage). See
 [Privacy and state](concepts/privacy-and-state.md).
+
+## scripts.fetch_page
+
+Reads one page on an `allowed_hosts` host with a plain HTTPS GET and saves its own
+text (`<name>.txt`), its raw bytes (`<name>.raw/<n>.*.raw`) and a sidecar
+(`<name>.fetch.json`: status, content type, sha256 of bytes and text, extractor
+version). PDFs and workbooks are saved as served for `scripts.extract_text`. Retries
+429/503 and timeouts with backoff, honouring Retry-After. Environment: `DA_NO_NETWORK=1`
+(no request), `DA_REPLAY_DIR` (serve approved snapshot pages only), `DA_HOST_HEALTH`
+(fail fast on a host down earlier in the run). `--snapshot <url> --into <dir>` captures
+a page for a replay snapshot, unapproved. Exit 0 read, 2 failed (`failure` printed).
+
+## scripts.status_rule
+
+The fact-check status table (step 6b): `--status`, `--claim`, `[--effective]`,
+`--as-of` print the row (T1–T6), the verdict and whether the user must confirm.
+
+## scripts.eval_run
+
+Runs the agent-run eval cases in isolated `claude -p` processes, k trials each, on a
+pinned `--model`; see `evals/run_evals.md`.
+
+## scripts.eval_trials
+
+Scores a k-trial run (pass@1 with a Wilson interval, pass^k, stable/flaky classes,
+outcome classes); `matrix` compares runs by model; `ablation` compares a run with
+lessons left out against a baseline and `--record`s it.
+
+## scripts.eval_agree
+
+Where runs' verdicts part, claim by claim, with each run's self-agreement over its
+trials as the noise baseline. Reads no answer key.

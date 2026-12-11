@@ -10,7 +10,7 @@ Sources checked on 2026-12-09. Record as of 2026-12-05, owner EXAMPLE Owner. Una
 
 - **Decision:** "EXAMPLE: How should the one public-sector sprint be spent?" Option A starts the authorization program; Option B does readiness work only.
 - **Recommendation:** B: EXAMPLE Option B: readiness work only. Expected value -132,279 at P50 cost, -142,692 at P80 cost.
-- **Best on the numbers, not yet safe to act on:** 0 failed claims, 2 unverifiable claims, 0 claims not checked, 0 unanchored cost lines, 11 red flags.
+- **Best on the numbers, not yet safe to act on:** 0 failed claims, 2 unverifiable claims, 0 claims not checked, 0 unanchored cost lines, 13 red flags.
 - Every option has a negative expected value at P50 and at P80 cost. B is the least negative, not a gain.
 - **Fact check:** no claim is Contradicted, Outdated or Disputed. Claims C1 and C2 are Unverifiable: both are placeholder text with nothing to check.
 - **The ask:** approve no spend on these figures. Ask the record's owner to replace the placeholders with real claims, costs, named owners and written quotes, then run the check again.
@@ -74,10 +74,10 @@ Cost of delay (Option A with a sponsor; the same at P50 and at P80): a 3-month s
 
 Neither model lists a risk, so there is no probability, impact, delay or owner to show. Expected risk cost is 0 against a reserve of 200,000 (A) and 30,000 (B). An empty register is not evidence of no risk.
 
-Red flags (11; evidence and fixes in `cost-roi.md`):
+Red flags (13; evidence and fixes in `cost-roi.md`):
 
-- **A:** `contingency_below_class`; `timeline_crosses_deadline` (modelled authorization on 2028-02-05 falls after 7 published FedRAMP deadlines); `staff_line_without_fte`; `value_outside_assumption_range`; `contingency_charged_in_full_at_stop_gate`.
-- **B:** `no_fips199_categorization`; `boundary_not_stated`; `missing_recurring_costs`; `no_soc2_iso_netting`; `contingency_below_class`; `timeline_not_checkable`.
+- **A:** `contingency_below_class`; `timeline_crosses_deadline` (modelled authorization on 2028-02-05 falls after 7 published FedRAMP deadlines); `staff_line_without_fte`; `value_outside_assumption_range`; `contingency_charged_in_full_at_stop_gate`; `price_basis_unstated`.
+- **B:** `no_fips199_categorization`; `boundary_not_stated`; `missing_recurring_costs`; `no_soc2_iso_netting`; `contingency_below_class`; `timeline_not_checkable`; `price_basis_unstated`.
 
 ## 9. Decision tree
 

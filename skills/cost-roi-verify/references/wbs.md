@@ -46,6 +46,12 @@ written quotes.
 | `fte` | People the line represents at full ramp; feeds the staffing profile, does not change cost |
 | `vendor`, `quotes` | Vendor whose price this is, and the number of written quotes held |
 | `when` | Count the line only when a build-versus-buy choice is made |
+| `escalation_rate` | Annual escalation as a fraction (0.03 is 3% a year; -0.2 to 0.5; default 0). The amount in model year k (k = 0 for months 1-12) is multiplied by (1 + rate)^k. Use it with a `nominal` `rate_basis`; leave it at 0 for constant dollars unless the price rises faster than inflation |
+
+The model itself states `price_year` (the year whose dollars the amounts are in) and
+`rate_basis` (`real` or `nominal`). Left out, the integrity checks report
+`price_basis_unstated`; a nominal rate over more than a year with no escalated line
+is reported as `nominal_rate_constant_dollars`.
 
 A key may appear only once in a mapping: a repeated key is an error, because the
 second would replace the first without a word. `.inf` and `.nan` are rejected.

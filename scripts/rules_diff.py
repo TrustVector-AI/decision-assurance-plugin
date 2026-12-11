@@ -20,7 +20,10 @@ Each release is saved under watch/fedramp-rules/<tag>/ with a manifest of URLs, 
 and the schema check. Diffs go to watch/fedramp-rules-diff/<old>__<new>.md and .json.
 
 The pin (watch/pins.json, key `fedramp_rules`) is the release the fact checker cites.
-`run` never moves it. Only `pin`, with a named approver, does.
+`run` never moves it. Only `pin`, with a named approver, does. `pin` is run by that
+person in their own terminal: it asks them to type `pin <TAG>` to confirm and refuses
+to run without a terminal (scripts.approver.confirm_by_person). Claude shows the
+command; it never runs it.
 
 Exit codes: 0 no differences (or nothing to do), 10 differences written, 1 error.
 """
@@ -1428,6 +1431,9 @@ def main(argv: list | None = None) -> int:
             print(f"{len(related['files'])} files recorded for {args.tag}; the pin was not touched")
             return EXIT_SAME
         if args.command == "pin":
+            from scripts import approver
+            wc.check_approver(args.approved_by)
+            approver.confirm_by_person("pin", args.tag)       # a person at a terminal, or nothing changes
             pin = pin_release(args.tag, args.approved_by, accept_unchecked_schema=args.accept_unchecked_schema)
             print(f"pinned FedRAMP rules release {pin['release']} (approved by {pin['approved_by']})")
             for override in pin["overrides"]:

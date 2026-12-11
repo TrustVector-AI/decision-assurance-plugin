@@ -9,6 +9,7 @@ has the plugin's layout:
 | Lessons, proposed and approved | `references/lessons.yaml` |
 | Learning log and review notes | `reports/_learning/` |
 | Eval score history | `evals/history.jsonl` |
+| Per-lesson ablation (eval runs with and without each lesson) | `evals/ablation.jsonl` |
 | Re-verified source registry | `references/source-registry.yaml` |
 | Watch state, inbox, downloaded releases, diffs, digests, pins | `watch/` |
 | Which add-on libraries are on, personal libraries, supplied copies | `libraries.yaml`, `my-libraries/`, `library-copies/` |

@@ -21,7 +21,7 @@ the decision, its claims and its assumptions. The plugin:
 It never supplies a number. A gap stays a gap: unverified claims are *Unverifiable*,
 unbacked costs are *Unanchored*, and judgments stay *assumptions* with an owner.
 
-Version 0.4.5. Runs locally.
+Version 0.5.0. Runs locally.
 
 ## What it will not do
 
@@ -403,8 +403,9 @@ so a record can pass intake and still be far from ready for a forecast.
 | --- | --- |
 | `model_id`, `currency`, `as_of`, `horizon_years`, `estimate_class` | Identity, horizon (1 to 10 years) and AACE estimate class (1 to 5) |
 | `discount_rate` | Id of an owned assumption whose `value` is the annual rate. Required: there is no default |
+| `price_year`, `rate_basis` | Optional. `price_year` is the year whose dollars the amounts are in; `rate_basis` is `real` (constant dollars) or `nominal` (inflated dollars), as the GAO Cost Estimating Guide and OMB Circular A-94 ask. Left out, the integrity checks report `price_basis_unstated`; a `nominal` rate with no escalated line over more than a year is reported as `nominal_rate_constant_dollars` |
 | `authorization_month`, `authorization_assumption` | When authorization is modelled, and who owns that date |
-| `lines[]` | `id`, `wbs`, `description`, `low`/`likely`/`high` per `unit` per period, `quantity`, `timing`, `start_month`, `end_month`, `period_months`, `duration_months`, `ramp_months`, `after_authorization`, `fte`, `vendor`, `quotes`, `when`, `area` (labor-market area for a rate anchor; national if absent), `notes`, and exactly one of `anchor` or `assumption` |
+| `lines[]` | `id`, `wbs`, `description`, `low`/`likely`/`high` per `unit` per period, `quantity`, `timing`, `start_month`, `end_month`, `period_months`, `duration_months`, `ramp_months`, `after_authorization`, `fte`, `vendor`, `quotes`, `when`, `area` (labor-market area for a rate anchor; national if absent), `escalation_rate` (annual fraction, default 0, between -0.2 and 0.5: model year k is charged × (1 + rate)^k), `notes`, and exactly one of `anchor` or `assumption` |
 | `revenue[]` | `id`, `customer`, `agency`, `acv`, `p_stage`, `ramp`, `earliest_month`, `depends_on_authorization`, `assumption`, `sponsor_uncertainty`. `p_stage` may be the id of one of the record's uncertainties (kept as `p_stage_uncertainty`); `acv` and `ramp` may be assumption ids whose `value` is used |
 | `lines[]`, wbs `managed_boundary_fee` | The fee paid to a managed-boundary provider: `fixed_annual` and `revenue_share_pct`, each `{low, likely, high}`, and `annual_minimum`, with `start_month`, `end_month` and one of `anchor` or `assumption`. `revenue_share_pct` is a fraction (0.10 is ten percent). Fee per 12-month period = max(`annual_minimum`, `fixed_annual` + `revenue_share_pct` × revenue of the period). At most one per model; held apart after loading as `fee_lines` |
 | `lines[]`, wbs `exit_cost` | The cost to leave a provider: `low`/`likely`/`high`, `timing: contingent`, optional `start_month`. Left out of the base NPV, reported as the cost to leave, and paid in a stress case. Held apart after loading as `contingent_lines` |
@@ -477,7 +478,7 @@ Sources not checked: no fact-check report was found for this run. Decision `exam
 Best option that spends (B): cost 9,296,883 (P50) to 9,506,916 (P80), peak 8.7 FTE, authorization in month 16. Downside: 65% chance of NPV -2,544,752.
 Other options (EV at P50 / P80): A -914,004 / -1,032,201; B -833,607 / -952,360; C -885,942 / -1,037,396.
 Changes to C if U1 reaches p = 0.51 (assumed now: 0.35). That is at P50 cost; at P80 cost the switch is at p = 0.54.
-**Best on the numbers, not yet safe to act on:** 0 failed claims, 0 unverifiable claims, 2 claims not checked, 0 unanchored cost lines, 6 red flags, fact check not run, cost verification not run.
+**Best on the numbers, not yet safe to act on:** 0 failed claims, 0 unverifiable claims, 2 claims not checked, 0 unanchored cost lines, 7 red flags, fact check not run, cost verification not run.
 
 ## Ask first
 
@@ -497,8 +498,9 @@ Changes to C if U1 reaches p = 0.51 (assumed now: 0.35). That is at P50 cost; at
 - `program` **contingency_charged_in_full_at_stop_gate**: [scenario self_inhouse_no_sponsor] A stopped scenario is charged the whole reserve: stops after month 6 of 60 but is charged one-time contingency line CONT-S in full: 1,700,000 at the PERT mean, 66.7% of this scenario's…
 - `program` **contingency_charged_in_full_at_stop_gate**: [scenario self_vendor_no_sponsor] A stopped scenario is charged the whole reserve: stops after month 6 of 60 but is charged one-time contingency line CONT-S in full: 1,700,000 at the PERT mean, 68.2% of this scenario's…
 - `program` **contingency_charged_in_full_at_stop_gate**: [scenario platform_vendor_no_sponsor] A stopped scenario is charged the whole reserve: stops after month 6 of 60 but is charged one-time contingency line CONT-M in full: 2,000,000 at the PERT mean, 69.7% of this scenari…
+- `program` **price_basis_unstated**: The price basis is not stated: price_year and rate_basis are missing, so it is not known what year's dollars the amounts are in or whether discount rate 0.1 (assumption P-DR) is real or nominal.
 - `program` **deadline_cleared_by_assumption**: [images=inhouse, platform=selfhost; images=vendor, platform=selfhost] Modelled authorization (2028-04-05, month 16) falls after 7 published deadline(s): 2027-01-01: All new applications for FedRAMP Rev5 Certification mu…
-- `program` **deadline_cleared_by_assumption**: [images=vendor, platform=managed] Modelled authorization (2027-10-05, month 10) falls after 6 published deadline(s): 2027-01-01: All new applications for FedRAMP Rev5 Certification must follow the Consolidated Rules for…
+- …and 1 more in `cost-roi.md`. That file is not in this folder: cost verification not run.
 
 ## Verification log
 

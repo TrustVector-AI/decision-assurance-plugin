@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.5.0 (2026-12-11)
+
+- **Approvals are locked to a person.** The plugin's hook already stopped Claude
+  running the lesson approve and retire commands and the pin commands. It now also
+  stops Claude editing or writing `references/lessons.yaml` or `watch/pins.json`, and
+  calling the approval functions from Python. The commands themselves refuse unless
+  they run in a terminal and the person types the confirmation phrase
+  (`approve L-007`, `pin <tag>`). Nothing skips it.
+- **The decision tree compares like with like.** It stops when the options' cost
+  models use different horizons or discount rates, as break-even already did, and
+  warns when their `as_of` dates differ.
+- **Price year and real or nominal rate.** Cost models take `price_year`,
+  `rate_basis` (real or nominal) and, per cost line, `escalation_rate`. Two red
+  flags: `price_basis_unstated`, and `nominal_rate_constant_dollars` for a nominal
+  rate over flat dollars. The example models now raise `price_basis_unstated`: their
+  basis is the owner's to state.
+- **Stage-gate value** takes the better of stopping and carrying on after a good
+  result as well as a bad one. The quickstart option value moves from 1,257,907 to
+  1,678,547 at P50.
+- **Exit-cost stress case** combines the cost and exit-cost uncertainty, as
+  independent, instead of adding two P80s.
+- **The brief's figures are checked more tightly.** Month-by-month series are no
+  longer allowed figures; a figure labelled P80, P50, NPV, payback, break-even, FTE,
+  IRR or ROI must match that field (`number-label-mismatch`); an unsigned figure whose
+  only match is negative is flagged (`number-sign-missing`); counts of 12 or less
+  are checked when a unit follows ("10 FTE", "6 months").
+- **Fact-check: whether a rule already holds.** Step 6b records what the page says
+  (status, effective date, quotes) and `scripts.status_rule` decides from a table. An
+  undated "will be" is Partially supported and needs your confirmation. A first-match
+  notice table settles which FedRAMP notice governs.
+- **Pages from official hosts are read by a script, not summarised.**
+  `scripts.fetch_page` keeps the raw bytes and hashes, sniffs the content type,
+  backs off on Retry-After and remembers hosts that are down. `DA_NO_NETWORK` turns
+  every fetch off. The independent verifier reads those hosts the same way.
+  `csrc.nist.gov` is an allowed host.
+- **Evals run isolated, three trials, one pinned model** (`scripts.eval_run`,
+  `scripts.eval_trials`): no settings or CLAUDE.md, no answer key in reach, a pass
+  rate with a 95% interval, pass in every trial, stable and flaky cases, a
+  model-by-case table with paired tests. Crashed or contaminated trials are counted
+  apart. Scoring version S5 records a hash of the key with every result.
+- **Learning events say where they came from** (real use, eval or test) and why
+  they failed. Site outages and bugs in the plugin's own scripts no longer become
+  lesson proposals. Lesson ablation is recorded per model.
+- Eval results for this version: `evals/results/2026-12-11-s5-*.md`. Opus 5.5 68 of
+  72 case-trials (94%), Sonnet 5.5 66 of 71, Haiku 5.5 56 of 71; Opus and Sonnet
+  pass every trap in every trial. No difference between models is significant at 24
+  cases.
+
 ## 0.4.5 (2026-12-11)
 
 - **Text taken out of a PDF or a workbook is checked.** `scripts.extract_text` writes

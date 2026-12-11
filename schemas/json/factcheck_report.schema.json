@@ -36,6 +36,61 @@
       "title": "DefinedTerm",
       "type": "object"
     },
+    "FetchFailure": {
+      "additionalProperties": false,
+      "description": "One failed attempt to read a source, as scripts/fetch_page.py classes it (or the\nnearest kind, for a WebFetch failure).",
+      "properties": {
+        "at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        },
+        "failure": {
+          "description": "refused: HTTP 401/403/429; not-found: 404/410; timeout; empty: no text in the page as served (a JavaScript-only page); not-allowed: host outside allowed_hosts; error: anything else. A reply that is only a summary of the page is not a failed fetch.",
+          "enum": [
+            "refused",
+            "not-found",
+            "timeout",
+            "empty",
+            "not-allowed",
+            "error"
+          ],
+          "title": "Failure",
+          "type": "string"
+        },
+        "url": {
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "failure"
+      ],
+      "title": "FetchFailure",
+      "type": "object"
+    },
     "LeveragedServiceCheck": {
       "additionalProperties": false,
       "description": "What the FedRAMP Marketplace says about one service the offering is built on.",
@@ -330,6 +385,86 @@
       "title": "SecondarySource",
       "type": "object"
     },
+    "StatusFacts": {
+      "additionalProperties": false,
+      "description": "What a source says about whether a thing already holds, read from the page and\nnothing more (fact-check step 6b). scripts/status_rule.py turns these into the verdict.",
+      "properties": {
+        "claim_asserts": {
+          "description": "present_status: the claim says it holds now ('is now', 'are called'); future_status: the claim speaks of the future; name_only: it only uses the name.",
+          "enum": [
+            "present_status",
+            "future_status",
+            "name_only"
+          ],
+          "title": "Claim Asserts",
+          "type": "string"
+        },
+        "decided_by": {
+          "enum": [
+            "T1",
+            "T2",
+            "T3",
+            "T4",
+            "T5",
+            "T6"
+          ],
+          "title": "Decided By",
+          "type": "string"
+        },
+        "effective_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The date the page gives for it, or null when it gives none.",
+          "title": "Effective Date"
+        },
+        "effective_date_quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The page's words giving that date, verbatim.",
+          "title": "Effective Date Quote"
+        },
+        "source_status": {
+          "description": "in_effect: the page says it holds ('is', 'has been renamed'); announced_future: it says it will ('will be'); proposed; withdrawn.",
+          "enum": [
+            "in_effect",
+            "announced_future",
+            "proposed",
+            "withdrawn"
+          ],
+          "title": "Source Status",
+          "type": "string"
+        },
+        "status_quote": {
+          "description": "The page's sentence that shows the status, verbatim.",
+          "minLength": 1,
+          "title": "Status Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_status",
+        "status_quote",
+        "claim_asserts",
+        "decided_by"
+      ],
+      "title": "StatusFacts",
+      "type": "object"
+    },
     "TermCheck": {
       "additionalProperties": false,
       "description": "Whether a FedRAMP-sounding term in a claim is FedRAMP's own, from\n`rules_diff term`: defined in the release's definitions file, used in a rule, or\nneither, with the closest terms FedRAMP does define.",
@@ -408,6 +543,14 @@
           "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
           "title": "Claim Id",
           "type": "string"
+        },
+        "fetch_failures": {
+          "description": "Every failed attempt to read a source for this claim. An Unverifiable verdict because a source could not be read lists the attempts here.",
+          "items": {
+            "$ref": "#/$defs/FetchFailure"
+          },
+          "title": "Fetch Failures",
+          "type": "array"
         },
         "fetch_file": {
           "anyOf": [
@@ -568,6 +711,18 @@
           "default": null,
           "description": "The source's own version or date label.",
           "title": "Source Version"
+        },
+        "status_facts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatusFacts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For a claim about whether something already holds (a name, a status, a change in effect): what the source says, as fact-check step 6b records it."
         },
         "terminology": {
           "description": "One entry for each FedRAMP-sounding term in the claim that was looked up.",

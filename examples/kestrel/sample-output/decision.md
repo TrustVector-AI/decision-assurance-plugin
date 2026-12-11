@@ -17,6 +17,7 @@ Cost models read: `costs/program.yaml`, `costs/defer.yaml`. Each one needs cost 
   - revenue_before_authorization: options A and B. Revenue is entered from month 10 but authorization is modelled for month 16; the engine counts it from month 16.
   - contingency_charged_in_full_at_stop_gate: options A, B and C. Each no-sponsor outcome is charged the whole reserve although it stops after month 6. Those outcomes carry 65% of each option's expected value, so the expected values of A, B and C, the switch point and the value of information all move with this convention.
   - deadline_cleared_by_assumption: options A, B and C. The modelled authorization dates fall after published FedRAMP deadlines, cleared only by assumption P-REWORK, whose owner is a placeholder.
+  - price_basis_unstated: options A, B and C. The model states no price year and does not say whether its 10% discount rate (assumption P-DR) is real or nominal.
 - **Red flags in `costs/defer.yaml`:** none. Option D's value of 0 rests on assumption D-OPP, that waiting costs nothing beyond the revenue not pursued.
 - **The probability of U1 (0.35) is an assumption**, with a placeholder owner and confirmer. Touches options A, B and C.
 - **Cost models verified:** both models under "Cost models read" were verified in `cost-roi.md`.
